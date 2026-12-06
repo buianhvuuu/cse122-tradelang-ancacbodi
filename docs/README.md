@@ -1,0 +1,45 @@
+# TradeLang - bản dùng thử (HTML + CSS + JavaScript thuần)
+
+Mở file `index.html` bằng Chrome (bấm đúp là chạy, không cần cài gì, không cần server).
+
+## Tài khoản mẫu (mật khẩu `123456`)
+| Vai trò | Email |
+|---|---|
+| Sinh viên | an.nv@example.com |
+| Giảng viên | trong.nd@example.com |
+| Quản trị viên | admin@tradelang.com |
+
+Ở trang đăng nhập có sẵn 3 nút điền nhanh các tài khoản trên.
+
+## Dữ liệu lưu ở đâu?
+Toàn bộ dữ liệu (người dùng, bài học, điểm...) lưu trong `localStorage` của trình duyệt, không có server.
+Thêm / sửa / xóa đều giữ lại sau khi tải lại trang. Muốn về dữ liệu ban đầu: trang Đăng nhập, bấm "Đặt lại dữ liệu mẫu".
+Mật khẩu để dạng chữ thường trong localStorage vì đây chỉ là bản demo giao diện, không dùng cho hệ thống thật.
+
+## Cấu trúc thư mục
+```
+index.html, guest-terms.html, guest-dialog.html   Khách
+login.html, register.html                          Đăng nhập, đăng ký
+student/   overview, lessons, lesson, terms, dialog, quiz, assignments, assignment
+teacher/   overview, glossary (3 tab), theory, assignments, analytics
+admin/     overview, users, settings
+css/       base.css (màu, font của nhóm) + app.css (giao diện chung)
+js/data.js     dữ liệu mẫu ban đầu
+js/store.js    đọc/ghi localStorage + các hàm tính (mở level, điểm, tiến độ)
+js/ui.js       hàm dùng chung (hộp thoại, phân trang, khung trang, menu)
+js/pages/*.js  mỗi trang một file, tên khớp tên trang
+```
+
+## Luồng chính nên thử
+- Sinh viên: Tổng quan -> Bài học -> đọc bài (bấm vào chữ vàng) -> Kiểm tra từ vựng (đạt từ 50% thì mở level sau) -> Hội thoại -> Bài tập (lưu nháp, nộp).
+- Giảng viên: Glossary & hội thoại (thêm / sửa / xóa) -> Quản lý lý thuyết (chú thích thuật ngữ) -> Soạn & chấm bài tập (sinh viên vừa nộp sẽ hiện trong danh sách chấm).
+- Quản trị viên: Người dùng (tìm, lọc, khóa, duyệt giảng viên) -> Cấu hình hệ thống (đổi điểm qua level, đóng đăng ký).
+
+## Số liệu mẫu khác mockup
+Bộ dữ liệu có 72 thuật ngữ, 24 bài học, 12 hội thoại, 8 bài tập (mockup ghi 240 thuật ngữ cho đỡ phải gõ). Các con số trên màn hình đều tính từ dữ liệu thật, trừ trang "Phân tích lớp" và "Tiến độ lớp theo chủ đề" là số liệu mẫu cố định.
+
+## Phiên âm IPA
+Bấm vào chữ nền vàng trong bài học để mở popup nghĩa + phiên âm IPA. Bảng IPA mặc định nằm ở `TL.IPA` (js/data.js); giảng viên có thể ghi đè bằng ô "Phiên âm IPA" ở màn Glossary.
+
+## Flashcard (sinh viên)
+Menu "Flashcard": chọn chủ đề / level / kiểu học (cần ôn, chưa vững, tất cả). Mặc định là gõ từ tiếng Anh theo nghĩa tiếng Việt rồi nhấn Enter để kiểm tra (có thể đổi sang kiểu lật thẻ ở mục "Cách học"), sau đó chọn 1 trong 4 mức nhớ (Quên, Nhớ một phần, Nhớ nhưng khó, Nhớ dễ dàng); mỗi nút hiện sẵn thời gian sẽ ôn lại thẻ. Phím tắt: Space lật thẻ, 1-4 chấm điểm. Thuật toán lặp lại ngắt quãng nằm ở `TL.fc` (js/store.js), tiến độ thẻ lưu trong localStorage (progress.cards).
