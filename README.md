@@ -5,7 +5,7 @@ Hệ thống hỗ trợ giảng dạy và học tập môn Ngoại ngữ chuyên
 Bài tập lớn BTL-15, môn CSE122 - Phát triển ứng dụng Web cơ bản.
 
 ## Liên kết nhanh
-- Thiết kế Canva (45 trang: 22 PC, 23 mobile): https://www.canva.com/d/thgonB3MsU3ghSx
+- Thiết kế Canva (45 trang: 22 PC, 23 mobile): https://www.canva.com/design/DAHb5nH_Dps/3aBsNhRv_cvwFh5qqYRRVQ/view
 - Bản chạy thử (GitHub Pages, deploy từ fork của Trọng): https://trongngdinh-cpu.github.io/cse122-tradelang-ancacbodi/
 - Danh sách màn hình theo vai trò và người phụ trách: [docs/screen-list.md](docs/screen-list.md)
 - Đề xuất đề tài: [docs/project-proposal.md](docs/project-proposal.md)
