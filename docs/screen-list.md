@@ -3,7 +3,7 @@
 Thiết kế Canva (chỉ xem): https://www.canva.com/design/DAHb5nH_Dps/3aBsNhRv_cvwFh5qqYRRVQ/view
 File Canva có 45 trang: trang 1-22 là bản PC (1440x900), trang 23-45 là bản mobile (390x844).
 
-Đường dẫn file HTML tính từ thư mục `docs/`.
+Đường dẫn file HTML tính từ thư mục `pages/`.
 
 ## Khách - phụ trách: Vũ
 | STT | Màn hình | Canva PC | Canva mobile | File HTML |

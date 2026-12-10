@@ -11,7 +11,7 @@ Nhóm 3 thành viên. Mỗi người phụ trách trọn một nhóm màn hình,
 Danh sách màn hình chi tiết (trang Canva, file HTML) nằm ở [screen-list.md](screen-list.md).
 
 ## Việc chung
-- Thống nhất thiết kế: bản PC khung 1440x900, bản mobile khung 390x844. Màu và font chung nằm ở `css/base.css`.
+- Thống nhất thiết kế: bản PC khung 1440x900, bản mobile khung 390x844. Màu và font chung nằm ở đầu file `css/style.css`; phần responsive nằm ở `css/responsive.css`.
 - Số liệu và nhãn trên màn hình theo mockup Giảng viên; ai khác thì sửa lại cho khớp.
 - Dữ liệu mẫu và hàm dùng chung ở `js/data.js`, `js/store.js`, `js/ui.js`; sửa file chung phải báo cả nhóm.
 
