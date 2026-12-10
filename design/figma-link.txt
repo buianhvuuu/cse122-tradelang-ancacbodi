@@ -1,5 +1,5 @@
 Thiết kế giao diện TradeLang (Canva, chỉ xem):
-https://www.canva.com/d/thgonB3MsU3ghSx
+https://www.canva.com/design/DAHb5nH_Dps/3aBsNhRv_cvwFh5qqYRRVQ/view
 
 Trang 1-22: bản PC (1440x900). Trang 23-45: bản mobile (390x844).
 Trang theo vai trò (PC): Khách 1-3, Sinh viên 4-9, Giảng viên 10-16, Quản trị viên 17-22.
