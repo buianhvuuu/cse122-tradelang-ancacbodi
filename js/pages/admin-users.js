@@ -4,26 +4,49 @@ TL.boot(function (main, me) {
   var S = { q: '', role: '', status: '', page: 1 }, SIZE = 6;
   var kinds = { active: 'ok', pending: 'warn', locked: 'bad' };
 
+  var THEAD = '<thead><tr><th>Người dùng</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày đăng ký</th><th>Thao tác</th></tr></thead>';
+
+  // Khung trang: thanh lọc + nút thêm nằm cùng một hàng (mockup trang 18), bảng nằm trong thẻ riêng
   function shell() {
-    main.innerHTML = TL.head('Người dùng', 'Quản lý tài khoản sinh viên, giảng viên và quản trị viên.', '<button class="btn primary" id="add">+ Thêm người dùng</button>') +
-      '<div class="card"><div class="filters"><div class="field field-grow"><label for="q">Tìm theo tên hoặc email</label><input id="q" type="search" value="' + TL.esc(S.q) + '"></div>' +
-      '<div class="field"><label for="r">Vai trò</label><select id="r">' + TL.options([['', 'Tất cả vai trò'], ['student', 'Sinh viên'], ['teacher', 'Giảng viên'], ['admin', 'Quản trị viên']], S.role) + '</select></div>' +
-      '<div class="field"><label for="s">Trạng thái</label><select id="s">' + TL.options([['', 'Tất cả trạng thái'], ['active', 'Hoạt động'], ['pending', 'Chờ duyệt'], ['locked', 'Bị khóa']], S.status) + '</select></div></div><div id="box"></div></div>';
+    main.innerHTML = TL.head('Người dùng', 'Quản lý tài khoản sinh viên, giảng viên và quản trị viên.') +
+      '<div class="toolbar">' +
+      '<div class="field tb-search"><label class="sr" for="q">Tìm theo tên hoặc email</label><input id="q" type="search" placeholder="Tìm theo tên hoặc email" value="' + TL.esc(S.q) + '"></div>' +
+      '<div class="field"><label class="sr" for="r">Vai trò</label><select id="r">' + TL.options([['', 'Tất cả vai trò'], ['student', 'Sinh viên'], ['teacher', 'Giảng viên'], ['admin', 'Quản trị viên']], S.role) + '</select></div>' +
+      '<div class="field"><label class="sr" for="s">Trạng thái</label><select id="s">' + TL.options([['', 'Tất cả trạng thái'], ['active', 'Hoạt động'], ['pending', 'Chờ duyệt'], ['locked', 'Bị khóa']], S.status) + '</select></div>' +
+      '<button class="btn primary tb-add" id="add"><span class="desk-only">+ Thêm người dùng</span><span class="mob-only" aria-hidden="true">+ Thêm</span></button></div>' +
+      '<div class="card table-card" id="box"></div>';
     load();
   }
+
+  // Khung chung cho trạng thái rỗng / lỗi: vẫn giữ hàng tiêu đề bảng như mockup trang 21-22
+  function stateInTable(html) {
+    return '<div class="table-wrap desk-only"><table class="t">' + THEAD + '</table></div>' + html;
+  }
+  function emptyBox() {
+    return stateInTable(TL.stateBox('○', 'Không tìm thấy người dùng nào', 'Thử đổi từ khóa tìm kiếm hoặc bộ lọc.', '<button class="btn" id="clr">Xóa bộ lọc</button>', 'info'));
+  }
+  // Khung xương: máy tính là các hàng bảng, điện thoại là các thẻ (mockup trang 20 và 43)
+  function skeleton() {
+    var cell = '<td><div class="skel"></div></td>', rows = '', cards = '';
+    for (var i = 0; i < SIZE; i++) {
+      rows += '<tr><td><div class="skel skel-name"></div><div class="skel skel-short"></div></td>' + cell + '<td><div class="skel skel-pill"></div></td>' + cell + cell + '</tr>';
+      cards += '<li class="m-card">' + TL.skelLines(3) + '</li>';
+    }
+    return '<p class="sr" role="status">Đang tải danh sách người dùng…</p>' +
+      '<div class="table-wrap desk-only"><table class="t">' + THEAD + '<tbody>' + rows + '</tbody></table></div>' +
+      '<ul class="m-cards mob-only">' + cards + '</ul>';
+  }
+
   // Tải danh sách qua TL.adminLoad: đang tải -> lỗi / rỗng / thành công (khớp mockup trang 20-22)
   function load() {
     TL.adminLoad({
       box: document.getElementById('box'),
-      skeleton: '<p class="sr" role="status">Đang tải danh sách người dùng…</p>' + TL.skelLines(4) + '<p class="muted text-center">Đang tải danh sách người dùng…</p>',
+      skeleton: skeleton(),
       isEmpty: function () { return !filtered().length; },
       empty: emptyBox(),
-      error: TL.stateBox('!', 'Không thể tải danh sách người dùng', 'Đã có lỗi khi đọc dữ liệu của trình duyệt. Vui lòng thử lại.', '<button class="btn primary" id="retry">Thử lại</button>', 'bad'),
+      error: stateInTable(TL.stateBox('!', 'Không thể tải danh sách người dùng', 'Đã có lỗi khi kết nối tới máy chủ. Vui lòng thử lại.', '<button class="btn primary" id="retry">Thử lại</button>', 'bad')),
       render: table
     });
-  }
-  function emptyBox() {
-    return TL.stateBox('⌕', 'Không tìm thấy người dùng nào', 'Thử đổi từ khóa tìm kiếm hoặc bộ lọc.', '<button class="btn" id="clr">Xóa bộ lọc</button>');
   }
   function filtered() {
     var q = S.q.trim().toLowerCase();
@@ -31,18 +54,29 @@ TL.boot(function (main, me) {
       return (!S.role || u.role === S.role) && (!S.status || u.status === S.status) && (!q || (u.name + ' ' + u.email).toLowerCase().indexOf(q) >= 0);
     }).sort(function (a, b) { return a.created < b.created ? 1 : a.created > b.created ? -1 : 0; });
   }
+  // Nút thao tác của một người dùng (dùng chung cho bảng và thẻ)
+  function actions(u) {
+    var self = u.id === me.id;
+    return '<button class="link" data-edit="' + u.id + '">Sửa</button>' +
+      (u.status === 'pending' ? '<button class="link" data-approve="' + u.id + '">Duyệt</button>' : '') +
+      (self ? '<span class="muted small">Tài khoản của bạn</span>' : u.status === 'locked' ? '<button class="link bad" data-unlock="' + u.id + '">Mở khóa</button>' : '<button class="link bad" data-lock="' + u.id + '">Khóa</button>');
+  }
   function table() {
     var box = document.getElementById('box');
     var list = filtered(), total = list.length, pages = Math.max(1, Math.ceil(total / SIZE)); if (S.page > pages) S.page = pages;
     if (!total) { box.innerHTML = emptyBox(); return; }
-    var rows = list.slice((S.page - 1) * SIZE, S.page * SIZE).map(function (u) {
-      var self = u.id === me.id;
+    var pageList = list.slice((S.page - 1) * SIZE, S.page * SIZE);
+    var rows = pageList.map(function (u) {
       return '<tr><td><div class="cell-user"><strong>' + TL.esc(u.name) + '</strong><small>' + TL.esc(u.email) + '</small></div></td><td>' + TL.roleLabel(u.role) + '</td><td>' + TL.badge(TL.statusLabel(u.status), kinds[u.status]) + '</td><td>' + TL.fmtDate(u.created) + '</td>' +
-        '<td><div class="actions"><button class="link" data-edit="' + u.id + '">Sửa</button>' +
-        (u.status === 'pending' ? '<button class="link" data-approve="' + u.id + '">Duyệt</button>' : '') +
-        (self ? '<span class="muted small">Tài khoản của bạn</span>' : u.status === 'locked' ? '<button class="link" data-unlock="' + u.id + '">Mở khóa</button>' : '<button class="link bad" data-lock="' + u.id + '">Khóa</button>') + '</div></td></tr>';
+        '<td><div class="actions">' + actions(u) + '</div></td></tr>';
     }).join('');
-    box.innerHTML = '<div class="table-wrap"><table class="t"><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày đăng ký</th><th>Thao tác</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + TL.pager(total, S.page, SIZE, 'người dùng');
+    // Điện thoại: mỗi người dùng là một thẻ (mockup trang 41)
+    var cards = pageList.map(function (u) {
+      return '<li class="m-card"><div class="m-card-top"><div class="cell-user"><strong>' + TL.esc(u.name) + '</strong><small>' + TL.esc(u.email) + '</small></div>' + TL.badge(TL.statusLabel(u.status), kinds[u.status]) + '</div>' +
+        '<div class="m-card-bottom"><small class="muted">' + TL.roleLabel(u.role) + ' · ' + TL.fmtDate(u.created) + '</small><div class="actions">' + actions(u) + '</div></div></li>';
+    }).join('');
+    box.innerHTML = '<div class="table-wrap desk-only"><table class="t">' + THEAD + '<tbody>' + rows + '</tbody></table></div>' +
+      '<ul class="m-cards mob-only">' + cards + '</ul>' + TL.pager(total, S.page, SIZE, 'người dùng');
   }
 
   function userModal(u) {
