@@ -1,4 +1,5 @@
-/* Quản trị viên: quản lý người dùng */
+/* Quản trị viên: quản lý người dùng (Canva PC trang 18, mobile trang 41)
+   4 trạng thái: đang tải (trang 20/43), không có kết quả (21/44), lỗi tải (22/45), thành công (18/41). */
 TL.boot(function (main, me) {
   var S = { q: '', role: '', status: '', page: 1 }, SIZE = 6;
   var kinds = { active: 'ok', pending: 'warn', locked: 'bad' };
@@ -10,11 +11,19 @@ TL.boot(function (main, me) {
       '<div class="field"><label for="s">Trạng thái</label><select id="s">' + TL.options([['', 'Tất cả trạng thái'], ['active', 'Hoạt động'], ['pending', 'Chờ duyệt'], ['locked', 'Bị khóa']], S.status) + '</select></div></div><div id="box"></div></div>';
     load();
   }
-  // Tải danh sách: có trạng thái đang tải, lỗi và trống (khớp mockup)
+  // Tải danh sách qua TL.adminLoad: đang tải -> lỗi / rỗng / thành công (khớp mockup trang 20-22)
   function load() {
-    var box = document.getElementById('box');
-    box.innerHTML = '<div aria-busy="true" aria-label="Đang tải danh sách người dùng…"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><p class="muted text-center">Đang tải danh sách người dùng…</p></div>';
-    setTimeout(function () { if (document.getElementById('box') === box) table(); }, 350);
+    TL.adminLoad({
+      box: document.getElementById('box'),
+      skeleton: '<p class="sr" role="status">Đang tải danh sách người dùng…</p>' + TL.skelLines(4) + '<p class="muted text-center">Đang tải danh sách người dùng…</p>',
+      isEmpty: function () { return !filtered().length; },
+      empty: emptyBox(),
+      error: TL.stateBox('!', 'Không thể tải danh sách người dùng', 'Đã có lỗi khi đọc dữ liệu của trình duyệt. Vui lòng thử lại.', '<button class="btn primary" id="retry">Thử lại</button>', 'bad'),
+      render: table
+    });
+  }
+  function emptyBox() {
+    return TL.stateBox('⌕', 'Không tìm thấy người dùng nào', 'Thử đổi từ khóa tìm kiếm hoặc bộ lọc.', '<button class="btn" id="clr">Xóa bộ lọc</button>');
   }
   function filtered() {
     var q = S.q.trim().toLowerCase();
@@ -24,11 +33,8 @@ TL.boot(function (main, me) {
   }
   function table() {
     var box = document.getElementById('box');
-    if (TL.loadError) {
-      box.innerHTML = TL.stateBox('!', 'Không thể tải danh sách người dùng', 'Đã có lỗi khi đọc dữ liệu của trình duyệt. Vui lòng thử lại.', '<button class="btn primary" id="retry">Thử lại</button>', 'bad'); return;
-    }
     var list = filtered(), total = list.length, pages = Math.max(1, Math.ceil(total / SIZE)); if (S.page > pages) S.page = pages;
-    if (!total) { box.innerHTML = TL.stateBox('⌕', 'Không tìm thấy người dùng nào', 'Thử đổi từ khóa tìm kiếm hoặc bộ lọc.', '<button class="btn" id="clr">Xóa bộ lọc</button>'); return; }
+    if (!total) { box.innerHTML = emptyBox(); return; }
     var rows = list.slice((S.page - 1) * SIZE, S.page * SIZE).map(function (u) {
       var self = u.id === me.id;
       return '<tr><td><div class="cell-user"><strong>' + TL.esc(u.name) + '</strong><small>' + TL.esc(u.email) + '</small></div></td><td>' + TL.roleLabel(u.role) + '</td><td>' + TL.badge(TL.statusLabel(u.status), kinds[u.status]) + '</td><td>' + TL.fmtDate(u.created) + '</td>' +
@@ -73,8 +79,7 @@ TL.boot(function (main, me) {
       TL.confirm({ title: 'Khóa tài khoản này?', message: u.name + ' sẽ không đăng nhập được cho đến khi bạn mở khóa.', ok: 'Khóa tài khoản', danger: true }).then(function (y) { if (y) setStatus(u.id, 'locked', 'Đã khóa tài khoản'); });
     }
     else if ((b = t.closest('[data-page]'))) { if (!b.disabled) { S.page = Number(b.dataset.page); table(); } }
-    else if (t.closest('#clr')) { S.q = ''; S.role = ''; S.status = ''; S.page = 1; shell(); }
-    else if (t.closest('#retry')) { TL.load(); load(); }
+    else if (t.closest('#clr')) { if (TL.forcedState()) history.replaceState(null, '', location.pathname); S.q = ''; S.role = ''; S.status = ''; S.page = 1; shell(); }
   });
   main.addEventListener('input', function (e) { if (e.target.id === 'q') { S.q = e.target.value; S.page = 1; table(); } });
   main.addEventListener('change', function (e) {
