@@ -55,6 +55,17 @@ Glossary là một trang có 3 tab nên dòng 3, 6, 7 cùng một file HTML.
 | 5 | Người dùng - không có kết quả | 21 | 44 | `admin/users.html` (trạng thái) |
 | 6 | Người dùng - lỗi tải danh sách | 22 | 45 | `admin/users.html` (trạng thái) |
 
+Mỗi màn Quản trị viên có đủ 4 trạng thái. Xem riêng từng trạng thái bằng tham số `?state=` trên địa chỉ trang:
+
+| Trạng thái | Cách xem | Ghi chú |
+|---|---|---|
+| Thành công | `admin/overview.html` (không có tham số) | Dữ liệu thật từ `js/data.js` |
+| Đang tải | `admin/overview.html?state=loading` | Khung xương (skeleton), giữ nguyên để xem |
+| Rỗng | `admin/overview.html?state=empty` | Có nút hành động tiếp theo |
+| Lỗi | `admin/overview.html?state=error` | Có nút "Thử lại" |
+
+Thay `overview.html` bằng `users.html` hoặc `settings.html` để xem 3 màn còn lại. Logic chung nằm ở `js/pages/admin-states.js`.
+
 ## Tổng kết
 - Mockup Canva: 22 màn PC và 23 màn mobile.
 - Trang HTML chạy được: 22 file (Khách 3, đăng nhập và đăng ký 2, Sinh viên 9, Giảng viên 5, Quản trị viên 3).
