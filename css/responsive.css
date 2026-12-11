@@ -38,3 +38,9 @@
   .fc-rate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) { .fc-card.typing { min-height: 420px; } .fc-type { flex-direction: column; } }
+
+/* Quản trị viên - mobile (Canva trang 40-45): bảng giữ mỗi ô trên một dòng, cuộn ngang trong .table-wrap */
+@media (max-width: 640px) {
+  [data-area="admin"] .t td { white-space: nowrap; }
+  [data-area="admin"] .filters .field { flex-basis: 100%; }
+}
