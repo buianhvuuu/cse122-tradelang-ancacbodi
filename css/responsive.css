@@ -39,8 +39,23 @@
 }
 @media (max-width: 600px) { .fc-card.typing { min-height: 420px; } .fc-type { flex-direction: column; } }
 
-/* Quản trị viên - mobile (Canva trang 40-45): bảng giữ mỗi ô trên một dòng, cuộn ngang trong .table-wrap */
+/* Quản trị viên - mobile (Canva trang 40-45): bảng thành thẻ, bộ lọc xếp 2 hàng, phân trang gọn */
 @media (max-width: 640px) {
-  [data-area="admin"] .t td { white-space: nowrap; }
-  [data-area="admin"] .filters .field { flex-basis: 100%; }
+  [data-area="admin"] .desk-only { display: none; }
+  [data-area="admin"] .mob-only { display: block; }
+  [data-area="admin"] span.mob-only { display: inline; }
+  [data-area="admin"] ul.m-cards.mob-only { display: flex; }
+  [data-area="admin"] .stat-ico { flex-direction: row-reverse; justify-content: space-between; }
+  [data-area="admin"] .stat-icon { width: 28px; height: 28px; }
+  [data-area="admin"] .stat-icon svg { width: 14px; height: 14px; }
+  [data-area="admin"] .toolbar .field { flex: 1 1 0; }
+  [data-area="admin"] .toolbar .tb-search { flex: 1 1 100%; }
+  [data-area="admin"] .toolbar .tb-add { margin-left: 0; }
+  [data-area="admin"] .table-card { background: none; border: 0; padding: 0; overflow: visible; }
+  [data-area="admin"] .table-card .pager { padding: 0; }
+  [data-area="admin"] .table-card .state { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
+  [data-area="admin"] .pager-btns .pg:not(:first-child):not(:last-child), [data-area="admin"] .pager-btns .gap { display: none; }
+  [data-area="admin"] .form-actions .btn { flex: 1 1 0; }
+  [data-area="admin"] .page-head { flex-wrap: nowrap; }
+  [data-area="admin"] .toolbar select { font-size: 13px; padding: 8px 6px; }
 }
