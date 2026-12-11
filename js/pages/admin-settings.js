@@ -6,9 +6,11 @@ TL.boot(function (main) {
   main.innerHTML = '<div id="head"></div><div id="box"></div>';
   var head = document.getElementById('head'), box = document.getElementById('box');
 
-  function setHead(saved) {
+  // Nhãn trạng thái lưu ở góc phải tiêu đề (mockup trang 19): Đã lưu / Chưa lưu
+  function setHead(state) {
     var name = (TL.db.settings && TL.db.settings.name) || DEFAULTS.name;
-    head.innerHTML = TL.head('Cấu hình hệ thống', 'Thiết lập chung cho toàn bộ nền tảng ' + name + '.', saved ? '<span class="badge ok">Đã lưu</span>' : '');
+    var badge = state === 'saved' ? '<span class="badge ok" id="save-state">Đã lưu</span>' : state === 'dirty' ? '<span class="badge warn" id="save-state">Chưa lưu</span>' : '';
+    head.innerHTML = TL.head('Cấu hình hệ thống', 'Thiết lập chung cho toàn bộ nền tảng ' + name + '.', badge);
   }
 
   // Đang tải: 3 thẻ khung xương giống bố cục form
@@ -17,28 +19,31 @@ TL.boot(function (main) {
     '<p class="muted text-center mt">Đang tải cấu hình hệ thống…</p>';
 
   // Rỗng: chưa có bản cấu hình nào được lưu
-  var empty = '<div class="card">' + TL.stateBox('⚙', 'Chưa có cấu hình hệ thống', 'Hệ thống chưa lưu bản cấu hình nào. Tạo cấu hình mặc định rồi chỉnh lại theo nhu cầu.',
-    '<button class="btn primary" id="make-default">Tạo cấu hình mặc định</button>') + '</div>';
+  var empty = '<div class="card">' + TL.stateBox('○', 'Chưa có cấu hình hệ thống', 'Hệ thống chưa lưu bản cấu hình nào. Tạo cấu hình mặc định rồi chỉnh lại theo nhu cầu.',
+    '<button class="btn primary" id="make-default">Tạo cấu hình mặc định</button>', 'info') + '</div>';
 
   // Lỗi: không đọc được cấu hình
-  var error = '<div class="card">' + TL.stateBox('!', 'Không thể tải cấu hình hệ thống', 'Đã có lỗi khi đọc dữ liệu của trình duyệt. Vui lòng thử lại.',
+  var error = '<div class="card">' + TL.stateBox('!', 'Không thể tải cấu hình hệ thống', 'Đã có lỗi khi kết nối tới máy chủ. Vui lòng thử lại.',
     '<button class="btn primary" id="retry">Thử lại</button>', 'bad') + '</div>';
 
   function isEmpty() { return !TL.db.settings; }
 
   // Thành công: form cấu hình
-  function render(saved) {
+  function render() {
     var s = TL.db.settings;
-    setHead(saved);
+    setHead('saved');
     box.innerHTML = '<form id="f" class="stack" novalidate><div class="card"><h2>Thông tin chung</h2><div class="form-grid mt-s">' +
       '<div class="field"><label for="n">Tên hệ thống</label><input id="n" type="text" value="' + TL.esc(s.name) + '"></div>' +
       '<div class="field"><label for="m">Email hỗ trợ</label><input id="m" type="email" value="' + TL.esc(s.email) + '"></div></div></div>' +
-      '<div class="card"><h2>Đăng ký tài khoản</h2><label class="switch"><input id="reg" type="checkbox"' + (s.allowRegister ? ' checked' : '') + '> Cho phép đăng ký tài khoản mới</label>' +
-      '<label class="switch"><input id="ap" type="checkbox"' + (s.teacherNeedsApproval ? ' checked' : '') + '> Tài khoản giảng viên cần quản trị viên duyệt</label></div>' +
-      '<div class="card"><h2>Kiểm tra và level</h2><div class="field mt-s field-340"><label for="ps">Điểm tối thiểu để mở level tiếp theo (%)</label><input id="ps" type="number" min="1" max="100" value="' + s.passScore + '"><span class="hint">Đạt mức này ở bài kiểm tra level thì mở level tiếp theo (L1 → L2 → L3).</span></div></div>' +
-      '<div class="err" id="err" role="alert"></div><div class="row"><button type="button" class="btn" id="cancel">Hủy</button><button type="submit" class="btn primary">Lưu thay đổi</button></div></form>';
+      '<div class="card"><h2>Đăng ký tài khoản</h2><div class="mt-s"><label class="switch toggle"><input id="reg" type="checkbox" role="switch"' + (s.allowRegister ? ' checked' : '') + '> Cho phép đăng ký tài khoản mới</label>' +
+      '<label class="switch toggle"><input id="ap" type="checkbox" role="switch"' + (s.teacherNeedsApproval ? ' checked' : '') + '> Tài khoản giảng viên cần quản trị viên duyệt</label></div></div>' +
+      '<div class="card"><h2>Kiểm tra và level</h2><div class="field mt-s field-inline"><label for="ps">Điểm tối thiểu để mở level tiếp theo (%)</label><div class="inline-row"><input id="ps" type="number" min="1" max="100" value="' + s.passScore + '" aria-describedby="ps-hint"><span class="hint" id="ps-hint">Đạt mức này ở bài kiểm tra level thì mở level tiếp theo (L1 → L2 → L3).</span></div></div></div>' +
+      '<div class="err" id="err" role="alert"></div><div class="row form-actions"><button type="button" class="btn" id="cancel">Hủy</button><button type="submit" class="btn primary">Lưu thay đổi</button></div></form>';
 
-    document.getElementById('cancel').onclick = function () { render(false); };
+    document.getElementById('cancel').onclick = function () { render(); };
+    // Sửa bất kỳ ô nào thì nhãn chuyển sang "Chưa lưu"
+    document.getElementById('f').addEventListener('input', function () { setHead('dirty'); });
+    document.getElementById('f').addEventListener('change', function () { setHead('dirty'); });
     document.getElementById('f').onsubmit = function (e) {
       e.preventDefault();
       var v = function (id) { return document.getElementById(id).value; };
@@ -52,7 +57,7 @@ TL.boot(function (main) {
       s.teacherNeedsApproval = document.getElementById('ap').checked;
       TL.save();
       var bn = document.querySelector('.brand-name'); if (bn) bn.textContent = s.name;
-      render(true); TL.toast('Đã lưu cấu hình', 'ok');
+      render(); TL.toast('Đã lưu cấu hình', 'ok');
     };
   }
 
@@ -61,10 +66,10 @@ TL.boot(function (main) {
     if (e.target.closest('#make-default')) {
       if (TL.forcedState()) history.replaceState(null, '', location.pathname);
       if (!TL.db.settings) { TL.db.settings = JSON.parse(JSON.stringify(DEFAULTS)); TL.save(); }
-      render(false); TL.toast('Đã tạo cấu hình mặc định', 'ok');
+      render(); TL.toast('Đã tạo cấu hình mặc định', 'ok');
     }
   });
 
-  setHead(false);
-  TL.adminLoad({ box: box, skeleton: skeleton, isEmpty: isEmpty, empty: empty, error: error, render: function () { render(false); } });
+  setHead('');
+  TL.adminLoad({ box: box, skeleton: skeleton, isEmpty: isEmpty, empty: empty, error: error, render: render });
 });
