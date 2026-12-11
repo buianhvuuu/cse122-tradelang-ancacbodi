@@ -1,16 +1,44 @@
-/* Quản trị viên: cấu hình hệ thống */
+/* Quản trị viên: Cấu hình hệ thống (Canva PC trang 19, mobile trang 42)
+   Có đủ 4 trạng thái: đang tải, rỗng, lỗi, thành công. */
 TL.boot(function (main) {
-  var s = TL.db.settings;
-  function draw(saved) {
-    main.innerHTML = TL.head('Cấu hình hệ thống', 'Thiết lập chung cho toàn bộ nền tảng ' + s.name + '.', saved ? '<span class="badge ok">Đã lưu</span>' : '') +
-      '<form id="f" class="stack" novalidate><div class="card"><h2>Thông tin chung</h2><div class="form-grid mt-s">' +
+  var DEFAULTS = { name: 'TradeLang', email: 'hotro@tradelang.com', allowRegister: true, teacherNeedsApproval: true, passScore: 50 };
+
+  main.innerHTML = '<div id="head"></div><div id="box"></div>';
+  var head = document.getElementById('head'), box = document.getElementById('box');
+
+  function setHead(saved) {
+    var name = (TL.db.settings && TL.db.settings.name) || DEFAULTS.name;
+    head.innerHTML = TL.head('Cấu hình hệ thống', 'Thiết lập chung cho toàn bộ nền tảng ' + name + '.', saved ? '<span class="badge ok">Đã lưu</span>' : '');
+  }
+
+  // Đang tải: 3 thẻ khung xương giống bố cục form
+  var skeleton = '<p class="sr" role="status">Đang tải cấu hình hệ thống…</p><div class="stack">' +
+    '<div class="card">' + TL.skelLines(3) + '</div><div class="card">' + TL.skelLines(2) + '</div><div class="card">' + TL.skelLines(2) + '</div></div>' +
+    '<p class="muted text-center mt">Đang tải cấu hình hệ thống…</p>';
+
+  // Rỗng: chưa có bản cấu hình nào được lưu
+  var empty = '<div class="card">' + TL.stateBox('⚙', 'Chưa có cấu hình hệ thống', 'Hệ thống chưa lưu bản cấu hình nào. Tạo cấu hình mặc định rồi chỉnh lại theo nhu cầu.',
+    '<button class="btn primary" id="make-default">Tạo cấu hình mặc định</button>') + '</div>';
+
+  // Lỗi: không đọc được cấu hình
+  var error = '<div class="card">' + TL.stateBox('!', 'Không thể tải cấu hình hệ thống', 'Đã có lỗi khi đọc dữ liệu của trình duyệt. Vui lòng thử lại.',
+    '<button class="btn primary" id="retry">Thử lại</button>', 'bad') + '</div>';
+
+  function isEmpty() { return !TL.db.settings; }
+
+  // Thành công: form cấu hình
+  function render(saved) {
+    var s = TL.db.settings;
+    setHead(saved);
+    box.innerHTML = '<form id="f" class="stack" novalidate><div class="card"><h2>Thông tin chung</h2><div class="form-grid mt-s">' +
       '<div class="field"><label for="n">Tên hệ thống</label><input id="n" type="text" value="' + TL.esc(s.name) + '"></div>' +
       '<div class="field"><label for="m">Email hỗ trợ</label><input id="m" type="email" value="' + TL.esc(s.email) + '"></div></div></div>' +
       '<div class="card"><h2>Đăng ký tài khoản</h2><label class="switch"><input id="reg" type="checkbox"' + (s.allowRegister ? ' checked' : '') + '> Cho phép đăng ký tài khoản mới</label>' +
       '<label class="switch"><input id="ap" type="checkbox"' + (s.teacherNeedsApproval ? ' checked' : '') + '> Tài khoản giảng viên cần quản trị viên duyệt</label></div>' +
       '<div class="card"><h2>Kiểm tra và level</h2><div class="field mt-s field-340"><label for="ps">Điểm tối thiểu để mở level tiếp theo (%)</label><input id="ps" type="number" min="1" max="100" value="' + s.passScore + '"><span class="hint">Đạt mức này ở bài kiểm tra level thì mở level tiếp theo (L1 → L2 → L3).</span></div></div>' +
       '<div class="err" id="err" role="alert"></div><div class="row"><button type="button" class="btn" id="cancel">Hủy</button><button type="submit" class="btn primary">Lưu thay đổi</button></div></form>';
-    document.getElementById('cancel').onclick = function () { draw(false); };
+
+    document.getElementById('cancel').onclick = function () { render(false); };
     document.getElementById('f').onsubmit = function (e) {
       e.preventDefault();
       var v = function (id) { return document.getElementById(id).value; };
@@ -20,11 +48,23 @@ TL.boot(function (main) {
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return err('Email hỗ trợ chưa đúng định dạng.');
       if (!(ps >= 1 && ps <= 100)) return err('Điểm tối thiểu phải từ 1 đến 100.');
       s.name = name; s.email = mail; s.passScore = Math.round(ps);
-      s.allowRegister = document.getElementById('reg').checked; s.teacherNeedsApproval = document.getElementById('ap').checked;
+      s.allowRegister = document.getElementById('reg').checked;
+      s.teacherNeedsApproval = document.getElementById('ap').checked;
       TL.save();
       var bn = document.querySelector('.brand-name'); if (bn) bn.textContent = s.name;
-      draw(true); TL.toast('Đã lưu cấu hình', 'ok');
+      render(true); TL.toast('Đã lưu cấu hình', 'ok');
     };
   }
-  draw(false);
+
+  // Nút ở trạng thái rỗng: tạo cấu hình mặc định rồi mở form
+  box.addEventListener('click', function (e) {
+    if (e.target.closest('#make-default')) {
+      if (TL.forcedState()) history.replaceState(null, '', location.pathname);
+      if (!TL.db.settings) { TL.db.settings = JSON.parse(JSON.stringify(DEFAULTS)); TL.save(); }
+      render(false); TL.toast('Đã tạo cấu hình mặc định', 'ok');
+    }
+  });
+
+  setHead(false);
+  TL.adminLoad({ box: box, skeleton: skeleton, isEmpty: isEmpty, empty: empty, error: error, render: function () { render(false); } });
 });
