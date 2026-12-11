@@ -266,7 +266,56 @@
       (user ? '<button class="logout" data-act="logout">↪ Đăng xuất</button>' : '') + '</aside><div class="scrim" data-act="menu"></div>' +
       '<main class="content" id="main"><div class="crumb">' + ROOTS[area] + ' &nbsp;/&nbsp; ' + TL.esc(crumb) + '</div>' +
       (TL.persist ? '' : '<div class="notice warn">Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</div>') +
-      '<div id="page"></div></main></div>');
+      '<div id="page"></div><div id="page-state" class="is-hidden"></div></main></div>');
+
+    if (area === 'guest' || area === 'student') {
+      var mainEl = document.getElementById('main');
+      var pageEl = document.getElementById('page');
+      var stateEl = document.getElementById('page-state');
+      var bar = document.createElement('div');
+      bar.className = 'state-switcher';
+      bar.setAttribute('aria-label', 'Chuyển đổi trạng thái');
+      bar.innerHTML =
+        '<span class="state-switcher-label">Trạng thái:</span>' +
+        '<button type="button" class="state-btn on" data-ui-state="success">Thành công</button>' +
+        '<button type="button" class="state-btn" data-ui-state="loading">Đang tải</button>' +
+        '<button type="button" class="state-btn" data-ui-state="empty">Rỗng</button>' +
+        '<button type="button" class="state-btn" data-ui-state="error">Lỗi</button>';
+      mainEl.insertBefore(bar, pageEl);
+
+      var setUiState = function (st) {
+        bar.querySelectorAll('[data-ui-state]').forEach(function (btn) {
+          btn.classList.toggle('on', btn.dataset.uiState === st);
+        });
+        if (st === 'success') {
+          pageEl.classList.remove('is-hidden');
+          stateEl.classList.add('is-hidden');
+          stateEl.innerHTML = '';
+          return;
+        }
+        pageEl.classList.add('is-hidden');
+        stateEl.classList.remove('is-hidden');
+        if (st === 'loading') {
+          stateEl.innerHTML = TL.stateBox('⏳', 'Đang tải dữ liệu...', 'Hệ thống đang chuẩn bị nội dung cho bạn.', '', 'loading');
+        } else if (st === 'empty') {
+          stateEl.innerHTML = TL.stateBox('📭', 'Chưa có dữ liệu', 'Hiện chưa có nội dung nào để hiển thị ở màn hình này.', '', 'empty');
+        } else if (st === 'error') {
+          stateEl.innerHTML = TL.stateBox('⚠️', 'Không thể tải dữ liệu', 'Đã xảy ra lỗi kết nối. Vui lòng thử lại.', '<button type="button" class="btn primary" data-ui-retry>Thử lại</button>', 'error');
+          var retryBtn = stateEl.querySelector('[data-ui-retry]');
+          if (retryBtn) {
+            retryBtn.addEventListener('click', function () {
+              setUiState('loading');
+              setTimeout(function () { setUiState('success'); }, 500);
+            });
+          }
+        }
+      };
+
+      bar.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-ui-state]');
+        if (btn) setUiState(btn.dataset.uiState);
+      });
+    }
 
     b.addEventListener('click', function (e) {
       var a = e.target.closest('[data-act]');
