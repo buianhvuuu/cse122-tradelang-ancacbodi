@@ -51,3 +51,4 @@
   .t-cards tr:last-child td { border-bottom: 1px dashed var(--color-border); }
   .t-cards tr:last-child td:last-child { border-bottom: 0; }
 }
+@media (max-width: 640px) { .bars-wide .hbar { grid-template-columns: 1fr 40px; } .bars-wide .hbar .bar { grid-column: 1 / -1; grid-row: 2; } }

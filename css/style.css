@@ -405,3 +405,5 @@ dialog.modal:not([open]) { display: none; }
 dialog.modal::backdrop { background: rgba(15, 23, 42, .5); }
 .modal form { display: flex; flex-direction: column; gap: 14px; }
 .check-list { display: flex; flex-direction: column; gap: 6px; }
+.page-actions select { width: auto; }
+.bars-wide .hbar { grid-template-columns: 210px minmax(0, 1fr) 46px; }
