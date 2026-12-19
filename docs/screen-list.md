@@ -45,6 +45,19 @@ Các dòng 8-10 chưa vẽ trong Canva, làm thêm để học chạy đủ lu�
 
 Glossary là một trang có 3 tab nên dòng 3, 6, 7 cùng một file HTML.
 
+Các màn Giảng viên viết theo kiểu **HTML tĩnh**: toàn bộ khung (thanh trên, menu, bảng, biểu mẫu, hộp thoại `<dialog>`, 4 trạng thái) nằm sẵn trong file `.html`; JavaScript chỉ đổ dữ liệu vào các phần tử có `id` và nhân bản các `<template>`. Logic chung (kiểm tra đăng nhập, menu, 4 trạng thái, hộp thoại) ở `js/page.js`.
+
+Mỗi màn có đủ 4 trạng thái, xem riêng bằng tham số `?state=`:
+
+| Trạng thái | Cách xem | Trong HTML |
+|---|---|---|
+| Thành công | `teacher/overview.html` (không có tham số) | khối `data-state="success"` |
+| Đang tải | `teacher/overview.html?state=loading` | khối `data-state="loading"` (khung xương) |
+| Rỗng | `teacher/overview.html?state=empty` | khối `data-state="empty"`, có nút hành động tiếp theo |
+| Lỗi | `teacher/overview.html?state=error` | khối `data-state="error"`, có nút "Thử lại" |
+
+Thay `overview.html` bằng `theory.html`, `glossary.html`, `assignments.html` hoặc `analytics.html` để xem các màn còn lại.
+
 ## Quản trị viên - phụ trách: Dũng
 | STT | Màn hình | Canva PC | Canva mobile | File HTML |
 |---|---|---|---|---|
