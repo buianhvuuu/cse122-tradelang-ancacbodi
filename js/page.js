@@ -1,0 +1,140 @@
+/* ============================================================
+   page.js - Phần dùng chung cho các màn viết theo kiểu "HTML tĩnh":
+   khung trang (thanh trên, menu trái, nội dung) viết sẵn trong file .html,
+   JavaScript chỉ đổ dữ liệu vào. Dùng được cho mọi vai trò.
+   Trong thẻ <body> khai báo: data-area="teacher" (vai trò của trang)
+   và data-root="../" (đường dẫn về thư mục pages/).
+   File này chỉ:
+     1. Kiểm tra đăng nhập (chưa đăng nhập hoặc sai vai trò thì chuyển trang)
+     2. Điền tên giảng viên lên thanh trên, gắn nút mở menu và Đăng xuất
+     3. Chạy 4 trạng thái: Đang tải / Rỗng / Lỗi / Thành công
+   Xem riêng từng trạng thái bằng tham số trên địa chỉ trang:
+     overview.html?state=loading | ?state=empty | ?state=error
+   ============================================================ */
+(function () {
+  var TL = (window.TL = window.TL || {});
+  var DELAY = 400; // thời gian giả lập gọi API (mili giây)
+
+  // ---------- 1. Kiểm tra đăng nhập ----------
+  function checkLogin(area, root) {
+    var user = TL.session();
+    if (area === 'guest') return user || {};      // trang Khách ai cũng xem được
+    if (user && user.role === area) return user;
+    if (user) {
+      location.replace(root + TL.home(user.role)); // đăng nhập vai trò khác: về trang của vai trò đó
+    } else {
+      var file = location.pathname.split('/').pop();
+      location.replace(root + 'login.html?next=' + encodeURIComponent(area + '/' + file + location.search));
+    }
+    return null;
+  }
+
+  // ---------- 2. Thanh trên + menu ----------
+  function bindLayout(user, root) {
+    if (user.name) {
+      document.querySelectorAll('[data-user-name]').forEach(function (el) { el.textContent = user.name; });
+      document.querySelectorAll('[data-user-initials]').forEach(function (el) { el.textContent = TL.initials(user); });
+    }
+    var warn = document.getElementById('persist-warn');
+    if (warn && !TL.persist) warn.hidden = false;
+
+    var body = document.body;
+    body.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      if (btn.dataset.act === 'menu') body.classList.toggle('nav-open');
+      if (btn.dataset.act === 'logout') { TL.logout(); location.href = root + 'index.html'; }
+    });
+    // Bấm một mục menu hoặc phím Esc thì đóng menu (trên điện thoại)
+    var side = document.getElementById('sidebar');
+    if (side) side.addEventListener('click', function (e) {
+      if (e.target.closest('a')) body.classList.remove('nav-open');
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') body.classList.remove('nav-open'); });
+  }
+
+  // ---------- 3. Bốn trạng thái ----------
+  // Trong file .html có 4 khối: data-state="loading" | "empty" | "error" | "success".
+  // Hàm này hiện đúng 1 khối, ẩn 3 khối còn lại bằng thuộc tính hidden.
+  TL.showState = function (name) {
+    document.querySelectorAll('[data-state]').forEach(function (el) {
+      el.hidden = el.dataset.state !== name;
+    });
+    var main = document.getElementById('main');
+    if (name === 'loading') main.setAttribute('aria-busy', 'true'); else main.removeAttribute('aria-busy');
+  };
+
+  // Đọc trạng thái muốn xem từ địa chỉ trang (?state=...)
+  TL.forcedState = function () {
+    var m = /[?&]state=(loading|empty|error)(&|$)/.exec(location.search);
+    return m ? m[1] : '';
+  };
+
+  /* Mỗi màn gọi:
+       TL.page({
+         isEmpty: function () { return true nếu không có dữ liệu },
+         render:  function (user) { đổ dữ liệu vào khung HTML }
+       });  */
+  TL.page = function (page) {
+    var area = document.body.dataset.area || 'guest', root = document.body.dataset.root || '';
+    var user = checkLogin(area, root);
+    if (!user) return;
+    bindLayout(user, root);
+
+    function run() {
+      var forced = TL.forcedState();
+      TL.showState('loading');
+      if (forced === 'loading') return; // giữ nguyên màn đang tải để xem
+
+      setTimeout(function () {
+        if (forced === 'error' || TL.loadError) { TL.showState('error'); return; }
+        if (forced === 'empty' || (page.isEmpty && page.isEmpty())) { TL.showState('empty'); return; }
+        page.render(user);
+        TL.showState('success');
+      }, DELAY);
+    }
+
+    // Nút "Thử lại" ở khối lỗi: bỏ ?state=error, đọc lại dữ liệu rồi chạy lại
+    document.querySelectorAll('[data-retry]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (TL.forcedState()) history.replaceState(null, '', location.pathname);
+        TL.load();
+        run();
+      });
+    });
+    run();
+  };
+
+  // ---------- Hàm nhỏ dùng chung ----------
+  /* Nhân bản một <template> trong HTML và điền chữ vào các ô có data-f.
+     Dùng textContent nên không lo chèn mã HTML độc hại.
+     Ví dụ: <template id="tpl-row"><tr><td data-f="name"></td></tr></template>
+            TL.fromTemplate('tpl-row', { name: 'Nam' })  */
+  TL.fromTemplate = function (id, data) {
+    var node = document.getElementById(id).content.firstElementChild.cloneNode(true);
+    node.querySelectorAll('[data-f]').forEach(function (el) {
+      var key = el.dataset.f;
+      if (data[key] !== undefined && data[key] !== null) el.textContent = data[key];
+    });
+    return node;
+  };
+
+  // Xóa nội dung cũ của một phần tử rồi thêm danh sách phần tử mới
+  TL.fillList = function (box, nodes) {
+    box.replaceChildren.apply(box, nodes);
+  };
+
+  // Đặt độ dài thanh tiến độ <div class="bar"><i></i></div> theo phần trăm
+  TL.setBar = function (bar, pct, kind) {
+    pct = Math.max(0, Math.min(100, Math.round(pct)));
+    bar.className = 'bar' + (kind ? ' ' + kind : '');
+    bar.setAttribute('aria-valuenow', pct);
+    bar.querySelector('i').className = 'pct-' + pct;
+  };
+
+  // Đổi chữ và màu của một nhãn <span class="badge">
+  TL.setBadge = function (el, text, kind) {
+    el.textContent = text;
+    el.className = 'badge' + (kind ? ' ' + kind : '');
+  };
+})();
