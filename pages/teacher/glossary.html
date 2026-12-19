@@ -1,16 +1,337 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TradeLang</title>
-<link rel="stylesheet" href="../../css/style.css">
-<link rel="stylesheet" href="../../css/responsive.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glossary & hội thoại · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
 </head>
-<body data-area="teacher" data-nav="glossary" data-crumb="Glossary &amp; hội thoại" data-root="../">
-<script src="../../js/data.js"></script>
-<script src="../../js/store.js"></script>
-<script src="../../js/ui.js"></script>
-<script src="../../js/pages/teacher-glossary.js"></script>
+<body data-area="teacher" data-root="../">
+  <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
+    <span class="role-tag">GIẢNG VIÊN</span>
+    <div class="topbar-right">
+      <div class="who">
+        <div class="who-text"><strong data-user-name>Giảng viên</strong><span>Giảng viên</span></div>
+        <span class="avatar" aria-hidden="true" data-user-initials>GV</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html">Tổng quan</a>
+        <a href="glossary.html" class="on" aria-current="page">Glossary &amp; hội thoại</a>
+        <a href="theory.html">Quản lý lý thuyết</a>
+        <a href="assignments.html">Soạn &amp; chấm bài tập</a>
+        <a href="analytics.html">Phân tích lớp</a>
+      </nav>
+      <button type="button" class="logout" data-act="logout">↪ Đăng xuất</button>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <nav class="crumb" aria-label="Đường dẫn">Giảng viên &nbsp;/&nbsp; Glossary &amp; hội thoại</nav>
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
+
+      <header class="page-head">
+        <div>
+          <h1>Quản lý glossary &amp; hội thoại</h1>
+          <p class="muted">Dựng bộ từ vựng, bài học và hội thoại mẫu cho lớp Tiếng Anh thương mại.</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn primary" id="btn-add">+ Thêm thuật ngữ</button>
+        </div>
+      </header>
+
+      <!-- Trạng thái 1: Đang tải (khung xương) -->
+      <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <p class="muted text-center">Đang tải glossary…</p>
+      </section>
+
+      <!-- Trạng thái 2: Rỗng -->
+      <section class="card state" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">□</div>
+        <h2>Glossary đang trống</h2>
+        <p class="muted">Chưa có thuật ngữ nào. Bấm "+ Thêm thuật ngữ" để tạo thuật ngữ đầu tiên.</p>
+        <button type="button" class="btn primary" data-empty-add>+ Thêm thuật ngữ</button>
+      </section>
+
+      <!-- Trạng thái 3: Lỗi -->
+      <section class="card state bad" data-state="error" role="alert" hidden>
+        <div class="state-icon" aria-hidden="true">!</div>
+        <h2>Không tải được glossary</h2>
+        <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+
+      <!-- Trạng thái 4: Thành công -->
+      <div data-state="success" hidden>
+        <!-- 3 tab: mỗi tab là một bảng riêng + một biểu mẫu sửa riêng -->
+        <div class="tabs" role="tablist" aria-label="Loại học liệu">
+          <button type="button" role="tab" id="tab-terms" aria-controls="panel-terms" data-tab="terms">Thuật ngữ · <span data-count="terms">0</span></button>
+          <button type="button" role="tab" id="tab-lessons" aria-controls="panel-lessons" data-tab="lessons">Bài học · <span data-count="lessons">0</span></button>
+          <button type="button" role="tab" id="tab-dialogs" aria-controls="panel-dialogs" data-tab="dialogs">Hội thoại mẫu · <span data-count="dialogs">0</span></button>
+        </div>
+
+        <!-- Bộ lọc dùng chung cho 3 tab -->
+        <form class="filters" id="filters" role="search">
+          <div class="field">
+            <label for="f-q">Tìm</label>
+            <input id="f-q" type="search" placeholder="Tìm thuật ngữ hoặc nghĩa…">
+          </div>
+          <div class="field">
+            <label for="f-topic">Chủ đề</label>
+            <select id="f-topic"></select>
+          </div>
+          <div class="field">
+            <label for="f-level">Level</label>
+            <select id="f-level"><option value="">Tất cả level</option><option value="1">Level 1 · Cơ bản</option><option value="2">Level 2 · Trung cấp</option><option value="3">Level 3 · Nâng cao</option></select>
+          </div>
+        </form>
+
+        <div class="split">
+          <div id="tables">
+          <section class="card" id="panel-terms" role="tabpanel" aria-labelledby="tab-terms" hidden>
+            <div class="table-wrap" data-has-rows>
+              <table class="t t-cards">
+                <caption class="sr">Danh sách thuật ngữ</caption>
+                <thead><tr><th scope="col">Thuật ngữ (EN)</th><th scope="col">Nghĩa tiếng Việt</th><th scope="col">Chủ đề</th><th scope="col">Level</th><th scope="col">Thao tác</th></tr></thead>
+                <tbody id="body-terms"></tbody>
+              </table>
+            </div>
+            <div class="pager" data-pager></div>
+            <div class="state" data-no-result hidden>
+              <div class="state-icon" aria-hidden="true">⌕</div>
+              <h3>Không tìm thấy kết quả nào</h3>
+              <p class="muted">Thử đổi từ khóa hoặc bộ lọc.</p>
+              <button type="button" class="btn" data-clear-filter>Xóa bộ lọc</button>
+            </div>
+          </section>
+          <section class="card" id="panel-lessons" role="tabpanel" aria-labelledby="tab-lessons" hidden>
+            <div class="table-wrap" data-has-rows>
+              <table class="t t-cards">
+                <caption class="sr">Danh sách bài học</caption>
+                <thead><tr><th scope="col">Tên bài học</th><th scope="col">Chủ đề · Level</th><th scope="col">Thuật ngữ</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+                <tbody id="body-lessons"></tbody>
+              </table>
+            </div>
+            <div class="pager" data-pager></div>
+            <div class="state" data-no-result hidden>
+              <div class="state-icon" aria-hidden="true">⌕</div>
+              <h3>Không tìm thấy kết quả nào</h3>
+              <p class="muted">Thử đổi từ khóa hoặc bộ lọc.</p>
+              <button type="button" class="btn" data-clear-filter>Xóa bộ lọc</button>
+            </div>
+          </section>
+          <section class="card" id="panel-dialogs" role="tabpanel" aria-labelledby="tab-dialogs" hidden>
+            <div class="table-wrap" data-has-rows>
+              <table class="t t-cards">
+                <caption class="sr">Danh sách hội thoại mẫu</caption>
+                <thead><tr><th scope="col">Tên hội thoại</th><th scope="col">Chủ đề</th><th scope="col">Lượt thoại</th><th scope="col">Thuật ngữ</th><th scope="col">Thao tác</th></tr></thead>
+                <tbody id="body-dialogs"></tbody>
+              </table>
+            </div>
+            <div class="pager" data-pager></div>
+            <div class="state" data-no-result hidden>
+              <div class="state-icon" aria-hidden="true">⌕</div>
+              <h3>Không tìm thấy kết quả nào</h3>
+              <p class="muted">Thử đổi từ khóa hoặc bộ lọc.</p>
+              <button type="button" class="btn" data-clear-filter>Xóa bộ lọc</button>
+            </div>
+          </section>
+          </div>
+
+          <!-- Cột phải: biểu mẫu thêm / sửa -->
+          <aside aria-label="Biểu mẫu thêm và sửa">
+            <p class="card muted m0" id="editor-hint">Chọn <strong>Sửa</strong> ở một dòng, hoặc bấm nút <strong>+ Thêm</strong> để bắt đầu.</p>
+
+            <!-- Biểu mẫu thuật ngữ -->
+            <form class="card editor stack tight" id="form-terms" novalidate hidden>
+              <h2 data-form-title>Sửa thuật ngữ</h2>
+              <p class="muted" data-editing></p>
+              <div class="field">
+                <label for="t-en">Thuật ngữ (tiếng Anh)</label>
+                <input id="t-en" type="text" required maxlength="60">
+              </div>
+              <div class="field">
+                <label for="t-ipa">Phiên âm IPA</label>
+                <input id="t-ipa" type="text" placeholder="vd: ˈɪnvɔɪs (để trống thì dùng phiên âm có sẵn)">
+              </div>
+              <div class="field">
+                <label for="t-vi">Nghĩa tiếng Việt</label>
+                <input id="t-vi" type="text" required maxlength="80">
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="t-pos">Từ loại</label>
+                  <select id="t-pos">
+                    <option value="n.">Danh từ (n.)</option><option value="v.">Động từ (v.)</option>
+                    <option value="adj.">Tính từ (adj.)</option><option value="adv.">Trạng từ (adv.)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="t-level">Level</label>
+                  <select id="t-level"><option value="1">Level 1 · Cơ bản</option><option value="2">Level 2 · Trung cấp</option><option value="3">Level 3 · Nâng cao</option></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="t-topic">Chủ đề</label>
+                <select id="t-topic" data-topic-select></select>
+              </div>
+              <div class="field">
+                <label for="t-ex">Câu ví dụ</label>
+                <textarea id="t-ex" rows="2"></textarea>
+              </div>
+              <p class="err" role="alert" data-err></p>
+              <div class="row"><button type="submit" class="btn primary">Lưu thay đổi</button><button type="button" class="btn" data-cancel>Hủy</button></div>
+            <div class="mt" data-delete-box>
+              <button type="button" class="btn danger" data-delete></button>
+              <p class="hint mt-s">Xóa sẽ hiện hộp thoại xác nhận trước khi thực hiện.</p>
+            </div>
+            </form>
+
+            <!-- Biểu mẫu bài học -->
+            <form class="card editor stack tight" id="form-lessons" novalidate hidden>
+              <h2 data-form-title>Sửa bài học</h2>
+              <p class="muted" data-editing></p>
+              <div class="field">
+                <label for="l-title">Tên bài học</label>
+                <input id="l-title" type="text" required maxlength="80">
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="l-topic">Chủ đề</label>
+                  <select id="l-topic" data-topic-select></select>
+                </div>
+                <div class="field">
+                  <label for="l-level">Level</label>
+                  <select id="l-level"><option value="1">Level 1 · Cơ bản</option><option value="2">Level 2 · Trung cấp</option><option value="3">Level 3 · Nâng cao</option></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="l-pub">Trạng thái</label>
+                <select id="l-pub"><option value="1">Đã xuất bản</option><option value="0">Bản nháp</option></select>
+              </div>
+              <fieldset class="plain-fieldset">
+                <legend class="label-s">Thuật ngữ trong bài (<span id="l-term-count">0</span>)</legend>
+                <ul class="plain-list" id="l-terms"></ul>
+                <div class="row mt-s">
+                  <label class="sr" for="l-add">Chọn thuật ngữ để thêm</label>
+                  <select class="flex-1" id="l-add"></select>
+                  <button type="button" class="btn sm" id="l-add-btn">+ Thêm thuật ngữ</button>
+                </div>
+              </fieldset>
+              <p class="err" role="alert" data-err></p>
+              <div class="row"><button type="submit" class="btn primary">Lưu thay đổi</button><button type="button" class="btn" data-cancel>Hủy</button></div>
+            <div class="mt" data-delete-box>
+              <button type="button" class="btn danger" data-delete></button>
+              <p class="hint mt-s">Xóa sẽ hiện hộp thoại xác nhận trước khi thực hiện.</p>
+            </div>
+            </form>
+
+            <!-- Biểu mẫu hội thoại -->
+            <form class="card editor stack tight" id="form-dialogs" novalidate hidden>
+              <h2 data-form-title>Sửa hội thoại</h2>
+              <p class="muted" data-editing></p>
+              <div class="field">
+                <label for="d-name">Tên hội thoại</label>
+                <input id="d-name" type="text" required maxlength="80">
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="d-topic">Chủ đề</label>
+                  <select id="d-topic" data-topic-select></select>
+                </div>
+                <div class="field">
+                  <label for="d-level">Level</label>
+                  <select id="d-level"><option value="1">Level 1 · Cơ bản</option><option value="2">Level 2 · Trung cấp</option><option value="3">Level 3 · Nâng cao</option></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="d-sit">Tình huống (hiện cho sinh viên)</label>
+                <textarea id="d-sit" rows="2"></textarea>
+              </div>
+              <fieldset class="plain-fieldset">
+                <legend class="label-s">Lượt thoại (<span id="d-turn-count">0</span>)</legend>
+                <ol class="plain-list stack tight mt-s" id="d-turns"></ol>
+                <button type="button" class="btn sm mt-s" id="d-add-turn">+ Thêm lượt</button>
+                <p class="hint">Câu của "Người mua" là các lượt sinh viên phải chọn đáp án.</p>
+              </fieldset>
+              <p class="err" role="alert" data-err></p>
+              <div class="row"><button type="submit" class="btn primary">Lưu thay đổi</button><button type="button" class="btn" data-cancel>Hủy</button></div>
+            <div class="mt" data-delete-box>
+              <button type="button" class="btn danger" data-delete></button>
+              <p class="hint mt-s">Xóa sẽ hiện hộp thoại xác nhận trước khi thực hiện.</p>
+            </div>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== Mẫu (template) cho từng dòng bảng ===== -->
+  <template id="tpl-term-row">
+    <tr>
+      <td data-label="Thuật ngữ"><strong data-f="en"></strong></td>
+      <td data-label="Nghĩa" data-f="vi"></td>
+      <td data-label="Chủ đề" data-f="topic"></td>
+      <td data-label="Level" data-f="level"></td>
+      <td data-label="Thao tác"><div class="actions"><button type="button" class="link" data-edit>Sửa</button><button type="button" class="link bad" data-del>Xóa</button></div></td>
+    </tr>
+  </template>
+
+  <template id="tpl-lesson-row">
+    <tr>
+      <td data-label="Bài học"><strong data-f="title"></strong></td>
+      <td data-label="Chủ đề · Level" data-f="topic"></td>
+      <td data-label="Thuật ngữ" data-f="terms"></td>
+      <td data-label="Trạng thái"><span class="badge" data-f="status"></span></td>
+      <td data-label="Thao tác"><div class="actions"><button type="button" class="link" data-edit>Sửa</button><button type="button" class="link bad" data-del>Xóa</button></div></td>
+    </tr>
+  </template>
+
+  <template id="tpl-dialog-row">
+    <tr>
+      <td data-label="Hội thoại"><strong data-f="name"></strong></td>
+      <td data-label="Chủ đề" data-f="topic"></td>
+      <td data-label="Lượt thoại" data-f="turns"></td>
+      <td data-label="Thuật ngữ" data-f="terms"></td>
+      <td data-label="Thao tác"><div class="actions"><button type="button" class="link" data-edit>Sửa</button><button type="button" class="link bad" data-del>Xóa</button></div></td>
+    </tr>
+  </template>
+
+  <!-- Một thuật ngữ trong biểu mẫu bài học -->
+  <template id="tpl-lesson-term">
+    <li class="row between row-line">
+      <span><span data-f="en"></span> <span class="muted">· <span data-f="vi"></span></span></span>
+      <button type="button" class="link bad" data-remove-term>Bỏ</button>
+    </li>
+  </template>
+
+  <!-- Một lượt thoại trong biểu mẫu hội thoại -->
+  <template id="tpl-turn">
+    <li class="card card-sm card-muted">
+      <div class="row between">
+        <select class="select-150" data-k="r" aria-label="Vai"><option value="S">Người bán</option><option value="B">Người mua</option></select>
+        <button type="button" class="link bad" data-remove-turn>Xóa lượt</button>
+      </div>
+      <input type="text" class="mt-s" data-k="en" placeholder="Câu tiếng Anh" aria-label="Câu tiếng Anh">
+      <input type="text" class="mt-s" data-k="vi" placeholder="Nghĩa tiếng Việt" aria-label="Nghĩa tiếng Việt">
+    </li>
+  </template>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/page.js"></script>
+  <script src="../../js/pages/teacher-glossary.js"></script>
 </body>
 </html>

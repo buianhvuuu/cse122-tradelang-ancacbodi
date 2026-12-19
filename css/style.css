@@ -407,3 +407,5 @@ dialog.modal::backdrop { background: rgba(15, 23, 42, .5); }
 .check-list { display: flex; flex-direction: column; gap: 6px; }
 .page-actions select { width: auto; }
 .bars-wide .hbar { grid-template-columns: 210px minmax(0, 1fr) 46px; }
+.plain-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.plain-fieldset legend { padding: 0; }
