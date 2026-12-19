@@ -132,6 +132,29 @@
     bar.querySelector('i').className = 'pct-' + pct;
   };
 
+  // ---------- Hộp thoại <dialog> ----------
+  // Mở hộp thoại theo id, xóa lỗi cũ, đưa con trỏ vào ô nhập đầu tiên
+  TL.openDialog = function (id) {
+    var dlg = document.getElementById(id);
+    var err = dlg.querySelector('[data-err]');
+    if (err) err.textContent = '';
+    dlg.showModal();
+    var first = dlg.querySelector('input, select, textarea');
+    if (first) first.focus();
+    return dlg;
+  };
+  // Hiện thông báo lỗi kiểm tra dữ liệu trong hộp thoại
+  TL.dialogError = function (dlg, msg) {
+    dlg.querySelector('[data-err]').textContent = msg;
+  };
+  // Nút có data-close trong hộp thoại: đóng hộp thoại đó.
+  // Bấm ra vùng tối bên ngoài hộp thoại cũng đóng.
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-close]');
+    if (btn && btn.closest('dialog')) { btn.closest('dialog').close(); return; }
+    if (e.target.tagName === 'DIALOG') e.target.close();
+  });
+
   // Đổi chữ và màu của một nhãn <span class="badge">
   TL.setBadge = function (el, text, kind) {
     el.textContent = text;
