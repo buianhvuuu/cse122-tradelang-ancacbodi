@@ -137,7 +137,9 @@
   function drawAll() { drawTabs(); drawTable(); drawEditor(); }
 
   // ---------- Bắt đầu sửa / thêm ----------
-  function startEdit(id) { S.ed = { tab: S.tab, isNew: false, id: id, data: copy(find(id)) }; drawTable(); drawEditor(); }
+  // Trên màn hình hẹp biểu mẫu nằm dưới bảng, nên cuộn xuống cho người dùng thấy
+  function scrollToForm() { if (window.innerWidth <= 1100) form().scrollIntoView({ block: 'start' }); }
+  function startEdit(id) { S.ed = { tab: S.tab, isNew: false, id: id, data: copy(find(id)) }; drawTable(); drawEditor(); scrollToForm(); }
   function startNew() {
     var t = S.topic || db.topics[0].id, lv = Number(S.level) || 1;
     var blank = {
@@ -146,7 +148,7 @@
       dialogs: { name: '', topic: t, level: lv, situation: '', turns: [{ r: 'S', en: '', vi: '' }, { r: 'B', en: '', vi: '' }] }
     };
     S.ed = { tab: S.tab, isNew: true, id: null, data: blank[S.tab] };
-    drawTable(); drawEditor();
+    drawTable(); drawEditor(); scrollToForm();
     form().querySelector('input').focus();
   }
 
