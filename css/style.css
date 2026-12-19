@@ -409,3 +409,8 @@ dialog.modal::backdrop { background: rgba(15, 23, 42, .5); }
 .bars-wide .hbar { grid-template-columns: 210px minmax(0, 1fr) 46px; }
 .plain-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .plain-fieldset legend { padding: 0; }
+.form-grid.form-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.assign-list { display: flex; flex-direction: column; gap: 2px; }
+.assign-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+.assign-item:hover { background: var(--color-background); }
+.assign-item[aria-current="true"] { background: var(--primary-soft); color: var(--color-primary); font-weight: 700; }
