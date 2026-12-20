@@ -31,6 +31,23 @@ TL.page({
     });
     TL.fillList(document.getElementById('progress-list'), rows);
 
+    // 2b. Việc cần làm: bài chờ chấm + chủ đề có tỉ lệ đạt thấp (dưới 30%, cùng ngưỡng tô cam ở trên)
+    var todos = [];
+    var pending = TL.pendingCount();
+    if (pending > 0) todos.push({ text: pending + ' bài nộp đang chờ chấm', cta: 'Chấm ngay', href: 'assignments.html', kind: 'warn' });
+    db.analytics.classProgress.forEach(function (c) {
+      var pct = Math.round(c.done / students * 100);
+      if (pct < 30) todos.push({ text: 'Chủ đề "' + TL.topic(c.topic).name + '" mới có ' + pct + '% sinh viên đạt', cta: 'Xem phân tích', href: 'analytics.html', kind: 'warn' });
+    });
+    if (!todos.length) todos.push({ text: 'Không có việc gấp. Lớp đang theo kịp tiến độ.', kind: 'ok' });
+    TL.fillList(document.getElementById('todo-list'), todos.map(function (t) {
+      var li = TL.fromTemplate('tpl-todo', t);
+      li.classList.add('is-' + t.kind);
+      var a = li.querySelector('a');
+      if (t.href) a.href = t.href; else a.remove();
+      return li;
+    }));
+
     // 3. Bốn bài nộp mới nhất
     var recent = db.submissions.slice()
       .sort(function (a, b) { return a.at < b.at ? 1 : -1; })

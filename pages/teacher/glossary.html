@@ -80,9 +80,9 @@
           <button type="button" role="tab" id="tab-dialogs" aria-controls="panel-dialogs" data-tab="dialogs">Hội thoại mẫu · <span data-count="dialogs">0</span></button>
         </div>
 
-        <!-- Bộ lọc dùng chung cho 3 tab -->
-        <form class="filters" id="filters" role="search">
-          <div class="field">
+        <!-- Bộ lọc dùng chung cho 3 tab (kiểu Airbnb: ô tìm ở trên, level là các nút chip, có dòng đếm kết quả) -->
+        <form class="filters tl-filters" id="filters" role="search">
+          <div class="field field-grow">
             <label for="f-q">Tìm</label>
             <input id="f-q" type="search" placeholder="Tìm thuật ngữ hoặc nghĩa…">
           </div>
@@ -90,11 +90,20 @@
             <label for="f-topic">Chủ đề</label>
             <select id="f-topic"></select>
           </div>
-          <div class="field">
-            <label for="f-level">Level</label>
-            <select id="f-level"><option value="">Tất cả level</option><option value="1">Level 1 · Cơ bản</option><option value="2">Level 2 · Trung cấp</option><option value="3">Level 3 · Nâng cao</option></select>
-          </div>
+          <!-- Level: radio thật (bàn phím dùng phím mũi tên được), CSS vẽ thành chip -->
+          <fieldset class="chip-group">
+            <legend class="label-s">Level</legend>
+            <label class="chip-opt"><input type="radio" name="f-level" value="" checked><span>Tất cả</span></label>
+            <label class="chip-opt"><input type="radio" name="f-level" value="1"><span>L1 · Cơ bản</span></label>
+            <label class="chip-opt"><input type="radio" name="f-level" value="2"><span>L2 · Trung cấp</span></label>
+            <label class="chip-opt"><input type="radio" name="f-level" value="3"><span>L3 · Nâng cao</span></label>
+          </fieldset>
         </form>
+        <!-- Dòng kết quả: đọc cho trình đọc màn hình mỗi khi số kết quả đổi -->
+        <div class="result-bar">
+          <p class="m0" id="f-count" aria-live="polite"></p>
+          <button type="button" class="link" id="f-clear" hidden>Xóa bộ lọc</button>
+        </div>
 
         <div class="split">
           <div id="tables">

@@ -70,6 +70,12 @@
 
       <!-- Trạng thái 4: Thành công (nội dung chính, JS đổ số liệu vào các id bên dưới) -->
       <div data-state="success" hidden>
+        <!-- Việc cần làm (kiểu callout của Notion): đưa việc quan trọng nhất lên đầu trang -->
+        <section class="todo-box" aria-labelledby="h-todo">
+          <h2 id="h-todo">Việc cần làm</h2>
+          <ul class="todo-list" id="todo-list"></ul>
+        </section>
+
         <section class="grid g3" aria-label="Số liệu chính">
           <article class="card stat">
             <h2 class="label">Sinh viên trong lớp</h2>
@@ -136,6 +142,15 @@
       </div>
     </main>
   </div>
+
+  <!-- Mẫu một việc cần làm: JS điền nội dung, đường dẫn và mức độ (warn / ok) -->
+  <template id="tpl-todo">
+    <li class="todo-item">
+      <span class="todo-dot" aria-hidden="true"></span>
+      <span class="todo-text" data-f="text"></span>
+      <a class="link" data-f="cta"></a>
+    </li>
+  </template>
 
   <!-- Mẫu một dòng tiến độ: JS nhân bản mẫu này cho từng chủ đề -->
   <template id="tpl-progress">
