@@ -1,16 +1,135 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TradeLang</title>
-<link rel="stylesheet" href="../../css/style.css">
-<link rel="stylesheet" href="../../css/responsive.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hội thoại · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <script src="../../js/guest-student-state.js" defer></script>
 </head>
-<body data-area="student" data-nav="dialog" data-crumb="Hội thoại" data-root="../">
-<script src="../../js/data.js"></script>
-<script src="../../js/store.js"></script>
-<script src="../../js/ui.js"></script>
-<script src="../../js/pages/student-dialog.js"></script>
+<body>
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
+    <a class="brand" href="overview.html">
+      <span class="logo">T</span>
+      <span class="brand-name">TradeLang</span>
+    </a>
+    <span class="role-tag">Sinh viên</span>
+    <div class="topbar-right">
+      <div class="who">
+        <div class="who-text">
+          <strong>Nguyễn Văn An</strong>
+          <span>Sinh viên</span>
+        </div>
+        <span class="avatar" aria-hidden="true">VA</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html">Tổng quan</a>
+        <a href="terms.html">Thuật ngữ</a>
+        <a href="dialog.html" class="on" aria-current="page">Hội thoại</a>
+        <a href="quiz.html">Kiểm tra từ vựng</a>
+        <a href="assignments.html">Bài tập</a>
+        <a href="lessons.html">Bài học</a>
+      </nav>
+      <a class="logout" href="../index.html">&#8618; Đăng xuất</a>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <div class="crumb">Sinh viên &nbsp;/&nbsp; Hội thoại</div>
+
+      <div class="page-head">
+        <div>
+          <h1>Mô phỏng hội thoại</h1>
+          <p class="muted">Chủ đề: Hỏi giá và báo giá · Level 2 – Trung cấp. Chọn câu trả lời đúng để tiếp tục cuộc trò chuyện.</p>
+        </div>
+      </div>
+
+      <!-- Trạng thái Thành công -->
+      <section class="split" data-state="success">
+        <article class="card">
+          <div class="chat">
+            <div class="turn seller">
+              <span class="who-say">Người bán</span>
+              <div class="bubble">
+                <strong>Good morning. How can I help you?</strong>
+                <p class="muted small">Chào buổi sáng. Tôi có thể giúp gì cho bạn?</p>
+              </div>
+            </div>
+            <div class="turn buyer">
+              <span class="who-say">Người mua</span>
+              <div class="bubble">
+                <strong>I would like a quotation for 500 units.</strong>
+                <p class="muted small">Tôi muốn xin báo giá cho 500 sản phẩm.</p>
+              </div>
+            </div>
+            <div class="turn seller">
+              <span class="who-say">Người bán</span>
+              <div class="bubble">
+                <strong>Certainly. When do you need the delivery?</strong>
+                <p class="muted small">Chắc chắn rồi. Bạn cần giao hàng khi nào?</p>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="mt">Chọn câu trả lời của bạn</h2>
+          <div class="opts mt-s">
+            <button type="button" class="opt on">We need it by the end of December.</button>
+            <button type="button" class="opt">I do not know your name.</button>
+            <button type="button" class="opt">The invoice is on the table.</button>
+          </div>
+          <div class="row mt">
+            <button type="button" class="btn primary">Gửi câu trả lời</button>
+            <button type="button" class="btn">Xem gợi ý</button>
+          </div>
+        </article>
+
+        <aside class="card">
+          <h2>Tình huống</h2>
+          <p class="muted mt-s">Bạn là người mua cần xin báo giá lô hàng 500 sản phẩm từ nhà cung cấp.</p>
+          <div class="prow mt">
+            <span class="name">Tiến độ</span>
+            <span class="pct">3 / 8 lượt</span>
+            <div class="bar"><span class="fill w-37"></span></div>
+          </div>
+          <h3 class="mt">Từ cần nhớ</h3>
+          <div class="chips mt-s">
+            <span class="chip">quotation</span>
+            <span class="chip">units</span>
+            <span class="chip">delivery</span>
+            <span class="chip">deadline</span>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Trạng thái Đang tải -->
+      <section class="state loading" data-state="loading" hidden>
+        <div class="state-icon" aria-hidden="true">&#9203;</div>
+        <h3>Đang tải tình huống hội thoại...</h3>
+        <p class="muted">Hệ thống đang chuẩn bị kịch bản hội thoại và gợi ý từ vựng.</p>
+      </section>
+
+      <!-- Trạng thái Rỗng -->
+      <section class="state empty" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">&#128237;</div>
+        <h3>Chưa có bài hội thoại nào</h3>
+        <p class="muted">Hãy hoàn thành bài học trước để mở khóa tình huống hội thoại.</p>
+      </section>
+
+      <!-- Trạng thái Lỗi -->
+      <section class="state error" data-state="error" hidden>
+        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
+        <h3>Không thể tải mô phỏng hội thoại</h3>
+        <p class="muted">Đã xảy ra lỗi khi tải kịch bản hội thoại. Vui lòng thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+    </main>
+  </div>
 </body>
 </html>
