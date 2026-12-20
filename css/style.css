@@ -473,3 +473,9 @@ span.desk-only { display: inline; }
 .field-inline .inline-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .field-inline input { max-width: 150px; }
 .form-actions { justify-content: flex-end; }
+
+/* Quản trị viên - form cấu hình: mỗi nhóm là <fieldset> trình bày như thẻ, <legend> chứa tiêu đề */
+fieldset.plain-fieldset-card { min-width: 0; margin: 0; }
+fieldset.plain-fieldset-card > legend { float: left; width: 100%; padding: 0; }
+fieldset.plain-fieldset-card > legend h2 { margin: 0; }
+fieldset.plain-fieldset-card > legend + * { clear: both; }
