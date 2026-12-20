@@ -57,7 +57,7 @@
 
       <!-- Trạng thái 2: Rỗng -->
       <section class="card state" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">□</div>
+        <svg class="state-art" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><circle class="art-bg" cx="48" cy="48" r="46"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M48 30c-7-5-16-6-24-4v44c8-2 17-1 24 4 7-5 16-6 24-4V26c-8-2-17-1-24 4z"/><path d="M48 30v44"/><path class="art-dash" d="M31 38h10M31 46h10M55 38h10M55 46h10"/></g></svg>
         <h2>Chưa có bài học nào</h2>
         <p class="muted">Bấm "+ Thêm bài học" để soạn bài lý thuyết đầu tiên cho lớp.</p>
         <button type="button" class="btn primary" data-open="dlg-new-lesson">+ Thêm bài học</button>
@@ -65,7 +65,7 @@
 
       <!-- Trạng thái 3: Lỗi -->
       <section class="card state bad" data-state="error" role="alert" hidden>
-        <div class="state-icon" aria-hidden="true">!</div>
+        <svg class="state-art" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><circle class="art-bg" cx="48" cy="48" r="46"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 66h-3a12 12 0 0 1-1-24 17 17 0 0 1 32-6 11 11 0 0 1 9 20"/><path d="M44 56l12 12M56 56L44 68"/></g></svg>
         <h2>Không tải được bài học</h2>
         <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
         <button type="button" class="btn primary" data-retry>Thử lại</button>

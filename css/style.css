@@ -273,6 +273,18 @@ mark.term[aria-expanded="true"] { background: #fbbf24; }
 .state-icon { width: 52px; height: 52px; border-radius: 50%; background: var(--color-background); display: grid; place-items: center; font-size: 22px; font-weight: 700; color: var(--color-text-muted); }
 .state.bad .state-icon { background: var(--bad-soft); color: var(--color-danger); }
 .state .btn { margin-top: 6px; }
+/* Hình minh họa SVG cho trạng thái Rỗng / Lỗi / Không có kết quả (màn Giảng viên).
+   Nét vẽ dùng currentColor nên chỉ cần đổi color là đổi màu cả hình. */
+.state-art { width: 96px; height: 96px; color: var(--color-primary); margin-bottom: 4px; }
+.state-art .art-bg { fill: var(--primary-soft); }
+.state-art .art-fill { fill: var(--color-surface); }
+.state-art .art-dash { stroke-dasharray: 4 5; opacity: .6; }
+.state.bad .state-art { color: var(--color-danger); }
+.state.bad .state-art .art-bg { fill: var(--bad-soft); }
+.state-art.is-search { color: var(--color-text-muted); }
+.state-art.is-search .art-bg { fill: var(--color-background); }
+.state-art.is-pass { color: var(--color-success); }
+.state-art.is-pass .art-bg { fill: var(--ok-soft); }
 .skel { height: 16px; border-radius: 6px; background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 37%, #e2e8f0 63%); background-size: 400% 100%; animation: shimmer 1.3s infinite; margin: 14px 0; }
 @keyframes shimmer { 0% { background-position: 100% 0 } 100% { background-position: 0 0 } }
 /* Khung xương cho thẻ số liệu (màn Admin đang tải) */

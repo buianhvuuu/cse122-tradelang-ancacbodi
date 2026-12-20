@@ -19,6 +19,7 @@
   .hero h1 { font-size: 26px; }
 }
 @media (max-width: 640px) {
+  .state-art { width: 72px; height: 72px; }
   h1 { font-size: 21px; }
   .g2, .g3, .form-grid { grid-template-columns: minmax(0, 1fr); }
   .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

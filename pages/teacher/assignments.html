@@ -57,7 +57,7 @@
 
       <!-- Trạng thái 2: Rỗng -->
       <section class="card state" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">□</div>
+        <svg class="state-art" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><circle class="art-bg" cx="48" cy="48" r="46"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="22" width="40" height="54" rx="4"/><rect x="38" y="17" width="20" height="10" rx="3" class="art-fill"/><path class="art-dash" d="M37 40h4M46 40h14M37 51h4M46 51h14M37 62h4M46 62h10"/></g></svg>
         <h2>Lớp chưa có bài tập nào</h2>
         <p class="muted">Bấm "+ Tạo bài tập mới" để soạn đề đầu tiên cho lớp.</p>
         <button type="button" class="btn primary" data-empty-new>+ Tạo bài tập mới</button>
@@ -65,7 +65,7 @@
 
       <!-- Trạng thái 3: Lỗi -->
       <section class="card state bad" data-state="error" role="alert" hidden>
-        <div class="state-icon" aria-hidden="true">!</div>
+        <svg class="state-art" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><circle class="art-bg" cx="48" cy="48" r="46"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 66h-3a12 12 0 0 1-1-24 17 17 0 0 1 32-6 11 11 0 0 1 9 20"/><path d="M44 56l12 12M56 56L44 68"/></g></svg>
         <h2>Không tải được bài tập</h2>
         <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
         <button type="button" class="btn primary" data-retry>Thử lại</button>
@@ -145,7 +145,7 @@
               <div class="pager" id="sub-pager"></div>
             </div>
             <div class="state" id="gr-none" hidden>
-              <div class="state-icon is-pass" aria-hidden="true">✓</div>
+              <svg class="state-art is-pass" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><circle class="art-bg" cx="48" cy="48" r="46"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="48" cy="48" r="22"/><path d="M37 49l8 8 15-16"/></g></svg>
               <h3>Không có bài nào cần chấm</h3>
               <p class="muted">Tất cả bài nộp của bài tập này đã được chấm.</p>
             </div>
