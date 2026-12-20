@@ -6,7 +6,10 @@
   <title>Đăng nhập · TradeLang</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/data.js" defer></script>
+  <script src="../js/store.js" defer></script>
   <script src="../js/guest-student-state.js" defer></script>
+  <script src="../js/pages/auth-static.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -41,7 +44,7 @@
           <h1>Đăng nhập</h1>
           <p class="muted mt-s">Nhập email và mật khẩu để vào học tiếng Anh thương mại.</p>
 
-          <form class="mt" action="student/overview.html" method="get">
+          <form class="mt" id="loginForm">
             <div class="field">
               <label for="loginEmail">Email</label>
               <input id="loginEmail" type="email" name="email" placeholder="sinhvien@tradelang.edu.vn" required>
@@ -52,6 +55,7 @@
             </div>
             <button type="submit" class="btn primary mt">Đăng nhập</button>
           </form>
+          <p role="alert" class="muted small mt-s" id="authError"></p>
 
           <p class="muted small mt">Chưa có tài khoản? <a class="link" href="register.html">Đăng ký ngay</a></p>
         </div>

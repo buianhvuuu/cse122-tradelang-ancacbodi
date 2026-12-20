@@ -6,7 +6,10 @@
   <title>Đăng ký · TradeLang</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/data.js" defer></script>
+  <script src="../js/store.js" defer></script>
   <script src="../js/guest-student-state.js" defer></script>
+  <script src="../js/pages/auth-static.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -41,7 +44,7 @@
           <h1>Đăng ký tài khoản</h1>
           <p class="muted mt-s">Tạo tài khoản sinh viên miễn phí để học đầy đủ thuật ngữ và bài tập.</p>
 
-          <form class="mt" action="student/overview.html" method="get">
+          <form class="mt" id="registerForm">
             <div class="field">
               <label for="regName">Họ và tên</label>
               <input id="regName" type="text" name="name" placeholder="Nguyễn Văn An" required>
@@ -56,6 +59,7 @@
             </div>
             <button type="submit" class="btn primary mt">Đăng ký miễn phí</button>
           </form>
+          <p role="alert" class="muted small mt-s" id="authError"></p>
 
           <p class="muted small mt">Đã có tài khoản? <a class="link" href="login.html">Đăng nhập</a></p>
         </div>
