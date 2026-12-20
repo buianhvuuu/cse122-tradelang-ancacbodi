@@ -52,8 +52,20 @@
   function renderPager(total, pages) {
     var from = (S.page - 1) * SIZE + 1, to = Math.min(total, S.page * SIZE);
     document.getElementById('pager-info').textContent = 'Hiển thị ' + from + '–' + to + ' trên ' + total + ' người dùng';
+    // Chỉ hiện trang đầu, trang cuối và các trang quanh trang hiện tại; chỗ bị bỏ qua hiện dấu …
+    var show = [1, pages, S.page - 1, S.page, S.page + 1].filter(function (n, i, a) {
+      return n >= 1 && n <= pages && a.indexOf(n) === i;
+    }).sort(function (a, b) { return a - b; });
     var btns = [pageButton('‹ Trước', S.page - 1, { disabled: S.page <= 1 })];
-    for (var n = 1; n <= pages; n++) btns.push(pageButton(String(n), n, { on: n === S.page }));
+    show.forEach(function (n, i) {
+      if (i && n - show[i - 1] > 1) {
+        var gap = document.createElement('span');
+        gap.className = 'gap';
+        gap.textContent = '…';
+        btns.push(gap);
+      }
+      btns.push(pageButton(String(n), n, { on: n === S.page }));
+    });
     btns.push(pageButton('Sau ›', S.page + 1, { disabled: S.page >= pages }));
     TL.fillList(document.getElementById('pager-btns'), btns);
   }
