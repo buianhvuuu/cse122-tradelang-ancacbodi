@@ -529,3 +529,5 @@ fieldset.plain-fieldset-card > legend + * { clear: both; }
 .bar > .fill.w-50 { width: 50%; }
 .bar > .fill.w-60 { width: 60%; }
 .bar > .fill.w-100 { width: 100%; }
+.bar > .fill { display: block; height: 100%; background: var(--color-primary); border-radius: 99px; }
+.bar > .fill.ok { background: #16a34a; }
