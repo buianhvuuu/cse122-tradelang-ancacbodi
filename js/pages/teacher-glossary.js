@@ -73,6 +73,11 @@
     panel.querySelector('[data-has-rows]').hidden = !list.length;
     panel.querySelector('[data-pager]').hidden = !list.length;
     panel.querySelector('[data-no-result]').hidden = list.length > 0;
+
+    // Dòng kết quả: "72 thuật ngữ" hoặc "5 / 72 thuật ngữ khớp bộ lọc" + nút Xóa bộ lọc
+    var active = !!(S.q.trim() || S.topic || S.level), total = listOf(S.tab).length;
+    $('f-count').textContent = active ? list.length + ' / ' + total + ' ' + UNIT[S.tab] + ' khớp bộ lọc' : total + ' ' + UNIT[S.tab];
+    $('f-clear').hidden = !active;
   }
 
   // ---------- Biểu mẫu bên phải ----------
@@ -135,6 +140,9 @@
   }
 
   function drawAll() { drawTabs(); drawTable(); drawEditor(); }
+
+  // Đưa bộ lọc về mặc định (form.reset() cũng chọn lại radio "Tất cả")
+  function clearFilters() { $('filters').reset(); S.q = S.topic = S.level = ''; S.page = 1; drawTable(); $('f-q').focus(); }
 
   // ---------- Bắt đầu sửa / thêm ----------
   // Trên màn hình hẹp biểu mẫu nằm dưới bảng, nên cuộn xuống cho người dùng thấy
@@ -238,7 +246,11 @@
   $('filters').addEventListener('submit', function (e) { e.preventDefault(); });
   $('f-q').addEventListener('input', function () { S.q = this.value; S.page = 1; drawTable(); });
   $('f-topic').addEventListener('change', function () { S.topic = this.value; S.page = 1; drawTable(); });
-  $('f-level').addEventListener('change', function () { S.level = this.value; S.page = 1; drawTable(); });
+  // Level là nhóm radio: nghe "change" trên cả form rồi lọc theo radio vừa chọn
+  $('filters').addEventListener('change', function (e) {
+    if (e.target.name === 'f-level') { S.level = e.target.value; S.page = 1; drawTable(); }
+  });
+  $('f-clear').addEventListener('click', clearFilters);
 
   // Bảng + phân trang + "Xóa bộ lọc": 1 listener cho cả vùng bảng
   $('tables').addEventListener('click', function (e) {
@@ -246,7 +258,7 @@
     if (t.closest('[data-edit]')) startEdit(tr.dataset.id);
     else if (t.closest('[data-del]')) remove(tr.dataset.id);
     else if ((b = t.closest('[data-page]')) && !b.disabled) { S.page = Number(b.dataset.page); drawTable(); }
-    else if (t.closest('[data-clear-filter]')) { $('filters').reset(); S.q = S.topic = S.level = ''; S.page = 1; drawTable(); }
+    else if (t.closest('[data-clear-filter]')) clearFilters();
   });
 
   // 3 biểu mẫu dùng chung cách xử lý Lưu / Hủy / Xóa
