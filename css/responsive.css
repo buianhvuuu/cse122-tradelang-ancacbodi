@@ -76,3 +76,13 @@
   [data-area="admin"] .table-card .t-cards td:first-child { padding-left: 0; }
   [data-area="admin"] .table-card .t-cards tr { background: var(--color-surface); }
 }
+
+/* Wrap quiz score badge & progress row on mobile (390px) */
+@media (max-width: 768px) {
+  .prow {
+    flex-wrap: wrap;
+  }
+  .prow .badge {
+    white-space: normal;
+  }
+}
