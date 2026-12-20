@@ -1,16 +1,117 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TradeLang</title>
-<link rel="stylesheet" href="../css/style.css">
-<link rel="stylesheet" href="../css/responsive.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xem thử hội thoại · TradeLang</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/guest-student-state.js" defer></script>
 </head>
-<body data-area="guest" data-nav="dialog" data-crumb="Xem thử hội thoại" data-root="">
-<script src="../js/data.js"></script>
-<script src="../js/store.js"></script>
-<script src="../js/ui.js"></script>
-<script src="../js/pages/guest-dialog.js"></script>
+<body>
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
+    <a class="brand" href="index.html">
+      <span class="logo">T</span>
+      <span class="brand-name">TradeLang</span>
+    </a>
+    <span class="role-tag">Khách</span>
+    <div class="topbar-right">
+      <a class="btn" href="login.html">Đăng nhập</a>
+      <a class="btn primary" href="register.html">Đăng ký</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="index.html">Trang chủ</a>
+        <a href="guest-terms.html">Xem thử thuật ngữ</a>
+        <a href="guest-dialog.html" class="on" aria-current="page">Xem thử hội thoại</a>
+      </nav>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <div class="crumb">Khách &nbsp;/&nbsp; Xem thử hội thoại</div>
+
+      <div class="page-head">
+        <div>
+          <h1>Xem thử hội thoại</h1>
+          <p class="muted">Một đoạn hội thoại mẫu về chủ đề Hỏi giá và báo giá. Khách chỉ đọc, chưa thể luyện tập.</p>
+        </div>
+      </div>
+
+      <!-- Trạng thái Thành công -->
+      <section data-state="success">
+        <div class="card">
+          <div class="chat">
+            <div class="turn seller">
+              <span class="who-say">Người bán</span>
+              <div class="bubble">
+                <strong>Good morning. How can I help you?</strong>
+                <p class="muted small">Chào buổi sáng. Tôi có thể giúp gì cho bạn?</p>
+              </div>
+            </div>
+            <div class="turn buyer">
+              <span class="who-say">Người mua</span>
+              <div class="bubble">
+                <strong>I would like a quotation for 500 units.</strong>
+                <p class="muted small">Tôi muốn xin báo giá cho 500 sản phẩm.</p>
+              </div>
+            </div>
+            <div class="turn seller">
+              <span class="who-say">Người bán</span>
+              <div class="bubble">
+                <strong>Certainly. When do you need the delivery?</strong>
+                <p class="muted small">Chắc chắn rồi. Bạn cần giao hàng khi nào?</p>
+              </div>
+            </div>
+            <div class="turn buyer">
+              <span class="who-say">Người mua</span>
+              <div class="bubble">
+                <strong>We need it by the end of December.</strong>
+                <p class="muted small">Chúng tôi cần trước cuối tháng 12.</p>
+              </div>
+            </div>
+          </div>
+          <p class="hint mt">&#128274; Đăng nhập để chọn câu trả lời và luyện hết cuộc hội thoại.</p>
+        </div>
+
+        <section class="card cta-box mt">
+          <div>
+            <h3>Muốn luyện hội thoại?</h3>
+            <p class="muted">Đăng ký tài khoản miễn phí để trả lời, nhận gợi ý và theo dõi tiến độ.</p>
+          </div>
+          <div class="row">
+            <a class="btn primary" href="register.html">Đăng ký miễn phí</a>
+            <a class="btn" href="login.html">Đăng nhập</a>
+          </div>
+        </section>
+      </section>
+
+      <!-- Trạng thái Đang tải -->
+      <section class="state loading" data-state="loading" hidden>
+        <div class="state-icon" aria-hidden="true">&#9203;</div>
+        <h3>Đang tải hội thoại mẫu...</h3>
+        <p class="muted">Hệ thống đang tải đoạn hội thoại thương mại mẫu.</p>
+      </section>
+
+      <!-- Trạng thái Rỗng -->
+      <section class="state empty" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">&#128237;</div>
+        <h3>Chưa có hội thoại mẫu</h3>
+        <p class="muted">Hiện chưa có đoạn hội thoại nào để xem thử.</p>
+      </section>
+
+      <!-- Trạng thái Lỗi -->
+      <section class="state error" data-state="error" hidden>
+        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
+        <h3>Không thể tải hội thoại mẫu</h3>
+        <p class="muted">Đã xảy ra lỗi khi tải nội dung hội thoại. Vui lòng thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+    </main>
+  </div>
 </body>
 </html>

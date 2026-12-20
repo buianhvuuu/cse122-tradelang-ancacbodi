@@ -1,17 +1,84 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TradeLang</title>
-<link rel="stylesheet" href="../css/style.css">
-<link rel="stylesheet" href="../css/responsive.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập · TradeLang</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/guest-student-state.js" defer></script>
 </head>
-<body data-page="login">
-<div class="auth-wrap" id="auth"></div>
-<script src="../js/data.js"></script>
-<script src="../js/store.js"></script>
-<script src="../js/ui.js"></script>
-<script src="../js/pages/auth.js"></script>
+<body>
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
+    <a class="brand" href="index.html">
+      <span class="logo">T</span>
+      <span class="brand-name">TradeLang</span>
+    </a>
+    <span class="role-tag">Khách</span>
+    <div class="topbar-right">
+      <a class="btn" href="login.html">Đăng nhập</a>
+      <a class="btn primary" href="register.html">Đăng ký</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="index.html">Trang chủ</a>
+        <a href="guest-terms.html">Xem thử thuật ngữ</a>
+        <a href="guest-dialog.html">Xem thử hội thoại</a>
+      </nav>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <div class="crumb">Khách &nbsp;/&nbsp; Đăng nhập</div>
+
+      <!-- Trạng thái Thành công -->
+      <section class="auth" data-state="success">
+        <div class="card">
+          <h1>Đăng nhập</h1>
+          <p class="muted mt-s">Nhập email và mật khẩu để vào học tiếng Anh thương mại.</p>
+
+          <form class="mt" action="student/overview.html" method="get">
+            <div class="field">
+              <label for="loginEmail">Email</label>
+              <input id="loginEmail" type="email" name="email" placeholder="sinhvien@tradelang.edu.vn" required>
+            </div>
+            <div class="field mt-s">
+              <label for="loginPassword">Mật khẩu</label>
+              <input id="loginPassword" type="password" name="password" placeholder="Nhập mật khẩu" required>
+            </div>
+            <button type="submit" class="btn primary mt">Đăng nhập</button>
+          </form>
+
+          <p class="muted small mt">Chưa có tài khoản? <a class="link" href="register.html">Đăng ký ngay</a></p>
+        </div>
+      </section>
+
+      <!-- Trạng thái Đang tải -->
+      <section class="state loading" data-state="loading" hidden>
+        <div class="state-icon" aria-hidden="true">&#9203;</div>
+        <h3>Đang xác thực tài khoản...</h3>
+        <p class="muted">Vui lòng chờ trong khi hệ thống kiểm tra thông tin đăng nhập.</p>
+      </section>
+
+      <!-- Trạng thái Rỗng -->
+      <section class="state empty" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">&#128237;</div>
+        <h3>Chưa nhập thông tin đăng nhập</h3>
+        <p class="muted">Vui lòng điền đầy đủ email và mật khẩu để tiếp tục.</p>
+      </section>
+
+      <!-- Trạng thái Lỗi -->
+      <section class="state error" data-state="error" hidden>
+        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
+        <h3>Đăng nhập thất bại</h3>
+        <p class="muted">Email hoặc mật khẩu không chính xác, hoặc máy chủ đang bận.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+    </main>
+  </div>
 </body>
 </html>
