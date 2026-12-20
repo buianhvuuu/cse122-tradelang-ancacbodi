@@ -391,3 +391,26 @@ mark.term[aria-expanded="true"] { background: #fbbf24; }
 .bar i.pct-80{width:80%} .bar i.pct-81{width:81%} .bar i.pct-82{width:82%} .bar i.pct-83{width:83%} .bar i.pct-84{width:84%} .bar i.pct-85{width:85%} .bar i.pct-86{width:86%} .bar i.pct-87{width:87%} .bar i.pct-88{width:88%} .bar i.pct-89{width:89%}
 .bar i.pct-90{width:90%} .bar i.pct-91{width:91%} .bar i.pct-92{width:92%} .bar i.pct-93{width:93%} .bar i.pct-94{width:94%} .bar i.pct-95{width:95%} .bar i.pct-96{width:96%} .bar i.pct-97{width:97%} .bar i.pct-98{width:98%} .bar i.pct-99{width:99%}
 .bar i.pct-100{width:100%}
+
+/* ---------- Trang viết HTML tĩnh (js/page.js) ---------- */
+/* Thuộc tính hidden luôn thắng các class có display (vd .card, .state) */
+[hidden] { display: none !important; }
+.plain-list { list-style: none; margin: 0; padding: 0; }
+.stat h2.label { font-weight: 400; }
+.stat .value.is-primary { color: var(--color-primary); }
+.tabs a { padding: 10px 14px; font-weight: 700; color: var(--color-text-muted); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs a[aria-selected="true"] { color: var(--color-primary); border-color: var(--color-primary); }
+dialog.modal { border: 0; box-shadow: 0 20px 50px rgba(15, 23, 42, .35); }
+dialog.modal:not([open]) { display: none; }
+dialog.modal::backdrop { background: rgba(15, 23, 42, .5); }
+.modal form { display: flex; flex-direction: column; gap: 14px; }
+.check-list { display: flex; flex-direction: column; gap: 6px; }
+.page-actions select { width: auto; }
+.bars-wide .hbar { grid-template-columns: 210px minmax(0, 1fr) 46px; }
+.plain-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.plain-fieldset legend { padding: 0; }
+.form-grid.form-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.assign-list { display: flex; flex-direction: column; gap: 2px; }
+.assign-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+.assign-item:hover { background: var(--color-background); }
+.assign-item[aria-current="true"] { background: var(--primary-soft); color: var(--color-primary); font-weight: 700; }

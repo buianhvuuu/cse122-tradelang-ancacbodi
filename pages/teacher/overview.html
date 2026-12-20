@@ -1,16 +1,165 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TradeLang</title>
-<link rel="stylesheet" href="../../css/style.css">
-<link rel="stylesheet" href="../../css/responsive.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tổng quan lớp học · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
 </head>
-<body data-area="teacher" data-nav="overview" data-crumb="Tổng quan" data-root="../">
-<script src="../../js/data.js"></script>
-<script src="../../js/store.js"></script>
-<script src="../../js/ui.js"></script>
-<script src="../../js/pages/teacher-overview.js"></script>
+<body data-area="teacher" data-root="../">
+  <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
+    <span class="role-tag">GIẢNG VIÊN</span>
+    <div class="topbar-right">
+      <div class="who">
+        <div class="who-text"><strong data-user-name>Giảng viên</strong><span>Giảng viên</span></div>
+        <span class="avatar" aria-hidden="true" data-user-initials>GV</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html" class="on" aria-current="page">Tổng quan</a>
+        <a href="glossary.html">Glossary &amp; hội thoại</a>
+        <a href="theory.html">Quản lý lý thuyết</a>
+        <a href="assignments.html">Soạn &amp; chấm bài tập</a>
+        <a href="analytics.html">Phân tích lớp</a>
+      </nav>
+      <button type="button" class="logout" data-act="logout">↪ Đăng xuất</button>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <nav class="crumb" aria-label="Đường dẫn">Giảng viên &nbsp;/&nbsp; Tổng quan</nav>
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
+
+      <header class="page-head">
+        <div>
+          <h1>Tổng quan lớp học</h1>
+          <p class="muted">Tình hình học tập của lớp Tiếng Anh thương mại. Dữ liệu mẫu.</p>
+        </div>
+      </header>
+
+      <!-- Trạng thái 1: Đang tải (khung xương) -->
+      <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <p class="muted text-center">Đang tải số liệu lớp học…</p>
+      </section>
+
+      <!-- Trạng thái 2: Rỗng -->
+      <section class="card state" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">□</div>
+        <h2>Lớp chưa có dữ liệu</h2>
+        <p class="muted">Chưa có sinh viên nào nộp bài. Hãy soạn và giao bài tập đầu tiên cho lớp.</p>
+        <a class="btn primary" href="assignments.html?new=1">Soạn bài tập mới</a>
+      </section>
+
+      <!-- Trạng thái 3: Lỗi -->
+      <section class="card state bad" data-state="error" role="alert" hidden>
+        <div class="state-icon" aria-hidden="true">!</div>
+        <h2>Không tải được số liệu lớp học</h2>
+        <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+
+      <!-- Trạng thái 4: Thành công (nội dung chính, JS đổ số liệu vào các id bên dưới) -->
+      <div data-state="success" hidden>
+        <section class="grid g3" aria-label="Số liệu chính">
+          <article class="card stat">
+            <h2 class="label">Sinh viên trong lớp</h2>
+            <p class="value" id="st-students">0</p>
+            <p class="sub">Lớp Tiếng Anh thương mại</p>
+          </article>
+          <article class="card stat">
+            <h2 class="label">Bài nộp chờ chấm</h2>
+            <p class="value is-warning" id="st-pending">0</p>
+            <p class="sub">Cần giảng viên chấm</p>
+          </article>
+          <article class="card stat">
+            <h2 class="label">Điểm trung bình lớp</h2>
+            <p class="value is-primary" id="st-avg">—</p>
+            <p class="sub">Trên các bài đã chấm</p>
+          </article>
+        </section>
+
+        <div class="split mt">
+          <div class="stack">
+            <section class="card" aria-labelledby="h-progress">
+              <div class="card-head">
+                <div>
+                  <h2 id="h-progress">Tiến độ lớp theo chủ đề</h2>
+                  <p class="muted">Tỉ lệ sinh viên đã nộp bài và đạt từ <span id="pass-score">50</span>% điểm của chủ đề</p>
+                </div>
+                <a class="btn sm" href="analytics.html">Xem phân tích chi tiết</a>
+              </div>
+              <ul class="plain-list" id="progress-list"></ul>
+            </section>
+
+            <section class="card" aria-labelledby="h-recent">
+              <div class="card-head">
+                <h2 id="h-recent">Bài nộp gần đây</h2>
+                <a class="link" href="assignments.html">Xem tất cả</a>
+              </div>
+              <div class="table-wrap">
+                <table class="t t-cards">
+                  <thead>
+                    <tr><th scope="col">Sinh viên</th><th scope="col">Bài tập</th><th scope="col">Nộp lúc</th><th scope="col">Trạng thái</th></tr>
+                  </thead>
+                  <tbody id="recent-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <aside class="stack" aria-label="Lối tắt">
+            <section class="card" aria-labelledby="h-shortcut">
+              <h2 id="h-shortcut">Lối tắt</h2>
+              <div class="stack tight mt-s">
+                <a class="btn primary block" href="assignments.html?new=1">Soạn bài tập mới</a>
+                <a class="btn block" href="glossary.html">Mở glossary &amp; hội thoại</a>
+                <a class="btn block" href="theory.html">Mở quản lý lý thuyết</a>
+              </div>
+            </section>
+            <article class="card stat">
+              <h2 class="label">Thuật ngữ glossary</h2>
+              <p class="value" id="st-terms">0</p>
+              <p class="sub">+ <span id="st-dialogs">0</span> hội thoại · <span id="st-assign">0</span> bài tập</p>
+            </article>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mẫu một dòng tiến độ: JS nhân bản mẫu này cho từng chủ đề -->
+  <template id="tpl-progress">
+    <li class="prow auto">
+      <span class="name" data-f="topic"></span>
+      <span class="pct" data-f="pct"></span>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    </li>
+  </template>
+
+  <!-- Mẫu một dòng bài nộp (data-label dùng cho bản mobile hiện dạng thẻ) -->
+  <template id="tpl-recent">
+    <tr>
+      <td data-label="Sinh viên" data-f="student"></td>
+      <td data-label="Bài tập" data-f="assignment"></td>
+      <td data-label="Nộp lúc"><time data-f="at"></time></td>
+      <td data-label="Trạng thái"><span class="badge" data-f="status"></span></td>
+    </tr>
+  </template>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/page.js"></script>
+  <script src="../../js/pages/teacher-overview.js"></script>
 </body>
 </html>
