@@ -5,7 +5,7 @@
    Trong thẻ <body> khai báo: data-area="teacher" (vai trò của trang)
    và data-root="../" (đường dẫn về thư mục pages/).
    File này chỉ:
-     1. Kiểm tra đăng nhập (chưa đăng nhập hoặc sai vai trò thì chuyển trang)
+     1. Kiểm tra đăng nhập (sai vai trò thì chuyển trang; chưa đăng nhập thì dùng tài khoản mẫu)
      2. Điền tên giảng viên lên thanh trên, gắn nút mở menu và Đăng xuất
      3. Chạy 4 trạng thái: Đang tải / Rỗng / Lỗi / Thành công
    Xem riêng từng trạng thái bằng tham số trên địa chỉ trang:
@@ -14,6 +14,16 @@
 (function () {
   var TL = (window.TL = window.TL || {});
   var DELAY = 400; // thời gian giả lập gọi API (mili giây)
+  TL.DEMO_VIEW = true; // true: chưa đăng nhập vẫn xem được màn bằng tài khoản mẫu
+
+  // Tài khoản mẫu đầu tiên còn hoạt động của một vai trò
+  function demoUser(role) {
+    var found = null;
+    TL.db.users.forEach(function (u) {
+      if (!found && u.role === role && u.status !== 'locked' && u.status !== 'pending') found = u;
+    });
+    return found;
+  }
 
   // ---------- 1. Kiểm tra đăng nhập ----------
   function checkLogin(area, root) {
@@ -22,10 +32,15 @@
     if (user && user.role === area) return user;
     if (user) {
       location.replace(root + TL.home(user.role)); // đăng nhập vai trò khác: về trang của vai trò đó
-    } else {
-      var file = location.pathname.split('/').pop();
-      location.replace(root + 'login.html?next=' + encodeURIComponent(area + '/' + file + location.search));
+      return null;
     }
+    // Chưa đăng nhập: Mốc 2 chỉ chấm giao diện, nên mở thẳng link nào cũng phải xem được.
+    // Dùng tạm tài khoản mẫu của đúng vai trò (không lưu phiên đăng nhập).
+    // Mốc 3 có đăng nhập thật thì đặt TL.DEMO_VIEW = false để quay lại chuyển về login.html.
+    var demo = TL.DEMO_VIEW ? demoUser(area) : null;
+    if (demo) return demo;
+    var file = location.pathname.split('/').pop();
+    location.replace(root + 'login.html?next=' + encodeURIComponent(area + '/' + file + location.search));
     return null;
   }
 
