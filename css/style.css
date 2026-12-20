@@ -476,6 +476,6 @@ span.desk-only { display: inline; }
 
 /* Quản trị viên - form cấu hình: mỗi nhóm là <fieldset> trình bày như thẻ, <legend> chứa tiêu đề */
 fieldset.plain-fieldset-card { min-width: 0; margin: 0; }
-fieldset.plain-fieldset-card > legend { float: left; width: 100%; padding: 0; }
+fieldset.plain-fieldset-card > legend { float: left; width: 100%; padding: 0; margin-bottom: 12px; }
 fieldset.plain-fieldset-card > legend h2 { margin: 0; }
 fieldset.plain-fieldset-card > legend + * { clear: both; }
