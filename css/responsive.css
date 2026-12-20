@@ -1,0 +1,78 @@
+/* TradeLang - responsive (tablet <= 1100px, mobile <= 900px / 640px / 600px). Nạp sau style.css */
+
+@media (max-width: 1100px) {
+  .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split, .split.even, .split.split-1-2 { grid-template-columns: minmax(0, 1fr); }
+  .editor { position: static; }
+}
+@media (max-width: 900px) {
+  .icon-btn { display: inline-grid; place-items: center; }
+  .topbar { padding: 0 12px; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: fixed; top: var(--topbar-h); left: 0; bottom: 0; height: auto; width: min(280px, 82vw); z-index: 40; transform: translateX(-100%); transition: transform .2s; }
+  .nav-open .sidebar { transform: none; box-shadow: 0 0 30px rgba(15, 23, 42, .3); }
+  .nav-open .scrim { display: block; position: fixed; inset: var(--topbar-h) 0 0 0; background: rgba(15, 23, 42, .4); z-index: 35; }
+  .content { padding: 18px 14px 56px; }
+  .who-text { display: none; }
+  .topbar-right .btn { padding: 6px 10px; min-height: 34px; }
+  .hero { padding: 24px 18px; }
+  .hero h1 { font-size: 26px; }
+}
+@media (max-width: 640px) {
+  .state-art { width: 72px; height: 72px; }
+  h1 { font-size: 21px; }
+  .g2, .g3, .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat .value { font-size: 24px; }
+  .role-tag { display: none; }
+  .hbar { grid-template-columns: 96px minmax(0, 1fr) 40px; gap: 8px; font-size: 13px; }
+  .note-row { grid-template-columns: minmax(0, 1fr); }
+  .bubble-row { max-width: 92%; }
+  .page-actions .btn { flex: 1 1 auto; }
+  .card { padding: 16px; }
+  .modal { padding: 18px; }
+}
+@media (max-width: 600px) {
+  .fc-card { min-height: 300px; }
+  .fc-word { font-size: 30px; }
+  .fc-vi { font-size: 24px; }
+  .fc-rate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) { .fc-card.typing { min-height: 420px; } .fc-type { flex-direction: column; } }
+
+/* Bảng có class t-cards: trên điện thoại mỗi dòng thành một thẻ,
+   tên cột lấy từ thuộc tính data-label của ô */
+@media (max-width: 640px) {
+  .t-cards thead { display: none; }
+  .t-cards, .t-cards tbody, .t-cards tr, .t-cards td { display: block; width: 100%; }
+  .t-cards tr { border: 1px solid var(--color-border); border-radius: 8px; padding: 6px 12px; margin-bottom: 10px; }
+  .t-cards td { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--color-border); }
+  .t-cards tr td:last-child { border-bottom: 0; }
+  .t-cards td::before { content: attr(data-label); font-weight: 700; color: var(--color-text-muted); font-size: 13px; }
+  .t-cards tr:last-child td { border-bottom: 1px dashed var(--color-border); }
+  .t-cards tr:last-child td:last-child { border-bottom: 0; }
+}
+@media (max-width: 640px) { .bars-wide .hbar { grid-template-columns: 1fr 40px; } .bars-wide .hbar .bar { grid-column: 1 / -1; grid-row: 2; } }
+@media (max-width: 640px) { .form-grid.form-grid-3 { grid-template-columns: minmax(0, 1fr); } }
+/* Quản trị viên - mobile (Canva trang 40-45): bảng thành thẻ, bộ lọc xếp 2 hàng, phân trang gọn */
+@media (max-width: 640px) {
+  [data-area="admin"] .desk-only { display: none; }
+  [data-area="admin"] .mob-only { display: block; }
+  [data-area="admin"] span.mob-only { display: inline; }
+  [data-area="admin"] ul.m-cards.mob-only { display: flex; }
+  [data-area="admin"] .stat-ico { flex-direction: row-reverse; justify-content: space-between; }
+  [data-area="admin"] .stat-icon { width: 28px; height: 28px; }
+  [data-area="admin"] .stat-icon svg { width: 14px; height: 14px; }
+  [data-area="admin"] .toolbar .field { flex: 1 1 0; }
+  [data-area="admin"] .toolbar .tb-search { flex: 1 1 100%; }
+  [data-area="admin"] .toolbar .tb-add { margin-left: 0; }
+  [data-area="admin"] .table-card { background: none; border: 0; padding: 0; overflow: visible; }
+  [data-area="admin"] .table-card .pager { padding: 0; }
+  [data-area="admin"] .table-card .state { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
+  [data-area="admin"] .pager-btns .pg:not(:first-child):not(:last-child), [data-area="admin"] .pager-btns .gap { display: none; }
+  [data-area="admin"] .form-actions .btn { flex: 1 1 0; }
+  [data-area="admin"] .page-head { flex-wrap: nowrap; }
+  [data-area="admin"] .toolbar select { font-size: 13px; padding: 8px 6px; }
+  [data-area="admin"] .table-card .t-cards td:first-child { padding-left: 0; }
+  [data-area="admin"] .table-card .t-cards tr { background: var(--color-surface); }
+}

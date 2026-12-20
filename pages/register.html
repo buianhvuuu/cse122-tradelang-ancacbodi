@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký · TradeLang</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/data.js" defer></script>
+  <script src="../js/store.js" defer></script>
+  <script src="../js/guest-student-state.js" defer></script>
+  <script src="../js/pages/auth-static.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
+    <a class="brand" href="index.html">
+      <span class="logo">T</span>
+      <span class="brand-name">TradeLang</span>
+    </a>
+    <span class="role-tag">Khách</span>
+    <div class="topbar-right">
+      <a class="btn" href="login.html">Đăng nhập</a>
+      <a class="btn primary" href="register.html">Đăng ký</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="index.html">Trang chủ</a>
+        <a href="guest-terms.html">Xem thử thuật ngữ</a>
+        <a href="guest-dialog.html">Xem thử hội thoại</a>
+      </nav>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <div class="crumb">Khách &nbsp;/&nbsp; Đăng ký</div>
+
+      <!-- Trạng thái Thành công -->
+      <section class="auth" data-state="success">
+        <div class="card">
+          <h1>Đăng ký tài khoản</h1>
+          <p class="muted mt-s">Tạo tài khoản sinh viên miễn phí để học đầy đủ thuật ngữ và bài tập.</p>
+
+          <form class="mt" id="registerForm">
+            <div class="field">
+              <label for="regName">Họ và tên</label>
+              <input id="regName" type="text" name="name" placeholder="Nguyễn Văn An" required>
+            </div>
+            <div class="field mt-s">
+              <label for="regEmail">Email</label>
+              <input id="regEmail" type="email" name="email" placeholder="sinhvien@tradelang.edu.vn" required>
+            </div>
+            <div class="field mt-s">
+              <label for="regPassword">Mật khẩu</label>
+              <input id="regPassword" type="password" name="password" placeholder="Tối thiểu 6 ký tự" required>
+            </div>
+            <button type="submit" class="btn primary mt">Đăng ký miễn phí</button>
+          </form>
+          <p role="alert" class="muted small mt-s" id="authError"></p>
+
+          <p class="muted small mt">Đã có tài khoản? <a class="link" href="login.html">Đăng nhập</a></p>
+        </div>
+      </section>
+
+      <!-- Trạng thái Đang tải -->
+      <section class="state loading" data-state="loading" hidden>
+        <div class="state-icon" aria-hidden="true">&#9203;</div>
+        <h3>Đang tạo tài khoản...</h3>
+        <p class="muted">Hệ thống đang xử lý thông tin đăng ký của bạn.</p>
+      </section>
+
+      <!-- Trạng thái Rỗng -->
+      <section class="state empty" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">&#128237;</div>
+        <h3>Biểu mẫu đăng ký trống</h3>
+        <p class="muted">Vui lòng nhập họ tên, email và mật khẩu để tạo tài khoản mới.</p>
+      </section>
+
+      <!-- Trạng thái Lỗi -->
+      <section class="state error" data-state="error" hidden>
+        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
+        <h3>Không thể đăng ký tài khoản</h3>
+        <p class="muted">Email đã được sử dụng hoặc kết nối gặp sự cố. Vui lòng thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

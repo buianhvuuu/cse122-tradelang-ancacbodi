@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý lý thuyết · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-area="teacher" data-root="../">
+  <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
+    <span class="role-tag">GIẢNG VIÊN</span>
+    <div class="topbar-right">
+      <div class="who">
+        <div class="who-text"><strong data-user-name>Giảng viên</strong><span>Giảng viên</span></div>
+        <span class="avatar" aria-hidden="true" data-user-initials>GV</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html">Tổng quan</a>
+        <a href="glossary.html">Glossary &amp; hội thoại</a>
+        <a href="theory.html" class="on" aria-current="page">Quản lý lý thuyết</a>
+        <a href="assignments.html">Soạn &amp; chấm bài tập</a>
+        <a href="analytics.html">Phân tích lớp</a>
+      </nav>
+      <button type="button" class="logout" data-act="logout">↪ Đăng xuất</button>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <nav class="crumb" aria-label="Đường dẫn">Giảng viên &nbsp;/&nbsp; Quản lý lý thuyết</nav>
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
+
+      <header class="page-head">
+        <div>
+          <h1>Quản lý lý thuyết</h1>
+          <p class="muted">Soạn bài học theo chủ đề và level (mỗi level 2 bài), kèm văn bản mẫu có chú thích thuật ngữ.</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn primary" id="btn-add-lesson">+ Thêm bài học</button>
+        </div>
+      </header>
+
+      <!-- Trạng thái 1: Đang tải (khung xương) -->
+      <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <p class="muted text-center">Đang tải danh sách bài học…</p>
+      </section>
+
+      <!-- Trạng thái 2: Rỗng -->
+      <section class="card state" data-state="empty" hidden>
+        <svg class="state-art" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><circle class="art-bg" cx="48" cy="48" r="46"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M48 30c-7-5-16-6-24-4v44c8-2 17-1 24 4 7-5 16-6 24-4V26c-8-2-17-1-24 4z"/><path d="M48 30v44"/><path class="art-dash" d="M31 38h10M31 46h10M55 38h10M55 46h10"/></g></svg>
+        <h2>Chưa có bài học nào</h2>
+        <p class="muted">Bấm "+ Thêm bài học" để soạn bài lý thuyết đầu tiên cho lớp.</p>
+        <button type="button" class="btn primary" data-open="dlg-new-lesson">+ Thêm bài học</button>
+      </section>
+
+      <!-- Trạng thái 3: Lỗi -->
+      <section class="card state bad" data-state="error" role="alert" hidden>
+        <svg class="state-art" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><circle class="art-bg" cx="48" cy="48" r="46"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 66h-3a12 12 0 0 1-1-24 17 17 0 0 1 32-6 11 11 0 0 1 9 20"/><path d="M44 56l12 12M56 56L44 68"/></g></svg>
+        <h2>Không tải được bài học</h2>
+        <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+
+      <!-- Trạng thái 4: Thành công -->
+      <div class="split split-1-2" data-state="success" hidden>
+        <!-- Cột trái: cây Chủ đề > Level > Bài học -->
+        <nav class="card" aria-labelledby="h-tree">
+          <div class="card-head"><h2 id="h-tree">Chủ đề &amp; bài học</h2></div>
+          <div id="tree"></div>
+          <button type="button" class="btn block mt-s" data-open="dlg-topic">+ Thêm chủ đề</button>
+        </nav>
+
+        <!-- Cột phải: bài học đang chọn -->
+        <article class="card" aria-labelledby="lesson-title">
+          <header class="card-head">
+            <div>
+              <h2 id="lesson-title">Tên bài học</h2>
+              <p class="muted" id="lesson-meta"></p>
+            </div>
+            <div class="row">
+              <button type="button" class="btn sm" id="btn-edit">Sửa</button>
+              <button type="button" class="btn sm danger" id="btn-delete">Xóa</button>
+            </div>
+          </header>
+
+          <section aria-labelledby="h-sample">
+            <h3 id="h-sample">Văn bản mẫu</h3>
+            <p class="hint">Sinh viên bấm vào thuật ngữ màu vàng để xem nghĩa và phiên âm IPA (bấm thử ngay bên dưới)</p>
+            <!-- JS chèn văn bản mẫu, thuật ngữ được bọc trong thẻ <mark class="term"> -->
+            <blockquote class="sample mt-s m0" id="sample"></blockquote>
+          </section>
+
+          <section class="mt" aria-labelledby="h-notes">
+            <div class="card-head">
+              <h3 id="h-notes">Chú thích thuật ngữ (<span id="note-count">0</span>)</h3>
+              <button type="button" class="btn sm" id="btn-add-note">+ Thêm chú thích</button>
+            </div>
+            <ul class="plain-list" id="notes"></ul>
+            <p class="muted" id="notes-empty" hidden>Chưa có chú thích nào.</p>
+          </section>
+
+          <footer class="row between mt">
+            <span class="badge" id="lesson-status">Bản nháp</span>
+            <div class="row">
+              <button type="button" class="btn" id="btn-draft">Lưu bản nháp</button>
+              <button type="button" class="btn primary" id="btn-publish">Xuất bản</button>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== Hộp thoại (thẻ <dialog> có sẵn của HTML5, mở bằng showModal()) ===== -->
+
+  <dialog class="modal wide" id="dlg-edit-lesson" aria-labelledby="h-dlg-edit">
+    <form id="form-edit-lesson" novalidate>
+      <h2 id="h-dlg-edit">Sửa bài học</h2>
+      <div class="field">
+        <label for="el-title">Tên bài học</label>
+        <input id="el-title" name="title" type="text" required maxlength="80">
+      </div>
+      <div class="field">
+        <label for="el-text">Văn bản mẫu</label>
+        <textarea id="el-text" name="text" rows="9"></textarea>
+        <span class="hint">Mỗi dòng là một dòng trong văn bản. Chú thích thuật ngữ thêm ở bên dưới bài.</span>
+      </div>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary">Lưu thay đổi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="dlg-new-lesson" aria-labelledby="h-dlg-new">
+    <form id="form-new-lesson" novalidate>
+      <h2 id="h-dlg-new">Thêm bài học</h2>
+      <div class="field">
+        <label for="nl-title">Tên bài học</label>
+        <input id="nl-title" name="title" type="text" required maxlength="80" placeholder="Ví dụ: Thư hỏi giá">
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="nl-topic">Chủ đề</label>
+          <select id="nl-topic" name="topic"></select>
+        </div>
+        <div class="field">
+          <label for="nl-level">Level</label>
+          <select id="nl-level" name="level"><option value="1">Level 1 · Cơ bản</option><option value="2">Level 2 · Trung cấp</option><option value="3">Level 3 · Nâng cao</option></select>
+        </div>
+      </div>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary">Tạo bài học</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal small" id="dlg-topic" aria-labelledby="h-dlg-topic">
+    <form id="form-topic" novalidate>
+      <h2 id="h-dlg-topic">Thêm chủ đề</h2>
+      <div class="field">
+        <label for="tp-name">Tên chủ đề</label>
+        <input id="tp-name" name="name" type="text" required maxlength="60" placeholder="Ví dụ: Vận chuyển và hải quan">
+      </div>
+      <p class="hint">Chủ đề mới có sẵn 3 level, bạn thêm bài học cho từng level sau.</p>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary">Tạo chủ đề</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal small" id="dlg-note" aria-labelledby="h-dlg-note">
+    <form id="form-note" novalidate>
+      <h2 id="h-dlg-note">Thêm chú thích</h2>
+      <div class="field">
+        <label for="nt-term">Thuật ngữ</label>
+        <input id="nt-term" name="term" type="text" required maxlength="40">
+        <span class="hint">Gõ đúng như trong văn bản mẫu để được tô vàng.</span>
+      </div>
+      <div class="field">
+        <label for="nt-note">Chú thích</label>
+        <textarea id="nt-note" name="note" rows="3" required maxlength="200"></textarea>
+      </div>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary">Lưu chú thích</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Mẫu (template) để JS nhân bản ===== -->
+  <template id="tpl-topic">
+    <details class="tree-topic">
+      <summary><span data-f="name"></span><span class="muted small" data-f="count"></span></summary>
+      <div class="tree-levels"></div>
+    </details>
+  </template>
+
+  <template id="tpl-level">
+    <div class="tree-lvl">
+      <span class="small muted" data-f="label"></span>
+      <div class="tree-items"></div>
+    </div>
+  </template>
+
+  <template id="tpl-lesson-btn">
+    <button type="button"><span data-f="label"></span> <span class="badge" data-f="draft" hidden>Nháp</span></button>
+  </template>
+
+  <template id="tpl-note">
+    <li class="note-row">
+      <span>
+        <span class="term-pill" data-f="term"></span><br>
+        <span class="badge warn" data-f="missing" hidden>Chưa có trong văn bản</span>
+      </span>
+      <span data-f="note"></span>
+      <span class="row">
+        <button type="button" class="link" data-edit-note>Sửa</button>
+        <button type="button" class="link bad" data-del-note>Xóa</button>
+      </span>
+    </li>
+  </template>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/page.js"></script>
+  <script src="../../js/pages/teacher-theory.js"></script>
+</body>
+</html>

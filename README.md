@@ -29,7 +29,7 @@ Có 3 vai trò đăng nhập (Sinh viên, Giảng viên, Quản trị viên) và
 HTML, CSS và JavaScript thuần. Không có server: dữ liệu mẫu lưu trong `localStorage` của trình duyệt.
 
 ## Chạy thử
-Mở file `docs/index.html` bằng Chrome (bấm đúp là chạy, không cần cài gì).
+Mở file `index.html` (ở thư mục gốc, tự chuyển sang `pages/index.html`) bằng Chrome (bấm đúp là chạy, không cần cài gì).
 
 Tài khoản mẫu (mật khẩu `123456`):
 | Vai trò | Email |

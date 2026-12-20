@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiểm tra từ vựng · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <script src="../../js/guest-student-state.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
+    <a class="brand" href="overview.html">
+      <span class="logo">T</span>
+      <span class="brand-name">TradeLang</span>
+    </a>
+    <span class="role-tag">Sinh viên</span>
+    <div class="topbar-right">
+      <div class="who">
+        <div class="who-text">
+          <strong>Nguyễn Văn An</strong>
+          <span>Sinh viên</span>
+        </div>
+        <span class="avatar" aria-hidden="true">VA</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html">Tổng quan</a>
+        <a href="terms.html">Thuật ngữ</a>
+        <a href="dialog.html">Hội thoại</a>
+        <a href="quiz.html" class="on" aria-current="page">Kiểm tra từ vựng</a>
+        <a href="assignments.html">Bài tập</a>
+        <a href="lessons.html">Bài học</a>
+      </nav>
+      <a class="logout" href="../index.html">&#8618; Đăng xuất</a>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <div class="crumb">Sinh viên &nbsp;/&nbsp; Kiểm tra từ vựng</div>
+
+      <div class="page-head">
+        <div>
+          <h1>Kiểm tra từ vựng</h1>
+          <p class="muted">Kiểm tra Level 2 · Hỏi giá và báo giá. Đạt từ 50% (5/10 câu) để mở Level 3.</p>
+        </div>
+      </div>
+
+      <!-- Trạng thái Thành công -->
+      <section data-state="success">
+        <article class="card">
+          <div class="prow">
+            <span class="name"><strong>Câu 3 / 10</strong></span>
+            <span class="pct"><span class="badge ok">Đã đúng 2 câu</span></span>
+            <div class="bar"><span class="fill w-30"></span></div>
+          </div>
+
+          <h2 class="mt">Từ "price list" nghĩa là gì?</h2>
+          <div class="opts mt-s">
+            <button type="button" class="opt">A &nbsp; lô hàng</button>
+            <button type="button" class="opt on">B &nbsp; bảng giá</button>
+            <button type="button" class="opt">C &nbsp; hợp đồng</button>
+            <button type="button" class="opt">D &nbsp; chiết khấu</button>
+          </div>
+
+          <div class="pager mt">
+            <button type="button" class="btn">Câu trước</button>
+            <div class="row">
+              <button type="button" class="btn">Kiểm tra</button>
+              <button type="button" class="btn primary">Câu tiếp</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Trạng thái Đang tải -->
+      <section class="state loading" data-state="loading" hidden>
+        <div class="state-icon" aria-hidden="true">&#9203;</div>
+        <h3>Đang tải bài kiểm tra từ vựng...</h3>
+        <p class="muted">Hệ thống đang chuẩn bị bộ 10 câu hỏi kiểm tra Level 2.</p>
+      </section>
+
+      <!-- Trạng thái Rỗng -->
+      <section class="state empty" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">&#128237;</div>
+        <h3>Chưa có câu hỏi kiểm tra</h3>
+        <p class="muted">Level này hiện chưa có bộ câu hỏi kiểm tra từ vựng.</p>
+      </section>
+
+      <!-- Trạng thái Lỗi -->
+      <section class="state error" data-state="error" hidden>
+        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
+        <h3>Không thể tải bài kiểm tra</h3>
+        <p class="muted">Đã xảy ra lỗi khi tải đề kiểm tra. Vui lòng thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

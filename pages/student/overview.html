@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tổng quan · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <script src="../../js/guest-student-state.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
+    <a class="brand" href="overview.html">
+      <span class="logo">T</span>
+      <span class="brand-name">TradeLang</span>
+    </a>
+    <span class="role-tag">Sinh viên</span>
+    <div class="topbar-right">
+      <div class="who">
+        <div class="who-text">
+          <strong>Nguyễn Văn An</strong>
+          <span>Sinh viên</span>
+        </div>
+        <span class="avatar" aria-hidden="true">VA</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html" class="on" aria-current="page">Tổng quan</a>
+        <a href="terms.html">Thuật ngữ</a>
+        <a href="dialog.html">Hội thoại</a>
+        <a href="quiz.html">Kiểm tra từ vựng</a>
+        <a href="assignments.html">Bài tập</a>
+        <a href="lessons.html">Bài học</a>
+      </nav>
+      <a class="logout" href="../index.html">&#8618; Đăng xuất</a>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <div class="crumb">Sinh viên &nbsp;/&nbsp; Tổng quan</div>
+
+      <div class="page-head">
+        <div>
+          <h1>Xin chào, Văn An</h1>
+          <p class="muted">Tiếp tục từ chỗ bạn đã dừng lại.</p>
+        </div>
+      </div>
+
+      <!-- Trạng thái Thành công -->
+      <section data-state="success">
+        <section class="grid g4" aria-label="Thống kê học tập">
+          <article class="card stat">
+            <div class="label">Chủ đề đã hoàn thành</div>
+            <div class="value">1 / 4</div>
+          </article>
+          <article class="card stat">
+            <div class="label">Điểm trung bình</div>
+            <div class="value">78%</div>
+          </article>
+          <article class="card stat">
+            <div class="label">Bài tập đã nộp</div>
+            <div class="value">6</div>
+          </article>
+          <article class="card stat">
+            <div class="label">Từ vựng đã thuộc</div>
+            <div class="value">52</div>
+          </article>
+        </section>
+
+        <section class="split mt">
+          <article class="card">
+            <div class="card-head">
+              <h2>Tiếp tục học</h2>
+              <a class="btn primary" href="lesson.html">Tiếp tục: Hỏi giá · Level 2</a>
+            </div>
+
+            <div class="prow">
+              <span class="name">Chào hỏi <span class="muted">· Đã xong 3/3 level</span></span>
+              <span class="pct">100%</span>
+              <div class="bar"><span class="fill ok w-100"></span></div>
+            </div>
+            <div class="prow">
+              <span class="name">Hỏi giá và báo giá <span class="muted">· Đang học Level 2 – Trung cấp</span></span>
+              <span class="pct">60%</span>
+              <div class="bar"><span class="fill w-60"></span></div>
+            </div>
+            <div class="prow">
+              <span class="name">Đàm phán hợp đồng <span class="muted">· Đang học Level 1 – Cơ bản</span></span>
+              <span class="pct">20%</span>
+              <div class="bar"><span class="fill w-20"></span></div>
+            </div>
+            <div class="prow">
+              <span class="name">Thanh toán quốc tế <span class="muted">· Chưa bắt đầu</span></span>
+              <span class="pct">0%</span>
+              <div class="bar"><span class="fill w-0"></span></div>
+            </div>
+
+            <p class="hint mt-s">Mỗi chủ đề có 3 level: Cơ bản &rarr; Trung cấp &rarr; Nâng cao. Đạt từ 50% bài kiểm tra của level để mở level tiếp theo.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>Bài tập sắp tới</h2>
+              <a class="link" href="assignments.html">Xem tất cả</a>
+            </div>
+
+            <a class="prow auto card-link" href="assignment.html">
+              <span><strong>Bài tập: Hỏi giá – Từ vựng</strong><br><span class="small muted">Hạn nộp 30/11/2026</span></span>
+              <span class="pct"><span class="badge warn">Chưa nộp</span></span>
+            </a>
+            <a class="prow auto card-link" href="assignment.html">
+              <span><strong>Bài tập: Chào hỏi – Từ vựng</strong><br><span class="small muted">Hạn nộp 25/11/2026</span></span>
+              <span class="pct"><span class="badge ok">Đã nộp</span></span>
+            </a>
+            <a class="prow auto card-link" href="assignment.html">
+              <span><strong>Bài tập: Đàm phán – Từ vựng</strong><br><span class="small muted">Hạn nộp 07/12/2026</span></span>
+              <span class="pct"><span class="badge warn">Chưa nộp</span></span>
+            </a>
+          </article>
+        </section>
+      </section>
+
+      <!-- Trạng thái Đang tải -->
+      <section class="state loading" data-state="loading" hidden>
+        <div class="state-icon" aria-hidden="true">&#9203;</div>
+        <h3>Đang tải tổng quan học tập...</h3>
+        <p class="muted">Hệ thống đang cập nhật tiến độ chủ đề và danh sách bài tập sắp tới.</p>
+      </section>
+
+      <!-- Trạng thái Rỗng -->
+      <section class="state empty" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">&#128237;</div>
+        <h3>Chưa có hoạt động học tập</h3>
+        <p class="muted">Bạn chưa bắt đầu chủ đề nào. Hãy chọn bài học đầu tiên để bắt đầu.</p>
+        <a class="btn primary" href="lessons.html">Xem danh sách bài học</a>
+      </section>
+
+      <!-- Trạng thái Lỗi -->
+      <section class="state error" data-state="error" hidden>
+        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
+        <h3>Không thể tải bảng tổng quan</h3>
+        <p class="muted">Đã xảy ra lỗi khi đồng bộ tiến độ học tập. Vui lòng thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trang chủ · TradeLang</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/guest-student-state.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
+    <a class="brand" href="index.html">
+      <span class="logo">T</span>
+      <span class="brand-name">TradeLang</span>
+    </a>
+    <span class="role-tag">Khách</span>
+    <div class="topbar-right">
+      <a class="btn" href="login.html">Đăng nhập</a>
+      <a class="btn primary" href="register.html">Đăng ký</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="index.html" class="on" aria-current="page">Trang chủ</a>
+        <a href="guest-terms.html">Xem thử thuật ngữ</a>
+        <a href="guest-dialog.html">Xem thử hội thoại</a>
+      </nav>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <div class="crumb">Khách &nbsp;/&nbsp; Trang chủ</div>
+
+      <!-- Trạng thái Thành công -->
+      <section data-state="success">
+        <section class="hero">
+          <span class="badge info">Dành cho sinh viên học tiếng Anh thương mại</span>
+          <h1>Học tiếng Anh thương mại theo từng tình huống thực tế</h1>
+          <p class="muted">
+            Học theo 4 chủ đề, mỗi chủ đề 3 level từ Cơ bản đến Nâng cao. Tra thuật ngữ, luyện hội thoại và làm kiểm tra ngay trên trình duyệt.
+          </p>
+          <div class="row">
+            <a class="btn primary" href="register.html">Đăng ký miễn phí</a>
+            <a class="btn" href="guest-terms.html">Xem không cần đăng nhập</a>
+          </div>
+        </section>
+
+        <section class="grid g3 mt" aria-label="Tính năng chính">
+          <article class="card feature">
+            <div class="icon" aria-hidden="true">&#9636;</div>
+            <h3>Thuật ngữ thương mại</h3>
+            <p class="muted mt-s">Tra cứu từ vựng theo chủ đề và level, có nghĩa tiếng Việt và câu ví dụ.</p>
+          </article>
+          <article class="card feature">
+            <div class="icon" aria-hidden="true">&#9633;</div>
+            <h3>Mô phỏng hội thoại</h3>
+            <p class="muted mt-s">Luyện trả lời các tình huống mua bán như hỏi giá, báo giá, đàm phán.</p>
+          </article>
+          <article class="card feature">
+            <div class="icon" aria-hidden="true">&#10003;</div>
+            <h3>Kiểm tra và bài tập</h3>
+            <p class="muted mt-s">Làm bài kiểm tra từng level để mở level tiếp theo, nộp bài tập cho giảng viên chấm.</p>
+          </article>
+        </section>
+
+        <section class="grid g2 mt" aria-label="Xem thử nhanh">
+          <a class="card card-link" href="guest-terms.html">
+            <h3>Xem thử thuật ngữ</h3>
+            <p class="muted mt-s">Đọc vài thuật ngữ mẫu của hệ thống.</p>
+          </a>
+          <a class="card card-link" href="guest-dialog.html">
+            <h3>Xem thử hội thoại</h3>
+            <p class="muted mt-s">Xem một đoạn hội thoại mẫu.</p>
+          </a>
+        </section>
+      </section>
+
+      <!-- Trạng thái Đang tải -->
+      <section class="state loading" data-state="loading" hidden>
+        <div class="state-icon" aria-hidden="true">&#9203;</div>
+        <h3>Đang tải trang chủ...</h3>
+        <p class="muted">Hệ thống đang chuẩn bị thông tin khóa học tiếng Anh thương mại.</p>
+      </section>
+
+      <!-- Trạng thái Rỗng -->
+      <section class="state empty" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">&#128237;</div>
+        <h3>Chưa có nội dung giới thiệu</h3>
+        <p class="muted">Hiện tại chưa có chương trình học mẫu nào được hiển thị trên trang chủ.</p>
+      </section>
+
+      <!-- Trạng thái Lỗi -->
+      <section class="state error" data-state="error" hidden>
+        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
+        <h3>Không thể tải trang chủ</h3>
+        <p class="muted">Đã xảy ra lỗi kết nối khi tải thông tin giới thiệu. Vui lòng thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

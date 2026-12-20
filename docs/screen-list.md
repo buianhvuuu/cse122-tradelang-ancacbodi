@@ -3,7 +3,7 @@
 Thiết kế Canva (chỉ xem): https://www.canva.com/design/DAHb5nH_Dps/3aBsNhRv_cvwFh5qqYRRVQ/view
 File Canva có 45 trang: trang 1-22 là bản PC (1440x900), trang 23-45 là bản mobile (390x844).
 
-Đường dẫn file HTML tính từ thư mục `docs/`.
+Đường dẫn file HTML tính từ thư mục `pages/`.
 
 ## Khách - phụ trách: Vũ
 | STT | Màn hình | Canva PC | Canva mobile | File HTML |
@@ -45,6 +45,19 @@ Các dòng 8-10 chưa vẽ trong Canva, làm thêm để học chạy đủ lu�
 
 Glossary là một trang có 3 tab nên dòng 3, 6, 7 cùng một file HTML.
 
+Các màn Giảng viên viết theo kiểu **HTML tĩnh**: toàn bộ khung (thanh trên, menu, bảng, biểu mẫu, hộp thoại `<dialog>`, 4 trạng thái) nằm sẵn trong file `.html`; JavaScript chỉ đổ dữ liệu vào các phần tử có `id` và nhân bản các `<template>`. Logic chung (kiểm tra đăng nhập, menu, 4 trạng thái, hộp thoại) ở `js/page.js`.
+
+Mỗi màn có đủ 4 trạng thái, xem riêng bằng tham số `?state=`:
+
+| Trạng thái | Cách xem | Trong HTML |
+|---|---|---|
+| Thành công | `teacher/overview.html` (không có tham số) | khối `data-state="success"` |
+| Đang tải | `teacher/overview.html?state=loading` | khối `data-state="loading"` (khung xương) |
+| Rỗng | `teacher/overview.html?state=empty` | khối `data-state="empty"`, có nút hành động tiếp theo |
+| Lỗi | `teacher/overview.html?state=error` | khối `data-state="error"`, có nút "Thử lại" |
+
+Thay `overview.html` bằng `theory.html`, `glossary.html`, `assignments.html` hoặc `analytics.html` để xem các màn còn lại.
+
 ## Quản trị viên - phụ trách: Dũng
 | STT | Màn hình | Canva PC | Canva mobile | File HTML |
 |---|---|---|---|---|
@@ -54,6 +67,19 @@ Glossary là một trang có 3 tab nên dòng 3, 6, 7 cùng một file HTML.
 | 4 | Người dùng - đang tải danh sách | 20 | 43 | `admin/users.html` (trạng thái) |
 | 5 | Người dùng - không có kết quả | 21 | 44 | `admin/users.html` (trạng thái) |
 | 6 | Người dùng - lỗi tải danh sách | 22 | 45 | `admin/users.html` (trạng thái) |
+
+Mỗi màn Quản trị viên có đủ 4 trạng thái. Xem riêng từng trạng thái bằng tham số `?state=` trên địa chỉ trang:
+
+| Trạng thái | Cách xem | Ghi chú |
+|---|---|---|
+| Thành công | `admin/overview.html` (không có tham số) | Dữ liệu thật từ `js/data.js` |
+| Đang tải | `admin/overview.html?state=loading` | Khung xương (skeleton), giữ nguyên để xem |
+| Rỗng | `admin/overview.html?state=empty` | Có nút hành động tiếp theo |
+| Lỗi | `admin/overview.html?state=error` | Có nút "Thử lại" |
+
+Thay `overview.html` bằng `users.html` hoặc `settings.html` để xem 3 màn còn lại.
+
+Cả 3 màn viết theo kiểu HTML tĩnh: khung trang và 4 khối `data-state` nằm sẵn trong `pages/admin/*.html`, dòng bảng lặp lại viết bằng `<template>`, hộp thoại dùng `<dialog>`. File `js/pages/admin-*.js` chỉ đổ dữ liệu và gọi `TL.page()` trong `js/page.js` để chạy 4 trạng thái.
 
 ## Tổng kết
 - Mockup Canva: 22 màn PC và 23 màn mobile.

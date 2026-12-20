@@ -1,6 +1,6 @@
 # TradeLang - bản dùng thử (HTML + CSS + JavaScript thuần)
 
-Mở file `index.html` bằng Chrome (bấm đúp là chạy, không cần cài gì, không cần server).
+Mở file `index.html` ở thư mục gốc của repo bằng Chrome (bấm đúp là chạy, không cần cài gì, không cần server).
 
 ## Tài khoản mẫu (mật khẩu `123456`)
 | Vai trò | Email |
@@ -18,12 +18,14 @@ Mật khẩu để dạng chữ thường trong localStorage vì đây chỉ là
 
 ## Cấu trúc thư mục
 ```
-index.html, guest-terms.html, guest-dialog.html   Khách
-login.html, register.html                          Đăng nhập, đăng ký
-student/   overview, lessons, lesson, terms, dialog, quiz, assignments, assignment
-teacher/   overview, glossary (3 tab), theory, assignments, analytics
-admin/     overview, users, settings
-css/       base.css (màu, font của nhóm) + app.css (giao diện chung)
+index.html                 trang chuyển sang pages/index.html (để mở demo từ thư mục gốc)
+pages/index.html, pages/guest-terms.html, pages/guest-dialog.html   Khách
+pages/login.html, pages/register.html                                Đăng nhập, đăng ký
+pages/student/   overview, lessons, lesson, terms, dialog, quiz, assignments, assignment
+pages/teacher/   overview, glossary (3 tab), theory, assignments, analytics
+pages/admin/     overview, users, settings
+css/style.css       màu, font và giao diện chung (không viết CSS inline trong HTML/JS)
+css/responsive.css  phần responsive (tablet, mobile), nạp sau style.css
 js/data.js     dữ liệu mẫu ban đầu
 js/store.js    đọc/ghi localStorage + các hàm tính (mở level, điểm, tiến độ)
 js/ui.js       hàm dùng chung (hộp thoại, phân trang, khung trang, menu)

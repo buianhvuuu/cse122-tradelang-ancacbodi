@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Làm bài tập · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <script src="../../js/guest-student-state.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
+    <a class="brand" href="overview.html">
+      <span class="logo">T</span>
+      <span class="brand-name">TradeLang</span>
+    </a>
+    <span class="role-tag">Sinh viên</span>
+    <div class="topbar-right">
+      <div class="who">
+        <div class="who-text">
+          <strong>Nguyễn Văn An</strong>
+          <span>Sinh viên</span>
+        </div>
+        <span class="avatar" aria-hidden="true">VA</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html">Tổng quan</a>
+        <a href="terms.html">Thuật ngữ</a>
+        <a href="dialog.html">Hội thoại</a>
+        <a href="quiz.html">Kiểm tra từ vựng</a>
+        <a href="assignments.html" class="on" aria-current="page">Bài tập</a>
+        <a href="lessons.html">Bài học</a>
+      </nav>
+      <a class="logout" href="../index.html">&#8618; Đăng xuất</a>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <div class="crumb">Sinh viên &nbsp;/&nbsp; Bài tập &nbsp;/&nbsp; Hỏi giá · Level 2</div>
+
+      <div class="page-head">
+        <div>
+          <h1>Bài tập: Hỏi giá · Level 2 – Từ vựng</h1>
+          <p class="muted">Làm hết các câu rồi bấm Nộp bài.</p>
+        </div>
+        <span class="badge warn">Hạn nộp 30/11/2026</span>
+      </div>
+
+      <!-- Trạng thái Thành công -->
+      <section class="split" data-state="success">
+        <form class="card" aria-label="Nội dung bài tập">
+          <div class="mb">
+            <p class="muted small">Câu 1</p>
+            <h3>Chọn nghĩa đúng của "quotation"</h3>
+            <div class="opts mt-s">
+              <button type="button" class="opt">hóa đơn</button>
+              <button type="button" class="opt on">báo giá</button>
+              <button type="button" class="opt">lô hàng</button>
+            </div>
+          </div>
+
+          <div class="mb">
+            <p class="muted small">Câu 2</p>
+            <h3>Điền từ: "Please send us a ___ for 500 units."</h3>
+            <div class="field mt-s">
+              <label for="ansQ2">Đáp án của bạn</label>
+              <input id="ansQ2" type="text" value="quotation">
+            </div>
+          </div>
+
+          <div>
+            <p class="muted small">Câu 3</p>
+            <h3>Sắp xếp câu thành hội thoại hỏi giá hoàn chỉnh.</h3>
+            <p class="muted small mt-s">(1) Sure. The price is $5 per unit. (2) Good morning. (3) Could you send us a quotation for 500 units?</p>
+            <div class="field mt-s">
+              <label for="ansQ3">Thứ tự câu</label>
+              <input id="ansQ3" type="text" placeholder="Nhập thứ tự câu, ví dụ: 2 – 1 – 3...">
+            </div>
+          </div>
+        </form>
+
+        <aside class="card">
+          <h2>Danh sách câu</h2>
+          <div class="row mt-s">
+            <button type="button" class="btn">1</button>
+            <button type="button" class="btn">2</button>
+            <button type="button" class="btn primary">3</button>
+          </div>
+          <p class="muted small mt-s">Đã làm 2 / 3 câu. Bài tập này chỉ được nộp một lần.</p>
+
+          <div class="notice mt">
+            <strong>Lưu ý</strong>
+            <p class="small muted mt-s">Hãy kiểm tra lại câu trả lời trước khi nộp. Bạn có thể lưu bản nháp để hoàn thành sau.</p>
+          </div>
+
+          <button type="button" class="btn primary mt">Nộp bài tập</button>
+          <button type="button" class="btn mt-s">Lưu bản nháp</button>
+        </aside>
+      </section>
+
+      <!-- Trạng thái Đang tải -->
+      <section class="state loading" data-state="loading" hidden>
+        <div class="state-icon" aria-hidden="true">&#9203;</div>
+        <h3>Đang tải bài tập...</h3>
+        <p class="muted">Hệ thống đang tải câu hỏi và bản nháp đã lưu của bạn.</p>
+      </section>
+
+      <!-- Trạng thái Rỗng -->
+      <section class="state empty" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">&#128237;</div>
+        <h3>Bài tập chưa có câu hỏi</h3>
+        <p class="muted">Giảng viên chưa thêm câu hỏi cho bài tập này.</p>
+      </section>
+
+      <!-- Trạng thái Lỗi -->
+      <section class="state error" data-state="error" hidden>
+        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
+        <h3>Không thể tải bài tập</h3>
+        <p class="muted">Đã xảy ra lỗi khi tải nội dung bài tập. Vui lòng thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

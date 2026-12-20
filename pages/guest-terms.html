@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xem thử thuật ngữ · TradeLang</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/guest-student-state.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
+    <a class="brand" href="index.html">
+      <span class="logo">T</span>
+      <span class="brand-name">TradeLang</span>
+    </a>
+    <span class="role-tag">Khách</span>
+    <div class="topbar-right">
+      <a class="btn" href="login.html">Đăng nhập</a>
+      <a class="btn primary" href="register.html">Đăng ký</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="index.html">Trang chủ</a>
+        <a href="guest-terms.html" class="on" aria-current="page">Xem thử thuật ngữ</a>
+        <a href="guest-dialog.html">Xem thử hội thoại</a>
+      </nav>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <div class="crumb">Khách &nbsp;/&nbsp; Xem thử thuật ngữ</div>
+
+      <div class="page-head">
+        <div>
+          <h1>Xem thử thuật ngữ</h1>
+          <p class="muted">Khách chỉ được xem một vài thuật ngữ mẫu.</p>
+        </div>
+      </div>
+
+      <!-- Trạng thái Thành công -->
+      <section data-state="success">
+        <div class="grid g3">
+          <article class="card term">
+            <h3>invoice</h3>
+            <p><strong>hóa đơn</strong></p>
+            <p class="muted small">Please send the invoice by Friday.</p>
+          </article>
+          <article class="card term">
+            <h3>quotation</h3>
+            <p><strong>báo giá</strong></p>
+            <p class="muted small">We will send you a quotation today.</p>
+          </article>
+          <article class="card term">
+            <h3>shipment</h3>
+            <p><strong>lô hàng</strong></p>
+            <p class="muted small">The shipment arrives next week.</p>
+          </article>
+
+          <article class="card locked">
+            <p class="muted">&#128274; Đăng nhập để xem thuật ngữ này</p>
+          </article>
+          <article class="card locked">
+            <p class="muted">&#128274; Đăng nhập để xem thuật ngữ này</p>
+          </article>
+          <article class="card locked">
+            <p class="muted">&#128274; Đăng nhập để xem thuật ngữ này</p>
+          </article>
+        </div>
+
+        <section class="card cta-box mt">
+          <div>
+            <h3>Muốn xem đủ 72 thuật ngữ?</h3>
+            <p class="muted">Đăng ký tài khoản miễn phí để tra cứu, lọc theo chủ đề và làm bài kiểm tra.</p>
+          </div>
+          <div class="row">
+            <a class="btn primary" href="register.html">Đăng ký miễn phí</a>
+            <a class="btn" href="login.html">Đăng nhập</a>
+          </div>
+        </section>
+      </section>
+
+      <!-- Trạng thái Đang tải -->
+      <section class="state loading" data-state="loading" hidden>
+        <div class="state-icon" aria-hidden="true">&#9203;</div>
+        <h3>Đang tải thuật ngữ mẫu...</h3>
+        <p class="muted">Hệ thống đang lấy danh sách thuật ngữ xem thử cho khách.</p>
+      </section>
+
+      <!-- Trạng thái Rỗng -->
+      <section class="state empty" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">&#128237;</div>
+        <h3>Chưa có thuật ngữ mẫu</h3>
+        <p class="muted">Hiện chưa có thuật ngữ nào được mở khóa cho chế độ xem thử.</p>
+      </section>
+
+      <!-- Trạng thái Lỗi -->
+      <section class="state error" data-state="error" hidden>
+        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
+        <h3>Không thể tải danh sách thuật ngữ</h3>
+        <p class="muted">Đã xảy ra sự cố khi tải dữ liệu thuật ngữ mẫu. Vui lòng thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
