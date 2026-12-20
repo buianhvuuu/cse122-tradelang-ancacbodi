@@ -1,16 +1,173 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TradeLang</title>
-<link rel="stylesheet" href="../../css/style.css">
-<link rel="stylesheet" href="../../css/responsive.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tổng quan hệ thống · TradeLang</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
 </head>
-<body data-area="admin" data-nav="overview" data-crumb="Tổng quan" data-root="../">
-<script src="../../js/data.js"></script>
-<script src="../../js/store.js"></script>
-<script src="../../js/ui.js"></script>
-<script src="../../js/pages/admin-overview.js"></script>
+<body data-area="admin" data-root="../">
+  <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
+  <header class="topbar">
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
+    <span class="role-tag">QUẢN TRỊ VIÊN</span>
+    <div class="topbar-right">
+      <div class="who">
+        <div class="who-text"><strong data-user-name>Quản trị viên</strong><span>Quản trị viên</span></div>
+        <span class="avatar" aria-hidden="true" data-user-initials>AD</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Menu trái của Quản trị viên: trang đang mở có class "on" -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+      <nav>
+        <a href="overview.html" class="on" aria-current="page">Tổng quan</a>
+        <a href="users.html">Người dùng</a>
+        <a href="settings.html">Cấu hình hệ thống</a>
+      </nav>
+      <button type="button" class="logout" data-act="logout">↪ Đăng xuất</button>
+    </aside>
+    <div class="scrim" data-act="menu"></div>
+
+    <main class="content" id="main">
+      <nav class="crumb" aria-label="Đường dẫn">Quản trị viên &nbsp;/&nbsp; Tổng quan</nav>
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
+
+      <header class="page-head">
+        <div>
+          <h1>Tổng quan hệ thống</h1>
+          <p class="muted">Số liệu chung về người dùng, vai trò và trạng thái hệ thống.</p>
+        </div>
+      </header>
+
+      <!-- Trạng thái 1: Đang tải (khung xương 4 thẻ số liệu + bảng + phân bổ) — Canva 20/43 -->
+      <section data-state="loading" aria-label="Đang tải số liệu tổng quan">
+        <div class="grid g4">
+          <div class="card stat"><div class="skel skel-short"></div><div class="skel skel-big"></div><div class="skel skel-short"></div></div>
+          <div class="card stat"><div class="skel skel-short"></div><div class="skel skel-big"></div><div class="skel skel-short"></div></div>
+          <div class="card stat"><div class="skel skel-short"></div><div class="skel skel-big"></div><div class="skel skel-short"></div></div>
+          <div class="card stat"><div class="skel skel-short"></div><div class="skel skel-big"></div><div class="skel skel-short"></div></div>
+        </div>
+        <div class="split mt">
+          <div class="card"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+          <div class="card"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+        </div>
+        <p class="muted text-center mt" role="status">Đang tải số liệu tổng quan…</p>
+      </section>
+
+      <!-- Trạng thái 2: Rỗng — hệ thống chưa có sinh viên/giảng viên nào -->
+      <section class="card state info" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">○</div>
+        <h2>Chưa có người dùng nào</h2>
+        <p class="muted">Hệ thống chưa có tài khoản sinh viên hoặc giảng viên. Thêm người dùng đầu tiên để bắt đầu.</p>
+        <a class="btn primary" href="users.html?new=1">+ Thêm người dùng</a>
+      </section>
+
+      <!-- Trạng thái 3: Lỗi — không đọc được dữ liệu -->
+      <section class="card state bad" data-state="error" role="alert" hidden>
+        <div class="state-icon" aria-hidden="true">!</div>
+        <h2>Không thể tải số liệu tổng quan</h2>
+        <p class="muted">Đã có lỗi khi kết nối tới máy chủ. Vui lòng thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+
+      <!-- Trạng thái 4: Thành công — Canva PC 17, mobile 40. JS chỉ đổ số vào các id -->
+      <div data-state="success" hidden>
+        <section class="grid g4" aria-label="Số liệu chính">
+          <article class="card stat stat-ico">
+            <span class="stat-icon tone-blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+            </span>
+            <div>
+              <h2 class="label">Tổng người dùng</h2>
+              <p class="value" id="st-total">0</p>
+              <p class="sub">Tất cả vai trò</p>
+            </div>
+          </article>
+          <article class="card stat stat-ico">
+            <span class="stat-icon tone-green" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>
+            </span>
+            <div>
+              <h2 class="label">Sinh viên</h2>
+              <p class="value tone-primary" id="st-students">0</p>
+              <p class="sub">Tổng số sinh viên</p>
+            </div>
+          </article>
+          <article class="card stat stat-ico">
+            <span class="stat-icon tone-purple" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 20c0-4 3-7 7-7s7 3 7 7"/></svg>
+            </span>
+            <div>
+              <h2 class="label">Giảng viên</h2>
+              <p class="value tone-primary" id="st-teachers">0</p>
+              <p class="sub">Tổng số giảng viên</p>
+            </div>
+          </article>
+          <article class="card stat stat-ico">
+            <span class="stat-icon tone-red" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            </span>
+            <div>
+              <h2 class="label">Tài khoản bị khóa</h2>
+              <p class="value tone-danger" id="st-locked">0</p>
+              <p class="sub">Cần xem lại</p>
+            </div>
+          </article>
+        </section>
+
+        <div class="split mt">
+          <section class="card" aria-labelledby="h-recent">
+            <div class="card-head">
+              <h2 id="h-recent">Tài khoản đăng ký gần đây</h2>
+              <a class="btn sm" href="users.html">Xem tất cả</a>
+            </div>
+            <div class="table-wrap">
+              <table class="t t-cards">
+                <thead>
+                  <tr><th scope="col">Họ tên</th><th scope="col">Vai trò</th><th scope="col">Ngày đăng ký</th><th scope="col">Trạng thái</th></tr>
+                </thead>
+                <tbody id="recent-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="h-dist">
+            <h2 id="h-dist">Phân bổ vai trò</h2>
+            <ul class="plain-list mt-s" id="dist-list"></ul>
+            <p class="muted small mt">Tổng: <span id="dist-total">0</span> người dùng</p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mẫu một dòng tài khoản mới (data-label dùng cho bản mobile hiện dạng thẻ) -->
+  <template id="tpl-recent">
+    <tr>
+      <td data-label="Họ tên"><strong data-f="name"></strong></td>
+      <td data-label="Vai trò" data-f="role"></td>
+      <td data-label="Ngày đăng ký"><time data-f="created"></time></td>
+      <td data-label="Trạng thái"><span class="badge" data-f="status"></span></td>
+    </tr>
+  </template>
+
+  <!-- Mẫu một dòng phân bổ vai trò: nhãn và số ở trên, thanh ở dưới -->
+  <template id="tpl-dist">
+    <li class="dist-row">
+      <div class="dist-top"><span data-f="role"></span><strong data-f="count"></strong></div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    </li>
+  </template>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/page.js"></script>
+  <script src="../../js/pages/admin-overview.js"></script>
 </body>
 </html>

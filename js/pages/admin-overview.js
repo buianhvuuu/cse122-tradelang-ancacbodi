@@ -1,22 +1,48 @@
-/* Quản trị viên: Tổng quan hệ thống */
-TL.boot(function (main) {
-  var us = TL.db.users;
-  var count = function (f) { return us.filter(f).length; };
-  var stu = count(function (u) { return u.role === 'student'; }), tea = count(function (u) { return u.role === 'teacher'; }), adm = count(function (u) { return u.role === 'admin'; });
-  var locked = count(function (u) { return u.status === 'locked'; });
-  var kinds = { active: 'ok', pending: 'warn', locked: 'bad' };
-  var recent = us.slice().sort(function (a, b) { return a.created < b.created ? 1 : -1; }).slice(0, 5).map(function (u) {
-    return '<tr><td><strong>' + TL.esc(u.name) + '</strong></td><td>' + TL.roleLabel(u.role) + '</td><td>' + TL.fmtDate(u.created) + '</td><td>' + TL.badge(TL.statusLabel(u.status), kinds[u.status]) + '</td></tr>';
-  }).join('');
-  var dist = [['Sinh viên', stu], ['Giảng viên', tea], ['Quản trị viên', adm]].map(function (r) {
-    return '<div class="hbar hbar-wide"><span>' + r[0] + '</span>' + TL.bar(r[1] / us.length * 100) + '<span class="v">' + r[1] + '</span></div>';
-  }).join('');
-  main.innerHTML = TL.head('Tổng quan hệ thống', 'Số liệu chung về người dùng, vai trò và trạng thái hệ thống.') +
-    '<div class="grid g4">' +
-    '<div class="card stat"><div class="label">Tổng người dùng</div><div class="value">' + us.length + '</div><div class="sub">Tất cả vai trò</div></div>' +
-    '<div class="card stat"><div class="label">Sinh viên</div><div class="value">' + stu + '</div><div class="sub">Tổng số sinh viên</div></div>' +
-    '<div class="card stat"><div class="label">Giảng viên</div><div class="value">' + tea + '</div><div class="sub">Tổng số giảng viên</div></div>' +
-    '<div class="card stat"><div class="label">Tài khoản bị khóa</div><div class="value">' + locked + '</div><div class="sub">Cần xem lại</div></div></div>' +
-    '<div class="split mt"><div class="card"><div class="card-head"><h2>Tài khoản đăng ký gần đây</h2><a class="link" href="users.html">Xem tất cả</a></div><div class="table-wrap"><table class="t"><thead><tr><th>Họ tên</th><th>Vai trò</th><th>Ngày đăng ký</th><th>Trạng thái</th></tr></thead><tbody>' + recent + '</tbody></table></div></div>' +
-    '<div class="card"><h2>Phân bổ vai trò</h2><div class="mt-s">' + dist + '</div><p class="muted mt-s">Tổng: ' + us.length + ' người dùng</p></div></div>';
-});
+/* Quản trị viên: Tổng quan hệ thống (Canva PC trang 17, mobile trang 40).
+   Khung trang và 4 trạng thái viết sẵn trong pages/admin/overview.html.
+   File này chỉ: kiểm tra rỗng + đổ số liệu vào các id và <template>. */
+(function () {
+  var KINDS = { active: 'ok', pending: 'warn', locked: 'bad' }; // màu nhãn theo trạng thái tài khoản
+
+  // Đếm số người dùng thỏa một điều kiện
+  function count(test) { return TL.db.users.filter(test).length; }
+
+  TL.page({
+    // Rỗng khi chưa có ai ngoài quản trị viên
+    isEmpty: function () {
+      return !TL.db.users.some(function (u) { return u.role !== 'admin'; });
+    },
+
+    render: function () {
+      var users = TL.db.users;
+      var stu = count(function (u) { return u.role === 'student'; });
+      var tea = count(function (u) { return u.role === 'teacher'; });
+      var adm = count(function (u) { return u.role === 'admin'; });
+
+      // 1. Bốn thẻ số liệu
+      document.getElementById('st-total').textContent = users.length;
+      document.getElementById('st-students').textContent = stu;
+      document.getElementById('st-teachers').textContent = tea;
+      document.getElementById('st-locked').textContent = count(function (u) { return u.status === 'locked'; });
+
+      // 2. Bảng 5 tài khoản đăng ký gần nhất
+      var recent = users.slice().sort(function (a, b) { return a.created < b.created ? 1 : -1; }).slice(0, 5);
+      TL.fillList(document.getElementById('recent-body'), recent.map(function (u) {
+        var row = TL.fromTemplate('tpl-recent', {
+          name: u.name, role: TL.roleLabel(u.role), created: TL.fmtDate(u.created)
+        });
+        row.querySelector('time').dateTime = u.created;
+        TL.setBadge(row.querySelector('.badge'), TL.statusLabel(u.status), KINDS[u.status]);
+        return row;
+      }));
+
+      // 3. Phân bổ vai trò: mỗi vai trò một dòng có thanh phần trăm
+      TL.fillList(document.getElementById('dist-list'), [['Sinh viên', stu], ['Giảng viên', tea], ['Quản trị viên', adm]].map(function (r) {
+        var li = TL.fromTemplate('tpl-dist', { role: r[0], count: r[1] });
+        TL.setBar(li.querySelector('.bar'), r[1] / users.length * 100);
+        return li;
+      }));
+      document.getElementById('dist-total').textContent = users.length;
+    }
+  });
+})();
