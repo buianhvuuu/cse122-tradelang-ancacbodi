@@ -77,7 +77,9 @@ Mỗi màn Quản trị viên có đủ 4 trạng thái. Xem riêng từng trạ
 | Rỗng | `admin/overview.html?state=empty` | Có nút hành động tiếp theo |
 | Lỗi | `admin/overview.html?state=error` | Có nút "Thử lại" |
 
-Thay `overview.html` bằng `users.html` hoặc `settings.html` để xem 3 màn còn lại. Logic chung nằm ở `js/pages/admin-states.js`.
+Thay `overview.html` bằng `users.html` hoặc `settings.html` để xem 3 màn còn lại.
+
+Cả 3 màn viết theo kiểu HTML tĩnh: khung trang và 4 khối `data-state` nằm sẵn trong `pages/admin/*.html`, dòng bảng lặp lại viết bằng `<template>`, hộp thoại dùng `<dialog>`. File `js/pages/admin-*.js` chỉ đổ dữ liệu và gọi `TL.page()` trong `js/page.js` để chạy 4 trạng thái.
 
 ## Tổng kết
 - Mockup Canva: 22 màn PC và 23 màn mobile.
