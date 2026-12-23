@@ -145,6 +145,26 @@ dialog.finder::backdrop { background: rgba(15, 23, 42, .45); }
 .letter .sample { border: 0; border-radius: 0; padding: 16px 20px; }
 .letter p.letter-tip { padding: 10px 20px 14px; font-size: 13px; color: var(--color-text-muted); }
 
+/* ---------- Flashcard: màn mở đầu ---------- */
+.fc-today { padding-top: 20px; }
+.fc-today .btn { min-width: 150px; min-height: 44px; }
+.fc-opts { border-top: 1px solid var(--color-border); padding: 0 20px; }
+.fc-opts > summary { display: flex; align-items: center; gap: 10px; padding: 12px 0; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.fc-opts > summary::-webkit-details-marker { display: none; }
+.fc-opts > summary span { flex: none; }
+.fc-opts > summary .muted { flex: 1; font-weight: 400; }
+.fc-opts > summary .ico { color: var(--color-text-muted); }
+.fc-opts > .hint { margin: 0; padding: 10px 0 16px; }
+.plan { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.plan li { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: 116px; font-size: 13px; color: var(--color-text-muted); }
+.plan b { color: var(--color-text); font-variant-numeric: tabular-nums; }
+.plan i { width: 20px; margin-top: 4px; border-radius: 4px 4px 0 0; background: var(--color-primary); }
+.plan span { width: 100%; padding-top: 4px; border-top: 1px solid var(--color-border); text-align: center; }
+.hard-list { margin-top: 8px; }
+.hard-list li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.hard-list li > :last-child { margin-left: auto; white-space: nowrap; }
+.fc-added { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 0 0 12px; }
+
 /* ---------- Đăng nhập ---------- */
 .demo-accounts button { align-items: center; background: #fff; }
 .demo-accounts button:hover { background: var(--primary-soft); }
