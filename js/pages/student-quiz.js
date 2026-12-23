@@ -1,76 +1,176 @@
-/* Sinh viên: kiểm tra từ vựng theo level */
-TL.boot(function (main, user) {
+/* Sinh viên: kiểm tra từ vựng theo level (quiz.html?topic=...&level=...).
+   Không có topic/level: hiện màn chọn level. Khung trang ở pages/student/quiz.html */
+(function () {
   var q = new URLSearchParams(location.search);
   var topic = q.get('topic'), level = Number(q.get('level'));
-  var p = TL.progress(user.id);
+  var picking = !TL.topic(topic) || !(level >= 1 && level <= 3);
+  var user, p, qs = [], need = 0, cur = 0, ans = [], checked = [];
 
-  if (!TL.topic(topic) || !(level >= 1 && level <= 3)) { drawPicker(); return; }
-  if (level > TL.unlockedLevel(user.id, topic)) {
-    main.innerHTML = TL.stateBox('▣', 'Level này đang khóa', 'Đạt từ ' + TL.passScore() + '% bài kiểm tra Level ' + (level - 1) + ' để mở.', '<a class="btn primary" href="quiz.html?topic=' + topic + '&level=' + (level - 1) + '">Làm bài kiểm tra Level ' + (level - 1) + '</a>');
-    return;
+  function show(id) { // chỉ hiện 1 trong 4 màn con
+    ['picker', 'locked', 'runner', 'result'].forEach(function (x) { document.getElementById(x).hidden = x !== id; });
   }
-  var qs = TL.quizQuestions(topic, level);
-  if (!qs.length) { main.innerHTML = TL.stateBox('?', 'Level này chưa có thuật ngữ', 'Giảng viên cần thêm thuật ngữ trước khi làm bài kiểm tra.', '<a class="btn" href="quiz.html">Chọn level khác</a>'); return; }
+  function setText(id, text) { document.getElementById(id).textContent = text; }
 
-  var need = Math.ceil(qs.length * TL.passScore() / 100);
-  var cur = 0, ans = qs.map(function () { return -1; }), checked = qs.map(function () { return false; });
-
-  function correctCount() { return qs.filter(function (x, i) { return checked[i] && ans[i] === x.answer; }).length; }
-  function draw() {
-    var x = qs[cur], c = checked[cur];
-    var nav = qs.map(function (y, i) {
-      var cls = i === cur ? 'on' : '';
-      if (checked[i]) cls += ans[i] === y.answer ? ' ok' : ' bad';
-      return '<button class="' + cls + '" data-q="' + i + '" aria-label="Câu ' + (i + 1) + '">' + (i + 1) + '</button>';
-    }).join('');
-    var opts = x.options.map(function (o, i) {
-      var cls = '';
-      if (c) cls = i === x.answer ? 'ok' : (i === ans[cur] ? 'bad' : '');
-      else if (i === ans[cur]) cls = 'sel';
-      return '<button class="opt ' + cls + '" data-o="' + i + '"' + (c ? ' disabled' : '') + '><span class="key">' + 'ABCD'[i] + '</span>' + TL.esc(o) + '</button>';
-    }).join('');
-    var last = cur === qs.length - 1;
-    main.innerHTML = TL.head('Kiểm tra từ vựng', 'Kiểm tra Level ' + level + ' · ' + TL.topic(topic).name + '. Đạt từ ' + TL.passScore() + '% (' + need + '/' + qs.length + ' câu)' + (level < 3 ? ' để mở Level ' + (level + 1) + '.' : ' để hoàn thành chủ đề.')) +
-      '<div class="card"><div class="card-head"><strong>Câu ' + (cur + 1) + ' / ' + qs.length + '</strong><span class="muted">Đã đúng ' + correctCount() + ' câu</span></div>' +
-      TL.bar((cur + 1) / qs.length * 100) + '<h2 class="mt">' + TL.esc(x.text) + '</h2><div class="opts mt">' + opts + '</div>' +
-      (c ? '<div class="notice ' + (ans[cur] === x.answer ? 'ok' : 'bad') + ' mt">' + (ans[cur] === x.answer ? 'Chính xác!' : 'Chưa đúng. Đáp án đúng là: ' + TL.esc(x.options[x.answer])) + '</div>' : '') +
-      '<div class="row between mt"><button class="btn" id="prev"' + (cur === 0 ? ' disabled' : '') + '>Câu trước</button>' +
-      '<button class="btn" id="chk"' + (c || ans[cur] < 0 ? ' disabled' : '') + '>Kiểm tra</button>' +
-      (last ? '<button class="btn primary" id="fin">Nộp bài kiểm tra</button>' : '<button class="btn primary" id="next">Câu tiếp</button>') + '</div>' +
-      '<div class="qnav mt">' + nav + '</div></div>';
+  // ---------- a) Màn chọn level ----------
+  function drawPicker() {
+    show('picker');
+    TL.fillList(document.getElementById('picker'), TL.db.topics.map(function (t) {
+      var card = TL.fromTemplate('tpl-topic', { name: t.name }), box = card.querySelector('[data-levels]');
+      [1, 2, 3].forEach(function (lv) {
+        var s = TL.levelStatus(user.id, t.id, lv), best = p.quiz[TL.quizKey(t.id, lv)], el;
+        if (s === 'locked') {
+          el = document.createElement('span');
+          el.className = 'btn';
+          el.setAttribute('aria-disabled', 'true');
+          el.textContent = '▣ Level ' + lv;
+        } else {
+          el = document.createElement('a');
+          el.className = 'btn' + (s === 'done' ? '' : ' primary');
+          el.href = 'quiz.html?topic=' + encodeURIComponent(t.id) + '&level=' + lv;
+          el.textContent = 'Level ' + lv + (best !== undefined ? ' · ' + best + '%' : '');
+        }
+        box.append(el);
+      });
+      return card;
+    }));
   }
-  main.addEventListener('click', function (e) {
-    var t = e.target;
-    if (t.closest('[data-o]')) { ans[cur] = Number(t.closest('[data-o]').dataset.o); draw(); }
-    else if (t.closest('[data-q]')) { cur = Number(t.closest('[data-q]').dataset.q); draw(); }
-    else if (t.closest('#chk')) { checked[cur] = true; draw(); }
-    else if (t.closest('#prev')) { cur--; draw(); }
-    else if (t.closest('#next')) { cur++; draw(); }
-    else if (t.closest('#fin')) finish();
-  });
+
+  // ---------- c) Đang làm bài ----------
+  function rightCount() { return qs.filter(function (x, i) { return checked[i] && ans[i] === x.answer; }).length; }
+  function drawRunner() {
+    show('runner');
+    var x = qs[cur], c = checked[cur], last = cur === qs.length - 1;
+    setText('q-pos', 'Câu ' + (cur + 1) + ' / ' + qs.length);
+    setText('q-right', 'Đã đúng ' + rightCount() + ' câu');
+    TL.setBar(document.getElementById('q-bar'), (cur + 1) / qs.length * 100);
+    setText('q-text', x.text);
+
+    TL.fillList(document.getElementById('q-opts'), x.options.map(function (o, i) {
+      var b = TL.fromTemplate('tpl-opt', { key: 'ABCD'[i], text: o });
+      b.dataset.o = i;
+      if (c) b.classList.add(i === x.answer ? 'ok' : i === ans[cur] ? 'bad' : 'x');
+      else if (i === ans[cur]) b.classList.add('sel');
+      b.setAttribute('aria-pressed', i === ans[cur]);
+      b.disabled = c;
+      return b;
+    }));
+
+    var fb = document.getElementById('q-feedback');
+    fb.hidden = !c;
+    if (c) {
+      var ok = ans[cur] === x.answer;
+      fb.className = 'notice mt ' + (ok ? 'ok' : 'bad');
+      fb.textContent = ok ? 'Chính xác!' : 'Chưa đúng. Đáp án đúng là: ' + x.options[x.answer];
+    }
+    document.getElementById('prev').disabled = cur === 0;
+    document.getElementById('check').disabled = c || ans[cur] < 0;
+    document.getElementById('next').hidden = last;
+    document.getElementById('finish').hidden = !last;
+
+    TL.fillList(document.getElementById('q-nav'), qs.map(function (y, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = i + 1;
+      b.dataset.q = i;
+      b.setAttribute('aria-label', 'Câu ' + (i + 1));
+      if (i === cur) { b.classList.add('on'); b.setAttribute('aria-current', 'step'); }
+      if (checked[i]) b.classList.add(ans[i] === y.answer ? 'ok' : 'bad');
+      return b;
+    }));
+  }
+
+  // ---------- d) Kết quả ----------
+  // Xem lại câu sai: câu trả lời của bạn, đáp án đúng, và bài học có dạy từ đó
+  function drawWrong() {
+    var wrong = [];
+    qs.forEach(function (x, i) { if (ans[i] !== x.answer) wrong.push({ q: x, mine: ans[i] }); });
+    document.getElementById('review').hidden = !wrong.length;
+    setText('review-count', wrong.length);
+    TL.fillList(document.getElementById('review-list'), wrong.map(function (w) {
+      var li = TL.fromTemplate('tpl-wrong', {
+        text: w.q.text, mine: w.mine < 0 ? '(bỏ trống)' : w.q.options[w.mine], right: w.q.options[w.q.answer]
+      });
+      var lesson = TL.lessonsOf(topic, level).filter(function (l) { return l.termIds.indexOf(w.q.term) >= 0; })[0];
+      var a = li.querySelector('a');
+      a.href = lesson ? 'lesson.html?id=' + encodeURIComponent(lesson.id) : 'terms.html?q=' + encodeURIComponent(TL.term(w.q.term).en);
+      a.textContent = lesson ? 'Ôn lại bài "' + lesson.title + '"' : 'Xem trong Thuật ngữ';
+      return li;
+    }));
+  }
   function finish() {
     var right = qs.filter(function (x, i) { return ans[i] === x.answer; }).length;
     var pct = Math.round(right / qs.length * 100);
     var key = TL.quizKey(topic, level), was = p.quiz[key];
-    p.quiz[key] = Math.max(was === undefined ? 0 : was, pct);
-    TL.save();
+    p.quiz[key] = Math.max(was === undefined ? 0 : was, pct); // giữ điểm cao nhất
     var pass = pct >= TL.passScore();
-    var nextBtn = pass && level < 3 ? '<a class="btn primary" href="quiz.html?topic=' + topic + '&level=' + (level + 1) + '">Làm kiểm tra Level ' + (level + 1) + '</a>' : '<a class="btn primary" href="lessons.html">Về bài học</a>';
-    main.innerHTML = TL.head('Kết quả kiểm tra', 'Level ' + level + ' · ' + TL.topic(topic).name) +
-      '<div class="card state"><div class="state-icon ' + (pass ? 'is-pass' : 'is-warn') + '">' + (pass ? '✓' : '!') + '</div><h2>Bạn đúng ' + right + ' / ' + qs.length + ' câu (' + pct + '%)</h2>' +
-      '<p class="muted">' + (pass ? (level < 3 ? 'Đã mở Level ' + (level + 1) + '.' : 'Bạn đã hoàn thành chủ đề này.') : 'Cần từ ' + TL.passScore() + '% để qua level. Ôn lại bài học rồi thử lại.') + '</p>' +
-      '<div class="row row-center">' + nextBtn + '<a class="btn" href="quiz.html?topic=' + topic + '&level=' + level + '">Làm lại</a></div></div>';
+
+    show('result');
+    setText('quiz-title', 'Kết quả kiểm tra');
+    setText('quiz-sub', 'Level ' + level + ' · ' + TL.topic(topic).name);
+    var icon = document.getElementById('r-icon');
+    icon.className = 'state-icon ' + (pass ? 'is-pass' : 'is-warn');
+    icon.textContent = pass ? '✓' : '!';
+    setText('r-score', 'Bạn đúng ' + right + ' / ' + qs.length + ' câu (' + pct + '%)');
+    // Ghi từng từ đúng / sai (từ được hỏi 2 lần thì phải đúng cả 2 mới tính là thuộc)
+    var byTerm = {};
+    qs.forEach(function (x, i) { if (ans[i] >= 0) byTerm[x.term] = byTerm[x.term] !== false && ans[i] === x.answer; });
+    TL.recordTerms(user.id, byTerm);
+    TL.save();
+    drawWrong();
+    setText('r-text', pass ? (level < 3 ? 'Đã mở Level ' + (level + 1) + '.' : 'Bạn đã hoàn thành chủ đề này.') : 'Cần từ ' + TL.passScore() + '% để qua level. Ôn lại bài học rồi thử lại.');
+    var next = document.getElementById('r-next');
+    if (pass && level < 3) {
+      next.href = 'quiz.html?topic=' + encodeURIComponent(topic) + '&level=' + (level + 1);
+      next.textContent = 'Làm kiểm tra Level ' + (level + 1);
+    }
+    document.getElementById('r-again').href = location.pathname.split('/').pop() + location.search;
+    window.scrollTo(0, 0);
   }
-  function drawPicker() {
-    var cards = TL.db.topics.map(function (t) {
-      var btns = [1, 2, 3].map(function (lv) {
-        var s = TL.levelStatus(user.id, t.id, lv), best = p.quiz[TL.quizKey(t.id, lv)];
-        if (s === 'locked') return '<span class="btn" aria-disabled="true">▣ Level ' + lv + '</span>';
-        return '<a class="btn' + (s === 'done' ? '' : ' primary') + '" href="quiz.html?topic=' + t.id + '&level=' + lv + '">Level ' + lv + (best !== undefined ? ' · ' + best + '%' : '') + '</a>';
-      }).join('');
-      return '<div class="card"><h3>' + TL.esc(t.name) + '</h3><div class="row mt-s">' + btns + '</div></div>';
-    }).join('');
-    main.innerHTML = TL.head('Kiểm tra từ vựng', 'Chọn level để làm bài. Đạt từ ' + TL.passScore() + '% thì mở level tiếp theo.') + '<div class="grid g2">' + cards + '</div>';
-  }
-  draw();
-});
+
+  TL.page({
+    // Rỗng: đã chọn level nhưng level đó chưa có câu hỏi (hoặc hệ thống chưa có chủ đề)
+    isEmpty: function () {
+      if (picking) return TL.db.topics.length === 0;
+      return TL.quizQuestions(topic, level).length === 0;
+    },
+    render: function (u) {
+      user = u; p = TL.progress(user.id);
+      if (picking) { drawPicker(); return; }
+      if (level > TL.unlockedLevel(user.id, topic)) {
+        show('locked');
+        setText('locked-text', 'Đạt từ ' + TL.passScore() + '% bài kiểm tra Level ' + (level - 1) + ' để mở.');
+        var a = document.getElementById('locked-link');
+        a.href = 'quiz.html?topic=' + encodeURIComponent(topic) + '&level=' + (level - 1);
+        a.textContent = 'Làm bài kiểm tra Level ' + (level - 1);
+        return;
+      }
+      qs = TL.quizQuestions(topic, level, TL.newSeed()); // mỗi lần làm là một đề khác
+      need = Math.ceil(qs.length * TL.passScore() / 100);
+      ans = qs.map(function () { return -1; });
+      checked = qs.map(function () { return false; });
+      cur = 0;
+      setText('quiz-sub', 'Kiểm tra Level ' + level + ' · ' + TL.topic(topic).name + '. Đạt từ ' + TL.passScore() + '% (' + need + '/' + qs.length + ' câu)' +
+        (level < 3 ? ' để mở Level ' + (level + 1) + '.' : ' để hoàn thành chủ đề.'));
+      drawRunner();
+    }
+  });
+
+  // ---------- Sự kiện (gắn 1 lần cho cả khung bài làm) ----------
+  document.getElementById('runner').addEventListener('click', function (e) {
+    var o = e.target.closest('[data-o]'), n = e.target.closest('[data-q]'), id = e.target.closest('button') && e.target.closest('button').id;
+    if (o) { ans[cur] = Number(o.dataset.o); drawRunner(); }
+    else if (n) { cur = Number(n.dataset.q); drawRunner(); }
+    else if (id === 'check') { checked[cur] = true; drawRunner(); }
+    else if (id === 'prev') { cur--; drawRunner(); }
+    else if (id === 'next') { cur++; drawRunner(); }
+    else if (id === 'finish') {
+      var left = ans.filter(function (v) { return v < 0; }).length;
+      if (!left) { finish(); return; }
+      TL.confirm({ title: 'Nộp khi còn câu trống?', message: 'Bạn còn ' + left + ' câu chưa trả lời, câu trống tính là sai.', ok: 'Vẫn nộp', cancel: 'Làm tiếp' }).then(function (yes) {
+        if (yes) { finish(); return; }
+        cur = ans.indexOf(-1); // đưa về câu trống đầu tiên
+        drawRunner();
+      });
+    }
+  });
+})();

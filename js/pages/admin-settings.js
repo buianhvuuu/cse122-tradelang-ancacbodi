@@ -5,6 +5,7 @@
   var DEFAULTS = { name: 'TradeLang', email: 'hotro@tradelang.com', allowRegister: true, teacherNeedsApproval: true, passScore: 50 };
   var form = document.getElementById('form-settings');
   var f = form.elements;
+  var me = {}; // quản trị viên đang dùng trang, để ghi nhật ký
   var badge = document.getElementById('save-state');
 
   // Nhãn góc phải: "Đã lưu" (xanh) hoặc "Chưa lưu" (vàng)
@@ -27,6 +28,7 @@
   }
 
   // Sửa bất kỳ ô nào: nhãn chuyển sang "Chưa lưu"
+  TL.warnUnsaved(function () { return !badge.hidden && badge.textContent === 'Chưa lưu'; });
   form.addEventListener('input', function () { markSaved(false); });
   form.addEventListener('change', function () { markSaved(false); });
 
@@ -42,15 +44,35 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { err.textContent = 'Email hỗ trợ chưa đúng định dạng.'; f.email.focus(); return; }
     if (!(ps >= 1 && ps <= 100)) { err.textContent = 'Điểm tối thiểu phải từ 1 đến 100.'; f.passScore.focus(); return; }
 
-    var s = TL.db.settings;
-    s.name = name; s.email = mail; s.passScore = Math.round(ps);
+    ps = Math.round(ps);
+    var old = TL.db.settings.passScore;
+    if (ps === old) { save(name, mail, ps); return; }
+    var n = TL.belowNewPass(ps);
+    TL.confirm({
+      title: 'Đổi điểm đạt từ ' + old + '% thành ' + ps + '%?',
+      message: (n ? n + ' sinh viên có level đạt theo mức cũ nhưng dưới mức mới. ' : '') +
+        'Level sinh viên đã mở thì vẫn giữ nguyên. Các bài kiểm tra từ giờ phải đạt ' + ps + '% mới mở level tiếp theo.',
+      ok: 'Đổi điểm đạt'
+    }).then(function (yes) { if (yes) save(name, mail, ps); });
+  });
+
+  function save(name, mail, ps) {
+    var s = TL.db.settings, done = [];
+    if (s.name !== name) done.push('tên hệ thống: ' + name);
+    if (s.email !== mail) done.push('email hỗ trợ: ' + mail);
+    if (s.passScore !== ps) done.push('điểm đạt: ' + s.passScore + '% → ' + ps + '%');
+    if (!!s.allowRegister !== f.allowRegister.checked) done.push((f.allowRegister.checked ? 'mở' : 'đóng') + ' đăng ký');
+    if (!!s.teacherNeedsApproval !== f.teacherNeedsApproval.checked) done.push((f.teacherNeedsApproval.checked ? 'bật' : 'tắt') + ' duyệt giảng viên');
+    TL.setPassScore(ps);
+    s.name = name; s.email = mail;
     s.allowRegister = f.allowRegister.checked;
     s.teacherNeedsApproval = f.teacherNeedsApproval.checked;
+    if (done.length) TL.log(me, 'đổi cấu hình', '', done.join(', '));
     TL.save();
     document.querySelectorAll('.brand-name').forEach(function (el) { el.textContent = s.name; });
     fill();
     TL.toast('Đã lưu cấu hình', 'ok');
-  });
+  }
 
   // Nút ở trạng thái Rỗng: tạo cấu hình mặc định rồi mở form
   document.getElementById('btn-default').addEventListener('click', function () {
@@ -63,6 +85,6 @@
 
   TL.page({
     isEmpty: function () { return !TL.db.settings; },
-    render: fill
+    render: function (user) { me = user; fill(); }
   });
 })();

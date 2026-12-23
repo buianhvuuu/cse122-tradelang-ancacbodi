@@ -1,6 +1,6 @@
 # Hướng dẫn chuyển một màn sang kiểu "HTML tĩnh"
 
-Các màn Giảng viên (`pages/teacher/*.html`) đã viết theo cách này. Vũ và Dũng có thể làm theo cho màn của mình.
+Tất cả 22 trang (Khách, Sinh viên, Giảng viên, Quản trị viên) đều viết theo cách này. Làm màn mới thì theo các bước dưới đây.
 
 ## Ý tưởng
 - **Trước:** file `.html` gần như trống, JavaScript ghép cả giao diện bằng chuỗi `'<div>' + ... + '</div>'`.
@@ -42,4 +42,5 @@ Lợi ích: mở file HTML ra là thấy cấu trúc trang, dễ giảng giải 
 | `TL.fillList(box, nodes)` | Thay toàn bộ nội dung của `box` bằng danh sách phần tử mới |
 | `TL.setBar(bar, pct, kind)` | Đặt độ dài thanh tiến độ |
 | `TL.setBadge(el, text, kind)` | Đổi chữ và màu nhãn |
+| `TL.confirmDiscard(dirty)` / `TL.warnUnsaved(fn)` | Hỏi trước khi bỏ dữ liệu đang nhập dở (chuyển mục trong trang / đóng tab) |
 | `TL.openDialog(id)` / `TL.dialogError(dlg, msg)` | Mở hộp thoại, hiện lỗi kiểm tra dữ liệu |

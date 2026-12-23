@@ -1,62 +1,87 @@
 /* Giảng viên: Phân tích lớp
    Khung giao diện nằm trong pages/teacher/analytics.html.
-   Số liệu phân tích là số mẫu cố định trong js/data.js (TL.db.analytics). */
+   Số liệu do TL.classReport() trong js/report.js tính từ dữ liệu thật của lớp. */
 (function () {
   var showAll = false; // bảng "Sinh viên cần hỗ trợ": false = 4 dòng đầu, true = tất cả
+  var rep;             // báo cáo của lần mở trang này
 
-  // Màu thanh theo mức nắm từ: dưới 45% đỏ, dưới 60% cam
-  function masteryKind(v) { return v < 45 ? 'bad' : v < 60 ? 'warn' : ''; }
+  function $(id) { return document.getElementById(id); }
+  // Màu thanh theo điểm: dưới 45% đỏ, dưới 60% cam
+  function scoreKind(v) { return v < 45 ? 'bad' : v < 60 ? 'warn' : ''; }
   // Màu thanh theo tỷ lệ sai: từ 50% đỏ, từ 40% cam
   function wrongKind(v) { return v >= 50 ? 'bad' : v >= 40 ? 'warn' : ''; }
 
-  // Vẽ danh sách thanh ngang vào một <ul>
+  // Vẽ danh sách thanh ngang vào một <ul>. v = null: chủ đề chưa có điểm nào
   function drawBars(listId, items, kindFn) {
-    var nodes = items.map(function (x) {
-      var li = TL.fromTemplate('tpl-hbar', { label: x.label || TL.cap(x.en), value: x.v + '%' });
-      TL.setBar(li.querySelector('.bar'), x.v, kindFn(x.v));
+    TL.fillList($(listId), items.map(function (x) {
+      var li = TL.fromTemplate('tpl-hbar', { label: x.label || TL.cap(x.en), value: x.v === null ? '—' : x.v + '%' });
+      TL.setBar(li.querySelector('.bar'), x.v || 0, x.v === null ? '' : kindFn(x.v));
       return li;
-    });
-    TL.fillList(document.getElementById(listId), nodes);
+    }));
   }
 
+  function pctText(v) { return v === null ? '—' : v + '%'; }
+
   function drawHelpTable() {
-    var help = TL.db.analytics.help;
-    var list = showAll ? help : help.slice(0, 4);
-    var rows = list.map(function (h) {
-      var u = TL.user(h.userId);
-      return TL.fromTemplate('tpl-help', { name: u ? u.name : h.userId, mastery: h.mastery + '%', missing: h.missing + ' bài', last: h.last });
-    });
-    TL.fillList(document.getElementById('help-body'), rows);
-    var btn = document.getElementById('toggle-all');
+    var list = showAll ? rep.help : rep.help.slice(0, 4);
+    TL.fillList($('help-body'), list.map(function (h) {
+      var tr = TL.fromTemplate('tpl-help', { name: h.user.name, mastery: pctText(h.avg), missing: h.missing + ' bài' + (h.overdue ? ' (' + h.overdue + ' quá hạn)' : ''), last: TL.agoText(h.last) });
+      tr.querySelector('[data-student]').dataset.student = h.user.id;
+      return tr;
+    }));
+    $('help-none').hidden = rep.help.length > 0;
+    var btn = $('toggle-all');
+    btn.hidden = rep.help.length <= 4;
     btn.textContent = showAll ? 'Thu gọn' : 'Xem tất cả';
     btn.setAttribute('aria-expanded', showAll);
   }
 
+  // Bấm tên sinh viên: xem từng bài tập đã nộp / chưa nộp, có link mở thẳng bài để chấm
+  function openStudent(id) {
+    var x = rep.people.filter(function (p) { return p.user.id === id; })[0];
+    $('h-dlg-student').textContent = x.user.name;
+    $('ds-sub').textContent = x.user.email + ' · trung bình ' + pctText(x.avg) + ' · học lần cuối: ' + TL.agoText(x.last).toLowerCase();
+    TL.fillList($('ds-list'), TL.db.assignments.filter(function (a) { return a.published || x.work[a.id]; }).map(function (a) {
+      var s = x.work[a.id], late = !s && a.due < TL.today();
+      var li = TL.fromTemplate('tpl-work', { title: a.title });
+      TL.setBadge(li.querySelector('.badge'),
+        !s ? (late ? 'Quá hạn' : 'Chưa nộp') : TL.isPending(s) ? 'Chờ chấm' : s.score + '/' + TL.totalPoints(a),
+        !s ? (late ? 'bad' : '') : TL.isPending(s) ? 'warn' : s.score / TL.totalPoints(a) * 100 < TL.passScore() ? 'bad' : 'ok');
+      var link = li.querySelector('a');
+      if (s) { link.href = 'assignments.html?grade=' + encodeURIComponent(s.id); link.textContent = TL.isPending(s) ? 'Chấm' : 'Xem bài'; }
+      else link.remove();
+      return li;
+    }));
+    TL.openDialog('dlg-student');
+  }
+
   TL.page({
-    isEmpty: function () { return !TL.db.analytics || TL.db.analytics.byTopic.length === 0; },
+    // Chưa có bài kiểm tra hay bài tập nào có điểm thì chưa phân tích được
+    isEmpty: function () { rep = TL.classReport(); return rep.avg === null; },
 
     render: function () {
-      var an = TL.db.analytics, N = TL.db.terms.length;
-      var students = TL.db.users.filter(function (u) { return u.role === 'student'; }).length;
+      $('st-avg').textContent = pctText(rep.avg);
+      if (rep.delta !== null) {
+        $('st-delta').textContent = 'Bài tập 7 ngày qua ' + (rep.delta > 0 ? 'tăng ' + rep.delta + ' điểm %' : rep.delta < 0 ? 'giảm ' + -rep.delta + ' điểm %' : 'không đổi') + ' so với trước đó';
+      }
+      $('st-solid').textContent = rep.solid + ' / ' + TL.db.terms.length;
+      $('st-hard').textContent = rep.hard.length;
+      $('st-help').textContent = rep.help.length;
+      $('help-count').textContent = rep.help.length;
+      $('st-students').textContent = rep.people.length;
 
-      document.getElementById('st-avg').textContent = an.avgMastery + '%';
-      document.getElementById('st-delta').textContent = an.delta;
-      document.getElementById('st-solid').textContent = Math.round(an.solidPct / 100 * N) + ' / ' + N;
-      document.getElementById('st-solid-pct').textContent = an.solidPct;
-      document.getElementById('st-hard').textContent = an.hardCount;
-      document.getElementById('st-help').textContent = an.help.length;
-      document.getElementById('help-count').textContent = an.help.length;
-      document.getElementById('st-students').textContent = students;
-
-      drawBars('by-topic', an.byTopic, masteryKind);
-      drawBars('hard-terms', an.hardTerms, wrongKind);
-      drawBars('dialog-errors', an.dialogErrors, wrongKind);
+      drawBars('by-topic', rep.topics.map(function (t) { return { label: t.topic.short, v: t.avg }; }), scoreKind);
+      drawBars('hard-terms', rep.worstTerms, wrongKind);
+      drawBars('dialog-errors', rep.dialogErrors, wrongKind);
+      $('hard-none').hidden = rep.worstTerms.length > 0;
+      $('dialog-none').hidden = rep.dialogErrors.length > 0;
       drawHelpTable();
     }
   });
 
-  document.getElementById('toggle-all').addEventListener('click', function () {
-    showAll = !showAll;
-    drawHelpTable();
+  $('toggle-all').addEventListener('click', function () { showAll = !showAll; drawHelpTable(); });
+  $('help-body').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-student]');
+    if (b) openStudent(b.dataset.student);
   });
 })();

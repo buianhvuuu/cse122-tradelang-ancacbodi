@@ -42,7 +42,7 @@
       <header class="page-head">
         <div>
           <h1>Tổng quan lớp học</h1>
-          <p class="muted">Tình hình học tập của lớp Tiếng Anh thương mại. Dữ liệu mẫu.</p>
+          <p class="muted">Tình hình học tập của lớp Tiếng Anh thương mại.</p>
         </div>
       </header>
 
@@ -164,7 +164,7 @@
   <!-- Mẫu một dòng bài nộp (data-label dùng cho bản mobile hiện dạng thẻ) -->
   <template id="tpl-recent">
     <tr>
-      <td data-label="Sinh viên" data-f="student"></td>
+      <td data-label="Sinh viên"><a class="link" data-f="student"></a></td>
       <td data-label="Bài tập" data-f="assignment"></td>
       <td data-label="Nộp lúc"><time data-f="at"></time></td>
       <td data-label="Trạng thái"><span class="badge" data-f="status"></span></td>
@@ -173,6 +173,7 @@
 
   <script src="../../js/data.js"></script>
   <script src="../../js/store.js"></script>
+  <script src="../../js/report.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
   <script src="../../js/pages/teacher-overview.js"></script>

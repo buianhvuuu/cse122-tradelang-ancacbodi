@@ -3,116 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Danh sách bài tập · TradeLang</title>
+  <title>Bài tập · TradeLang</title>
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/responsive.css">
-  <script src="../../js/guest-student-state.js" defer></script>
 </head>
-<body>
+<body data-area="student" data-root="../">
+  <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
-    <a class="brand" href="overview.html">
-      <span class="logo">T</span>
-      <span class="brand-name">TradeLang</span>
-    </a>
-    <span class="role-tag">Sinh viên</span>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
+    <span class="role-tag">SINH VIÊN</span>
     <div class="topbar-right">
       <div class="who">
-        <div class="who-text">
-          <strong>Nguyễn Văn An</strong>
-          <span>Sinh viên</span>
-        </div>
-        <span class="avatar" aria-hidden="true">VA</span>
+        <div class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></div>
+        <span class="avatar" aria-hidden="true" data-user-initials></span>
       </div>
     </div>
   </header>
 
   <div class="shell">
+    <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
         <a href="overview.html">Tổng quan</a>
+        <a href="lessons.html">Bài học</a>
         <a href="terms.html">Thuật ngữ</a>
+        <a href="flashcards.html">Flashcard</a>
         <a href="dialog.html">Hội thoại</a>
         <a href="quiz.html">Kiểm tra từ vựng</a>
         <a href="assignments.html" class="on" aria-current="page">Bài tập</a>
-        <a href="lessons.html">Bài học</a>
       </nav>
-      <a class="logout" href="../index.html">&#8618; Đăng xuất</a>
+      <button type="button" class="logout" data-act="logout">↪ Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
     <main class="content" id="main">
-      <div class="crumb">Sinh viên &nbsp;/&nbsp; Bài tập</div>
-
+      <nav class="crumb" aria-label="Đường dẫn">Sinh viên &nbsp;/&nbsp; Bài tập</nav>
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
       <div class="page-head">
         <div>
-          <h1>Danh sách bài tập</h1>
-          <p class="muted">Theo dõi hạn nộp và trạng thái chấm điểm của giảng viên.</p>
+          <h1>Bài tập</h1>
+          <p class="muted">Làm bài, nộp cho giảng viên chấm. Mỗi bài chỉ được nộp một lần.</p>
         </div>
       </div>
 
-      <!-- Trạng thái Thành công -->
-      <section data-state="success">
-        <article class="card">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Tên bài tập</th>
-                <th>Chủ đề</th>
-                <th>Hạn nộp</th>
-                <th>Trạng thái</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Hỏi giá – Từ vựng</strong></td>
-                <td>Hỏi giá và báo giá · L2</td>
-                <td>30/11/2026</td>
-                <td><span class="badge warn">Chưa nộp</span></td>
-                <td><a class="link" href="assignment.html">Làm bài</a></td>
-              </tr>
-              <tr>
-                <td><strong>Chào hỏi – Từ vựng</strong></td>
-                <td>Chào hỏi · L1</td>
-                <td>25/11/2026</td>
-                <td><span class="badge ok">Đã nộp</span></td>
-                <td><a class="link" href="assignment.html">Xem lại</a></td>
-              </tr>
-              <tr>
-                <td><strong>Đàm phán – Từ vựng</strong></td>
-                <td>Đàm phán hợp đồng · L1</td>
-                <td>07/12/2026</td>
-                <td><span class="badge warn">Chưa nộp</span></td>
-                <td><a class="link" href="assignment.html">Làm bài</a></td>
-              </tr>
-            </tbody>
-          </table>
-        </article>
+      <!-- Trạng thái 1: Đang tải (khung xương) -->
+      <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <p class="muted text-center">Đang tải bài tập...</p>
       </section>
 
-      <!-- Trạng thái Đang tải -->
-      <section class="state loading" data-state="loading" hidden>
-        <div class="state-icon" aria-hidden="true">&#9203;</div>
-        <h3>Đang tải danh sách bài tập...</h3>
-        <p class="muted">Hệ thống đang lấy danh sách bài tập và hạn nộp của lớp.</p>
+      <!-- Trạng thái 2: Rỗng -->
+      <section class="card state" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true">□</div>
+        <h2>Chưa có bài tập nào</h2>
+        <p class="muted">Giảng viên chưa giao bài tập. Bạn quay lại sau nhé.</p>
+        
       </section>
 
-      <!-- Trạng thái Rỗng -->
-      <section class="state empty" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">&#128237;</div>
-        <h3>Chưa có bài tập nào</h3>
-        <p class="muted">Giảng viên chưa giao bài tập mới cho lớp của bạn.</p>
-      </section>
-
-      <!-- Trạng thái Lỗi -->
-      <section class="state error" data-state="error" hidden>
-        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
-        <h3>Không thể tải danh sách bài tập</h3>
-        <p class="muted">Đã xảy ra lỗi khi tải dữ liệu bài tập. Vui lòng thử lại.</p>
+      <!-- Trạng thái 3: Lỗi -->
+      <section class="card state bad" data-state="error" role="alert" hidden>
+        <div class="state-icon" aria-hidden="true">!</div>
+        <h2>Không tải được dữ liệu</h2>
+        <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
         <button type="button" class="btn primary" data-retry>Thử lại</button>
       </section>
+
+      <!-- Trạng thái 4: Thành công -->
+      <section class="card" data-state="success" hidden aria-label="Danh sách bài tập">
+        <div class="table-wrap">
+          <table class="t t-cards">
+            <thead>
+              <tr><th scope="col">Bài tập</th><th scope="col">Hạn nộp</th><th scope="col">Trạng thái</th><th scope="col">Điểm</th><th scope="col"><span class="sr">Thao tác</span></th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Mẫu 1 dòng bài tập (data-label: tên cột khi xem trên điện thoại) -->
+      <template id="tpl-row">
+        <tr>
+          <td data-label="Bài tập"><strong data-f="title"></strong><br><span class="small muted" data-f="level"></span></td>
+          <td data-label="Hạn nộp"><time data-f="due"></time> <span class="badge bad" data-late hidden>Quá hạn</span></td>
+          <td data-label="Trạng thái"><span class="badge" data-f="status"></span> <span class="badge" data-locked hidden>Level khóa</span></td>
+          <td data-label="Điểm"><strong data-f="score"></strong></td>
+          <td data-label="Thao tác">
+            <a class="btn sm" data-open href="assignment.html"></a>
+            <span class="muted small" data-lock-text hidden></span>
+          </td>
+        </tr>
+      </template>
     </main>
   </div>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/page.js"></script>
+  <script src="../../js/pages/student-assignments.js"></script>
 </body>
 </html>

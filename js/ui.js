@@ -1,7 +1,8 @@
 /* ============================================================
    ui.js - Các hàm dùng chung cho giao diện:
-   escape HTML, định dạng ngày, hộp thoại, thông báo, phân trang
-   và "khung" trang (thanh trên + menu bên trái).
+   escape HTML, định dạng ngày, ô chọn, phiên âm, hộp xác nhận, thông báo
+   và phân trang. Khung trang (thanh trên + menu) giờ viết sẵn trong file .html,
+   phần chạy 4 trạng thái nằm ở js/page.js.
    ============================================================ */
 (function () {
   var TL = (window.TL = window.TL || {});
@@ -29,11 +30,6 @@
   TL.statusLabel = function (s) { return { active: 'Hoạt động', pending: 'Chờ duyệt', locked: 'Bị khóa' }[s] || s; };
 
   // ---------- Mảnh HTML nhỏ ----------
-  TL.badge = function (text, kind) { return '<span class="badge ' + (kind || '') + '">' + TL.esc(text) + '</span>'; };
-  TL.bar = function (pct, kind) {
-    pct = Math.max(0, Math.min(100, Math.round(pct)));
-    return '<div class="bar ' + (kind || '') + '" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i class="pct-' + pct + '"></i></div>';
-  };
   TL.options = function (list, selected) { // list: [[value, label], ...]
     return list.map(function (o) {
       return '<option value="' + TL.esc(o[0]) + '"' + (String(o[0]) === String(selected) ? ' selected' : '') + '>' + TL.esc(o[1]) + '</option>';
@@ -48,14 +44,6 @@
     var list = [[1, 'Level 1 · Cơ bản'], [2, 'Level 2 · Trung cấp'], [3, 'Level 3 · Nâng cao']];
     if (withAll) list.unshift(['', 'Tất cả level']);
     return TL.options(list, selected);
-  };
-  TL.head = function (title, sub, actions) {
-    return '<div class="page-head"><div><h1>' + TL.esc(title) + '</h1>' + (sub ? '<p class="muted">' + TL.esc(sub) + '</p>' : '') + '</div>' +
-      (actions ? '<div class="page-actions">' + actions + '</div>' : '') + '</div>';
-  };
-  TL.stateBox = function (icon, title, text, actionHtml, kind) {
-    return '<div class="state ' + (kind || '') + '"><div class="state-icon" aria-hidden="true">' + icon + '</div><h3>' + TL.esc(title) + '</h3>' +
-      (text ? '<p class="muted">' + TL.esc(text) + '</p>' : '') + (actionHtml || '') + '</div>';
   };
 
   // ---------- Phiên âm IPA ----------
@@ -73,10 +61,6 @@
     return raw ? '/' + raw + '/' : '';
   };
   // Đoạn HTML nhỏ hiển thị IPA (rỗng nếu chưa có)
-  TL.ipaHtml = function (en) {
-    var v = TL.ipa(en);
-    return v ? '<span class="ipa">' + TL.esc(v) + '</span>' : '';
-  };
 
   // Tô vàng các thuật ngữ trong văn bản mẫu; BẤM vào chữ vàng để xem nghĩa + phiên âm IPA
   TL.annotate = function (text, notes) {
@@ -86,14 +70,14 @@
       if (!n.term) return;
       var key = TL.esc(n.term).toLowerCase();
       map[key] = { term: n.term, note: n.note };
-      parts.push(TL.esc(n.term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      parts.push(TL.esc(n.term));
     });
     if (parts.length) {
       parts.sort(function (a, b) { return b.length - a.length; });
-      html = html.replace(new RegExp('(' + parts.join('|') + ')', 'gi'), function (m) {
+      html = html.replace(TL.wordRe(parts, 'gi'), function (all, before, m) {
         var n = map[m.toLowerCase()] || { term: m, note: '' };
         var t = TL.termByEn(n.term);
-        return '<mark class="term" role="button" tabindex="0" aria-expanded="false" data-word="' + TL.esc(n.term) + '" data-ipa="' + TL.esc(TL.ipa(n.term)) +
+        return before + '<mark class="term" role="button" tabindex="0" aria-expanded="false" data-word="' + TL.esc(n.term) + '" data-ipa="' + TL.esc(TL.ipa(n.term)) +
           '" data-pos="' + TL.esc(t ? t.pos : '') + '" data-note="' + TL.esc(n.note || (t ? t.vi : '')) + '">' + m + '</mark>';
       });
     }
@@ -141,15 +125,6 @@
     window.addEventListener('resize', closePop);
     window.addEventListener('scroll', closePop, true);
   }
-
-  // ---------- Sự kiện ----------
-  // Gắn 1 listener ở phần tử cha, xử lý cho mọi phần tử con khớp selector (kể cả phần tử vẽ lại sau)
-  TL.on = function (root, type, selector, fn) {
-    root.addEventListener(type, function (e) {
-      var el = e.target.closest ? e.target.closest(selector) : null;
-      if (el && root.contains(el)) fn(el, e);
-    });
-  };
 
   // ---------- Thông báo nhanh ----------
   TL.toast = function (msg, kind) {
@@ -222,61 +197,4 @@
       '<button class="pg" data-page="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>Sau ›</button></div></div>';
   };
 
-  // ---------- Khung trang ----------
-  var NAVS = {
-    guest: [['home', 'Trang chủ', 'index.html'], ['terms', 'Xem thử thuật ngữ', 'guest-terms.html'], ['dialog', 'Xem thử hội thoại', 'guest-dialog.html']],
-    student: [['overview', 'Tổng quan', 'student/overview.html'], ['lessons', 'Bài học', 'student/lessons.html'], ['terms', 'Thuật ngữ', 'student/terms.html'], ['flash', 'Flashcard', 'student/flashcards.html'],
-      ['dialog', 'Hội thoại', 'student/dialog.html'], ['quiz', 'Kiểm tra từ vựng', 'student/quiz.html'], ['assignments', 'Bài tập', 'student/assignments.html']],
-    teacher: [['overview', 'Tổng quan', 'teacher/overview.html'], ['glossary', 'Glossary & hội thoại', 'teacher/glossary.html'], ['theory', 'Quản lý lý thuyết', 'teacher/theory.html'],
-      ['assignments', 'Soạn & chấm bài tập', 'teacher/assignments.html'], ['analytics', 'Phân tích lớp', 'teacher/analytics.html']],
-    admin: [['overview', 'Tổng quan', 'admin/overview.html'], ['users', 'Người dùng', 'admin/users.html'], ['settings', 'Cấu hình hệ thống', 'admin/settings.html']]
-  };
-  var TAGS = { guest: 'KHÁCH', student: 'SINH VIÊN', teacher: 'GIẢNG VIÊN', admin: 'QUẢN TRỊ VIÊN' };
-  var ROOTS = { guest: 'Khách', student: 'Sinh viên', teacher: 'Giảng viên', admin: 'Quản trị viên' };
-
-  // Mỗi trang gọi TL.boot(function (main, user) { ... vẽ nội dung vào main ... })
-  TL.boot = function (render) {
-    var b = document.body, area = b.dataset.area || 'guest', nav = b.dataset.nav, crumb = b.dataset.crumb || '', root = b.dataset.root || '';
-    var user = TL.session();
-
-    if (area !== 'guest' && (!user || user.role !== area)) {
-      if (user) { location.replace(root + TL.home(user.role)); return; }
-      var file = location.pathname.split('/').pop();
-      location.replace(root + 'login.html?next=' + encodeURIComponent((area + '/') + file + location.search));
-      return;
-    }
-
-    var s = TL.db.settings;
-    document.title = crumb + ' · ' + s.name;
-    var links = NAVS[area].map(function (n) {
-      return '<a href="' + root + n[2] + '"' + (n[0] === nav ? ' class="on" aria-current="page"' : '') + '>' + TL.esc(n[1]) + '</a>';
-    }).join('');
-    var right;
-    if (user) {
-      right = '<div class="who"><div class="who-text"><strong>' + TL.esc(user.name) + '</strong><span>' + TL.roleLabel(user.role) + '</span></div>' +
-        '<span class="avatar" aria-hidden="true">' + TL.initials(user) + '</span></div>';
-    } else {
-      right = '<a class="btn" href="' + root + 'login.html">Đăng nhập</a><a class="btn primary" href="' + root + 'register.html">Đăng ký</a>';
-    }
-    b.insertAdjacentHTML('afterbegin',
-      '<header class="topbar"><button class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">☰</button>' +
-      '<a class="brand" href="' + root + (user ? TL.home(user.role) : 'index.html') + '"><span class="logo">T</span><span class="brand-name">' + TL.esc(s.name) + '</span></a>' +
-      '<span class="role-tag">' + TAGS[area] + '</span><div class="topbar-right">' + right + '</div></header>' +
-      '<div class="shell"><aside class="sidebar" id="sidebar" aria-label="Menu chính"><nav>' + links + '</nav>' +
-      (user ? '<button class="logout" data-act="logout">↪ Đăng xuất</button>' : '') + '</aside><div class="scrim" data-act="menu"></div>' +
-      '<main class="content" id="main"><div class="crumb">' + ROOTS[area] + ' &nbsp;/&nbsp; ' + TL.esc(crumb) + '</div>' +
-      (TL.persist ? '' : '<div class="notice warn">Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</div>') +
-      '<div id="page"></div></main></div>');
-
-    b.addEventListener('click', function (e) {
-      var a = e.target.closest('[data-act]');
-      if (!a) return;
-      if (a.dataset.act === 'menu') b.classList.toggle('nav-open');
-      if (a.dataset.act === 'logout') { TL.logout(); location.href = root + 'index.html'; }
-    });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') b.classList.remove('nav-open'); });
-    document.getElementById('sidebar').addEventListener('click', function (e) { if (e.target.closest('a')) b.classList.remove('nav-open'); });
-
-    render(document.getElementById('page'), user);
-  };
 })();
