@@ -80,12 +80,28 @@
   }
 
   // ---------- d) Kết quả ----------
+  // Xem lại câu sai: câu trả lời của bạn, đáp án đúng, và bài học có dạy từ đó
+  function drawWrong() {
+    var wrong = [];
+    qs.forEach(function (x, i) { if (ans[i] !== x.answer) wrong.push({ q: x, mine: ans[i] }); });
+    document.getElementById('review').hidden = !wrong.length;
+    setText('review-count', wrong.length);
+    TL.fillList(document.getElementById('review-list'), wrong.map(function (w) {
+      var li = TL.fromTemplate('tpl-wrong', {
+        text: w.q.text, mine: w.mine < 0 ? '(bỏ trống)' : w.q.options[w.mine], right: w.q.options[w.q.answer]
+      });
+      var lesson = TL.lessonsOf(topic, level).filter(function (l) { return l.termIds.indexOf(w.q.term) >= 0; })[0];
+      var a = li.querySelector('a');
+      a.href = lesson ? 'lesson.html?id=' + encodeURIComponent(lesson.id) : 'terms.html?q=' + encodeURIComponent(TL.term(w.q.term).en);
+      a.textContent = lesson ? 'Ôn lại bài "' + lesson.title + '"' : 'Xem trong Thuật ngữ';
+      return li;
+    }));
+  }
   function finish() {
     var right = qs.filter(function (x, i) { return ans[i] === x.answer; }).length;
     var pct = Math.round(right / qs.length * 100);
     var key = TL.quizKey(topic, level), was = p.quiz[key];
     p.quiz[key] = Math.max(was === undefined ? 0 : was, pct); // giữ điểm cao nhất
-    TL.save();
     var pass = pct >= TL.passScore();
 
     show('result');
@@ -95,6 +111,12 @@
     icon.className = 'state-icon ' + (pass ? 'is-pass' : 'is-warn');
     icon.textContent = pass ? '✓' : '!';
     setText('r-score', 'Bạn đúng ' + right + ' / ' + qs.length + ' câu (' + pct + '%)');
+    // Ghi từng từ đúng / sai (từ được hỏi 2 lần thì phải đúng cả 2 mới tính là thuộc)
+    var byTerm = {};
+    qs.forEach(function (x, i) { if (ans[i] >= 0) byTerm[x.term] = byTerm[x.term] !== false && ans[i] === x.answer; });
+    TL.recordTerms(user.id, byTerm);
+    TL.save();
+    drawWrong();
     setText('r-text', pass ? (level < 3 ? 'Đã mở Level ' + (level + 1) + '.' : 'Bạn đã hoàn thành chủ đề này.') : 'Cần từ ' + TL.passScore() + '% để qua level. Ôn lại bài học rồi thử lại.');
     var next = document.getElementById('r-next');
     if (pass && level < 3) {
@@ -122,7 +144,7 @@
         a.textContent = 'Làm bài kiểm tra Level ' + (level - 1);
         return;
       }
-      qs = TL.quizQuestions(topic, level);
+      qs = TL.quizQuestions(topic, level, TL.newSeed()); // mỗi lần làm là một đề khác
       need = Math.ceil(qs.length * TL.passScore() / 100);
       ans = qs.map(function () { return -1; });
       checked = qs.map(function () { return false; });

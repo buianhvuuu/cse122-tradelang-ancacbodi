@@ -110,6 +110,10 @@
             <a class="btn primary" id="r-next" href="lessons.html">Về bài học</a>
             <a class="btn" id="r-again" href="quiz.html">Làm lại</a>
           </div>
+          <div class="review" id="review" hidden>
+            <h3>Câu cần ôn lại (<span id="review-count">0</span>)</h3>
+            <ol class="plain-list" id="review-list"></ol>
+          </div>
         </section>
       </div>
 
@@ -119,6 +123,16 @@
           <h2 class="h3" data-f="name"></h2>
           <div class="row mt-s" data-levels></div>
         </article>
+      </template>
+
+      <!-- Mẫu 1 câu sai ở màn kết quả -->
+      <template id="tpl-wrong">
+        <li class="review-item">
+          <strong data-f="text"></strong>
+          <span>Bạn chọn: <span class="is-wrong" data-f="mine"></span></span>
+          <span>Đáp án đúng: <strong class="is-right" data-f="right"></strong></span>
+          <a class="link" href="lessons.html"></a>
+        </li>
       </template>
 
       <!-- Mẫu 1 đáp án -->

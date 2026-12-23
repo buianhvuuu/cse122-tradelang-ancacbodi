@@ -9,12 +9,12 @@
   function openTerms() { return TL.db.terms.filter(isOpen); }
 
   function filtered() {
-    var q = state.q.trim().toLowerCase();
+    var q = state.q.trim();
     return TL.sortFront(TL.db.terms, TL.db.front.student).filter(function (t) {
       if (!isOpen(t)) return false;
       if (state.topic && t.topic !== state.topic) return false;
       if (state.level && t.level !== Number(state.level)) return false;
-      return !q || t.en.toLowerCase().indexOf(q) >= 0 || t.vi.toLowerCase().indexOf(q) >= 0;
+      return !q || TL.matches(t.en, q) || TL.matches(t.vi, q);
     });
   }
 
@@ -57,6 +57,7 @@
       user = u;
       form.elements.topic.innerHTML = TL.topicOptions('', true);
       form.elements.level.innerHTML = TL.levelOptions('', true);
+      state.q = form.elements.q.value = new URLSearchParams(location.search).get('q') || ''; // từ màn kết quả kiểm tra
       draw();
     }
   });
@@ -87,9 +88,7 @@
     TL.openDialog('dlg-term');
   });
   document.getElementById('dt-known').addEventListener('click', function () {
-    var p = TL.progress(user.id), i = p.known.indexOf(current.id);
-    if (i >= 0) p.known.splice(i, 1); else p.known.push(current.id);
-    TL.save();
+    TL.setKnown(user.id, current.id, TL.knownTermIds(user.id).indexOf(current.id) < 0);
     drawDialog();
   });
   document.getElementById('dlg-term').addEventListener('close', draw); // đóng hộp thoại: vẽ lại nhãn "Đã thuộc"

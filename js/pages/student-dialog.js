@@ -2,12 +2,25 @@
    Khung trang ở pages/student/dialog.html, ?id= chọn hội thoại. */
 (function () {
   var user, d, p, usable = [];
+  var seed = 0; // đổi mỗi lần luyện để câu nhiễu và thứ tự không lặp lại
   var step, shown, chosen; // step: lượt đang chờ trả lời; shown: các lượt đã hiện
 
+  // Thứ tự: theo chủ đề rồi level, giống trang Bài học
   function pickDialog() {
-    usable = TL.db.dialogs.filter(function (x) { return x.level <= TL.unlockedLevel(user.id, x.topic); });
+    var order = TL.db.topics.map(function (t) { return t.id; });
+    usable = TL.db.dialogs.filter(function (x) { return x.level <= TL.unlockedLevel(user.id, x.topic); })
+      .sort(function (a, b) { return order.indexOf(a.topic) - order.indexOf(b.topic) || a.level - b.level; });
     var want = TL.dialog(new URLSearchParams(location.search).get('id'));
-    return want && usable.indexOf(want) >= 0 ? want : usable[0];
+    if (want && usable.indexOf(want) >= 0) return want;
+    // Không chỉ định: hội thoại chưa làm của chủ đề đang học, rồi tới hội thoại chưa làm bất kỳ
+    var next = TL.nextLesson(user.id), done = TL.progress(user.id).dialogs;
+    var todo = usable.filter(function (x) { return done.indexOf(x.id) < 0; });
+    return todo.filter(function (x) { return next && x.topic === next.topic; })[0] || todo[0] || usable[0];
+  }
+  function drawPick() {
+    document.getElementById('pick').innerHTML = TL.options(usable.map(function (x) {
+      return [x.id, (p.dialogs.indexOf(x.id) >= 0 ? '✓ ' : '') + TL.topic(x.topic).short + ' · L' + x.level + ' · ' + x.name];
+    }), d.id);
   }
 
   // Tự phát các lượt của người bán cho tới lượt người mua (hoặc hết hội thoại)
@@ -15,7 +28,7 @@
     while (step < d.turns.length && d.turns[step].r === 'S') { shown.push(step); step++; }
   }
   function start() {
-    step = 0; shown = []; chosen = -1;
+    step = 0; shown = []; chosen = -1; seed = TL.newSeed();
     advance();
     document.getElementById('msg').textContent = '';
     document.getElementById('hint-box').hidden = true;
@@ -33,7 +46,7 @@
     document.getElementById('answer').hidden = done;
     document.getElementById('finished').hidden = !done;
     if (!done) {
-      TL.fillList(document.getElementById('opts'), TL.dialogChoices(d, step).map(function (text, i) {
+      TL.fillList(document.getElementById('opts'), TL.dialogChoices(d, step, seed).map(function (text, i) {
         var b = TL.fromTemplate('tpl-opt', { key: 'ABC'[i], text: text });
         b.dataset.i = i;
         return b;
@@ -51,7 +64,7 @@
       user = u; d = pickDialog(); p = TL.progress(user.id);
       document.getElementById('dlg-sub').textContent = 'Chủ đề: ' + TL.topic(d.topic).name + ' · Level ' + d.level + ' – ' + TL.levelName(d.level) + '. Chọn câu trả lời đúng để tiếp tục cuộc trò chuyện.';
       document.getElementById('situation').textContent = d.situation;
-      document.getElementById('pick').innerHTML = TL.options(usable.map(function (x) { return [x.id, x.name + ' · L' + x.level]; }), d.id);
+      drawPick();
 
       // Từ cần nhớ: thuật ngữ trong hội thoại, thiếu thì lấy thêm cùng chủ đề (tối đa 6)
       var wl = TL.dialogTerms(d);
@@ -91,18 +104,21 @@
   document.getElementById('answer').addEventListener('submit', function (e) {
     e.preventDefault();
     var msg = document.getElementById('msg');
-    if (TL.dialogChoices(d, step)[chosen] === d.turns[step].en) {
+    var right = TL.dialogChoices(d, step, seed)[chosen] === d.turns[step].en;
+    TL.recordTalk(user.id, d.id, right);
+    if (right) {
       shown.push(step); step++; chosen = -1;
       msg.textContent = '';
       document.getElementById('hint-box').hidden = true;
       advance();
-      if (step >= d.turns.length && p.dialogs.indexOf(d.id) < 0) { p.dialogs.push(d.id); TL.save(); }
+      if (step >= d.turns.length && p.dialogs.indexOf(d.id) < 0) { p.dialogs.push(d.id); drawPick(); }
       draw();
     } else {
-      msg.textContent = 'Chưa đúng. Đọc lại câu của người bán và thử chọn lại.';
+      msg.textContent = shown.length ? 'Chưa đúng. Đọc lại câu của người bán và thử chọn lại.' : 'Chưa đúng. Bạn là người mở lời: đọc lại Tình huống rồi chọn câu hợp với tình huống đó.';
       chosen = -1;
       draw();
     }
+    TL.save();
   });
   document.getElementById('again').addEventListener('click', start);
 })();

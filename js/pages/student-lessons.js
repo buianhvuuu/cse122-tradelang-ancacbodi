@@ -80,7 +80,7 @@
       document.getElementById('next-quiz-info').textContent = total + ' câu · đúng ' + need + '/' + total + (focusLevel < 3 ? ' mở Level ' + (focusLevel + 1) : '');
       var badge = document.getElementById('next-quiz-best');
       if (best === undefined) TL.setBadge(badge, 'Chưa làm', '');
-      else TL.setBadge(badge, best + '%', best >= TL.passScore() ? 'ok' : 'warn');
+      else TL.setBadge(badge, best + '%', TL.levelPassed(user.id, focusTopic, focusLevel) ? 'ok' : 'warn');
     }
   });
 })();

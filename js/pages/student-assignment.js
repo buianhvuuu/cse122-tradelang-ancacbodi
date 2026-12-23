@@ -5,7 +5,8 @@
   var user, p, sub, answers, total;
   var form = document.getElementById('form-work');
 
-  function found() { return a && a.published; }
+  // Đã nộp thì luôn xem lại được bài và điểm, kể cả khi giảng viên gỡ đề về nháp hay level bị khóa
+  function found(u) { return a && (a.published || TL.submissionOf(u.id, a.id)); }
   function answered() {
     return a.questions.filter(function (q) { return answers[q.id] !== undefined && String(answers[q.id]).trim() !== ''; }).length;
   }
@@ -86,18 +87,18 @@
   }
 
   TL.page({
-    isEmpty: function () { return !found(); },
+    isEmpty: function (u) { return !found(u); },
     render: function (u) {
       user = u; p = TL.progress(user.id);
       document.title = a.title + ' · TradeLang';
-      var locked = a.level > TL.unlockedLevel(user.id, a.topic);
+      sub = TL.submissionOf(user.id, a.id);
+      var locked = !sub && a.level > TL.unlockedLevel(user.id, a.topic);
       document.getElementById('locked').hidden = !locked;
       document.getElementById('work').hidden = locked;
       if (locked) {
         document.getElementById('locked-text').textContent = 'Đạt bài kiểm tra Level ' + (a.level - 1) + ' để làm bài tập này.';
         return;
       }
-      sub = TL.submissionOf(user.id, a.id);
       answers = sub ? sub.answers || {} : (p.work[a.id] || {});
       total = TL.totalPoints(a);
       document.getElementById('a-title').textContent = 'Bài tập: ' + a.title.replace(' – ', ' · Level ' + a.level + ' – ');

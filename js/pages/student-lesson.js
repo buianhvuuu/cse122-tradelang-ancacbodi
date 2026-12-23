@@ -24,7 +24,7 @@
       document.getElementById('lesson-title').textContent = l.title;
       document.getElementById('lesson-sub').textContent = TL.topic(l.topic).name + ' · Level ' + l.level + ' – ' + TL.levelName(l.level);
       // TL.annotate đã tự escape chữ của bài, chỉ thêm thẻ <mark> nên được phép dùng innerHTML
-      document.getElementById('sample').innerHTML = TL.annotate(l.text, l.notes);
+      document.getElementById('sample').innerHTML = TL.annotate(l.text, TL.notesOf(l));
 
       var terms = l.termIds.map(TL.term).filter(Boolean).map(function (t) {
         return TL.fromTemplate('tpl-term', { en: t.en, ipa: TL.ipa(t.en), pos: t.pos, vi: t.vi, ex: t.ex });
@@ -35,6 +35,16 @@
 
       document.getElementById('lv-a').textContent = l.level;
       document.getElementById('go-quiz').href = 'quiz.html?topic=' + encodeURIComponent(l.topic) + '&level=' + l.level;
+
+      // Bài kế tiếp cùng level thì mời học tiếp; hết bài của level thì mời làm kiểm tra
+      var after = TL.lessonAfter(l), sameLevel = !!after && after.level === l.level;
+      var go = document.getElementById('go-next');
+      go.hidden = !sameLevel;
+      if (sameLevel) {
+        go.href = 'lesson.html?id=' + encodeURIComponent(after.id);
+        go.textContent = 'Bài tiếp theo: ' + after.title;
+      }
+      document.getElementById('go-quiz').className = 'btn' + (sameLevel ? '' : ' primary');
 
       // Nút đánh dấu đã học / bỏ đánh dấu
       var mark = document.getElementById('mark');
@@ -47,6 +57,7 @@
       mark.onclick = function () {
         var i = p.learned.indexOf(l.id);
         if (i >= 0) p.learned.splice(i, 1); else p.learned.push(l.id);
+        TL.markSeen(user.id);
         TL.save();
         drawMark();
         TL.toast(i >= 0 ? 'Đã bỏ đánh dấu' : 'Đã đánh dấu đã học', 'ok');
