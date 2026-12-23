@@ -3,7 +3,7 @@
    File này: chọn bài tập, sửa thông tin đề, thêm/sửa/xóa câu hỏi, chấm điểm bài nộp. */
 (function () {
   var db = TL.db;
-  var S = { aid: null, page: 1, onlyPending: false, gid: null }; // aid: bài đang soạn, gid: bài nộp đang chấm
+  var S = { aid: null, page: 1, onlyPending: false, q: '', gid: null }; // aid: bài đang soạn, gid: bài nộp đang chấm
   var qIndex = -1;  // câu hỏi đang sửa trong hộp thoại (-1 = thêm mới)
   var dirty = false; // thông tin đề đã sửa mà chưa lưu
   var SUB_SIZE = 8; // số bài nộp mỗi trang
@@ -11,7 +11,6 @@
 
   function $(id) { return document.getElementById(id); }
   function current() { return TL.assignment(S.aid); }
-  function students() { return db.users.filter(function (u) { return u.role === 'student'; }).length; }
   var isPending = TL.isPending;
   function subsOf(a) {
     return db.submissions.filter(function (s) { return s.assignmentId === a.id; })
@@ -29,10 +28,10 @@
 
   function newAssignment() {
     var a = { id: TL.nextId('a-'), title: 'Bài tập mới', topic: db.topics[0].id, type: 'vocab', level: 1, due: nextWeek(),
-      published: false, questions: [], classSubmitted: 0, pending: 0, updated: TL.today() };
+      published: false, questions: [], updated: TL.today() };
     db.assignments.push(a);
     TL.save();
-    S.aid = a.id; S.gid = null; S.page = 1;
+    S.aid = a.id; S.gid = null; S.page = 1; S.q = '';
     TL.showState('success');
     draw();
     TL.toast('Đã tạo bài tập mới (bản nháp)', 'ok');
@@ -42,9 +41,9 @@
 
   // ---------- Cột trái: danh sách bài tập ----------
   function drawList() {
-    var n = students();
+    var n = TL.students().length;
     var items = db.assignments.map(function (a) {
-      var li = TL.fromTemplate('tpl-assign', { title: a.title, count: (a.classSubmitted || 0) + '/' + n });
+      var li = TL.fromTemplate('tpl-assign', { title: a.title, count: TL.whoSubmitted(a.id).yes.length + '/' + n });
       var btn = li.querySelector('button');
       btn.dataset.id = a.id;
       if (a.id === S.aid) btn.setAttribute('aria-current', 'true');
@@ -107,7 +106,7 @@
   // ---------- Chấm bài ----------
   function drawGrading() {
     var a = current(), all = subsOf(a);
-    var list = S.onlyPending ? all.filter(isPending) : all;
+    var list = all.filter(function (s) { return (!S.onlyPending || isPending(s)) && (!S.q || TL.matches(s.studentName, S.q)); });
     var pend = all.filter(isPending).length, total = TL.totalPoints(a);
     var pages = Math.max(1, Math.ceil(list.length / SUB_SIZE));
     if (S.page > pages) S.page = pages;
@@ -115,6 +114,8 @@
     $('gr-title').textContent = a.title;
     TL.setBadge($('gr-pending'), pend + ' bài chờ chấm', pend ? 'warn' : 'ok');
     $('only-pending').checked = S.onlyPending;
+    $('gr-q').value = S.q;
+    drawMissing(a);
 
     var rows = list.slice((S.page - 1) * SUB_SIZE, S.page * SUB_SIZE).map(function (s) {
       var p = isPending(s);
@@ -128,7 +129,22 @@
     $('sub-pager').outerHTML = TL.pager(list.length, S.page, SUB_SIZE, 'bài nộp').replace('class="pager"', 'class="pager" id="sub-pager"');
     $('gr-table').hidden = !list.length;
     $('gr-none').hidden = list.length > 0;
+    $('gr-none-title').textContent = S.q ? 'Không tìm thấy sinh viên nào' : !all.length ? 'Chưa có ai nộp bài' : 'Không có bài nào cần chấm';
+    $('gr-none-text').textContent = S.q ? 'Người này có thể chưa nộp: xem danh sách "Chưa nộp" bên dưới.' : !all.length ? 'Bài nộp của sinh viên sẽ hiện ở đây.' : 'Tất cả bài nộp của bài tập này đã được chấm.';
     drawGradeForm();
+  }
+
+  // Ai chưa nộp: chỉ có nghĩa khi đề đã giao
+  function drawMissing(a) {
+    var no = a.published ? TL.whoSubmitted(a.id).no : [];
+    $('missing').hidden = !no.length;
+    $('missing-count').textContent = no.length;
+    $('missing-due').textContent = a.due < TL.today() ? 'đã quá hạn ' + TL.fmtDate(a.due) : 'hạn nộp ' + TL.fmtDate(a.due);
+    TL.fillList($('missing-list'), no.map(function (u) {
+      var li = TL.fromTemplate('tpl-missing', { name: u.name, email: u.email });
+      li.querySelector('.badge').hidden = u.status !== 'locked';
+      return li;
+    }));
   }
 
   function drawGradeForm() {
@@ -242,7 +258,7 @@
     if (!b) return;
     TL.confirmDiscard(dirty).then(function (yes) {
       if (!yes) return;
-      S.aid = b.dataset.id; S.page = 1; S.gid = null;
+      S.aid = b.dataset.id; S.page = 1; S.gid = null; S.q = '';
       draw();
       scrollToEditor();
     });
@@ -279,7 +295,7 @@
       db.submissions = db.submissions.filter(function (s) { return s.assignmentId !== a.id; });
       Object.keys(db.progress).forEach(function (uid) { if (db.progress[uid].work) delete db.progress[uid].work[a.id]; });
       TL.save();
-      dirty = false; S.gid = null; S.page = 1;
+      dirty = false; S.gid = null; S.page = 1; S.q = '';
       TL.toast('Đã xóa bài tập', 'ok');
       if (!db.assignments.length) { TL.showState('empty'); return; }
       S.aid = db.assignments[0].id;
@@ -307,6 +323,7 @@
   });
 
   $('only-pending').addEventListener('change', function () { S.onlyPending = this.checked; S.page = 1; drawGrading(); });
+  $('gr-q').addEventListener('input', function () { S.q = this.value; S.page = 1; drawGrading(); });
   $('gr-table').addEventListener('click', function (e) {
     var b;
     if ((b = e.target.closest('[data-grade]'))) {

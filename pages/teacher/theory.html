@@ -132,7 +132,7 @@
       <div class="field">
         <label for="el-text">Văn bản mẫu</label>
         <textarea id="el-text" name="text" rows="9"></textarea>
-        <span class="hint">Mỗi dòng là một dòng trong văn bản. Chú thích thuật ngữ thêm ở bên dưới bài.</span>
+        <span class="hint">Mỗi dòng là một dòng trong văn bản. Thuật ngữ cùng chủ đề có trong văn bản sẽ tự được gắn và tô vàng.</span>
       </div>
       <p class="err" role="alert" data-err></p>
       <div class="modal-actions">
@@ -158,6 +158,11 @@
           <label for="nl-level">Level</label>
           <select id="nl-level" name="level"><option value="1">Level 1 · Cơ bản</option><option value="2">Level 2 · Trung cấp</option><option value="3">Level 3 · Nâng cao</option></select>
         </div>
+      </div>
+      <div class="field">
+        <label for="nl-text">Văn bản mẫu (có thể soạn sau)</label>
+        <textarea id="nl-text" name="text" rows="6"></textarea>
+        <span class="hint">Thuật ngữ cùng chủ đề có trong văn bản sẽ tự được gắn vào bài và tô vàng.</span>
       </div>
       <p class="err" role="alert" data-err></p>
       <div class="modal-actions">
@@ -188,7 +193,8 @@
       <h2 id="h-dlg-note">Thêm chú thích</h2>
       <div class="field">
         <label for="nt-term">Thuật ngữ</label>
-        <input id="nt-term" name="term" type="text" required maxlength="40">
+        <input id="nt-term" name="term" type="text" required maxlength="40" list="nt-terms" autocomplete="off">
+        <datalist id="nt-terms"></datalist>
         <span class="hint">Gõ đúng như trong văn bản mẫu để được tô vàng.</span>
       </div>
       <div class="field">
@@ -230,6 +236,7 @@
     <li class="note-row">
       <span>
         <span class="term-pill" data-f="term"></span><br>
+        <span class="badge info" data-f="auto" hidden>Từ glossary</span>
         <span class="badge warn" data-f="missing" hidden>Chưa có trong văn bản</span>
       </span>
       <span data-f="note"></span>
