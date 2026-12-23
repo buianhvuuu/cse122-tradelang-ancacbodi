@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Đăng nhập · TradeLang</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-area="guest" data-root="">
@@ -19,7 +20,7 @@
 
       <!-- Trạng thái 3: Lỗi -->
       <section class="state bad" data-state="error" role="alert" hidden>
-        <div class="state-icon" aria-hidden="true">!</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
         <h2>Không tải được dữ liệu</h2>
         <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
         <button type="button" class="btn primary" data-retry>Thử lại</button>
@@ -27,7 +28,7 @@
 
       <!-- Trạng thái 2: Rỗng (hệ thống chưa có tài khoản nào) -->
       <section class="state" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">□</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
         <h2>Chưa có tài khoản nào</h2>
         <p class="muted">Hệ thống chưa có người dùng. Hãy tạo tài khoản đầu tiên.</p>
         <a class="btn primary" href="register.html">Đăng ký</a>

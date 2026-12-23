@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trang chủ · TradeLang</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-area="guest" data-root="">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
     <a class="brand" href="index.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
     <span class="role-tag">KHÁCH</span>
     <div class="topbar-right">
@@ -28,11 +29,11 @@
     <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
-        <a href="index.html" class="on" aria-current="page">Trang chủ</a>
-        <a href="guest-terms.html">Xem thử thuật ngữ</a>
-        <a href="guest-dialog.html">Xem thử hội thoại</a>
+        <a href="index.html" class="on" aria-current="page"><span class="ico i-home" aria-hidden="true"></span>Trang chủ</a>
+        <a href="guest-terms.html"><span class="ico i-term" aria-hidden="true"></span>Xem thử thuật ngữ</a>
+        <a href="guest-dialog.html"><span class="ico i-chat" aria-hidden="true"></span>Xem thử hội thoại</a>
       </nav>
-      <button type="button" class="logout" data-act="logout" data-user-only hidden>↪ Đăng xuất</button>
+      <button type="button" class="logout" data-act="logout" data-user-only hidden><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
@@ -48,7 +49,7 @@
 
       <!-- Trạng thái 2: Rỗng -->
       <section class="card state" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">□</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
         <h2>Chưa có chủ đề nào</h2>
         <p class="muted">Hệ thống chưa có chủ đề học. Bạn quay lại sau nhé.</p>
         
@@ -56,7 +57,7 @@
 
       <!-- Trạng thái 3: Lỗi -->
       <section class="card state bad" data-state="error" role="alert" hidden>
-        <div class="state-icon" aria-hidden="true">!</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
         <h2>Không tải được dữ liệu</h2>
         <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
         <button type="button" class="btn primary" data-retry>Thử lại</button>
@@ -65,7 +66,7 @@
       <!-- Trạng thái 4: Thành công -->
       <div data-state="success" hidden>
         <section class="hero" aria-labelledby="hero-title">
-          <span class="badge info">Dành cho sinh viên học tiếng Anh thương mại</span>
+          <div>
           <h1 id="hero-title">Học tiếng Anh thương mại theo từng tình huống thực tế</h1>
           <p class="muted">Học theo <strong id="topic-count">0</strong> chủ đề, mỗi chủ đề 3 level từ Cơ bản đến Nâng cao. Tra thuật ngữ, luyện hội thoại và làm kiểm tra ngay trên trình duyệt.</p>
           <div class="row">
@@ -73,21 +74,32 @@
             <a class="btn" href="guest-terms.html" data-guest-only>Xem không cần đăng nhập</a>
             <a class="btn primary" href="login.html" id="go-home" data-user-only hidden>Vào trang của bạn</a>
           </div>
+          </div>
+
+          <!-- Thư mẫu dùng thử: JS tô vàng các thuật ngữ có trong glossary, bấm vào là thấy nghĩa -->
+          <article class="letter" aria-label="Thư báo giá mẫu">
+            <dl class="letter-head">
+              <dt>Từ</dt><dd>Saigon Garment Co.</dd>
+              <dt>Chủ đề</dt><dd lang="en">Quotation for 500 cotton shirts</dd>
+            </dl>
+            <p class="sample m0" id="letter" lang="en">Dear Ms. Carter, thank you for your inquiry. Please find our quotation below. We can offer a discount of 5% for orders over 500 units. The lead time is 30 days, and the deposit is 30%.</p>
+            <p class="letter-tip">Bấm vào chữ có nền vàng để xem nghĩa và phiên âm.</p>
+          </article>
         </section>
 
         <section class="grid g3 mt" aria-label="Tính năng chính">
           <article class="card feature">
-            <div class="icon" aria-hidden="true">▤</div>
+            <div class="icon" aria-hidden="true"><span class="ico i-term"></span></div>
             <h2 class="h3">Thuật ngữ thương mại</h2>
             <p class="muted mt-s">Tra cứu từ vựng theo chủ đề và level, có nghĩa tiếng Việt và câu ví dụ.</p>
           </article>
           <article class="card feature">
-            <div class="icon" aria-hidden="true">□</div>
+            <div class="icon" aria-hidden="true"><span class="ico i-chat"></span></div>
             <h2 class="h3">Mô phỏng hội thoại</h2>
             <p class="muted mt-s">Luyện trả lời các tình huống mua bán như hỏi giá, báo giá, đàm phán.</p>
           </article>
           <article class="card feature">
-            <div class="icon" aria-hidden="true">✓</div>
+            <div class="icon" aria-hidden="true"><span class="ico i-quiz"></span></div>
             <h2 class="h3">Kiểm tra và bài tập</h2>
             <p class="muted mt-s">Làm bài kiểm tra từng level để mở level tiếp theo, nộp bài tập cho giảng viên chấm.</p>
           </article>
