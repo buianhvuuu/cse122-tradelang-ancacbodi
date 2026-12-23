@@ -27,6 +27,7 @@
   }
 
   // Sửa bất kỳ ô nào: nhãn chuyển sang "Chưa lưu"
+  TL.warnUnsaved(function () { return !badge.hidden && badge.textContent === 'Chưa lưu'; });
   form.addEventListener('input', function () { markSaved(false); });
   form.addEventListener('change', function () { markSaved(false); });
 

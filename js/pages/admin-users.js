@@ -6,7 +6,7 @@
   var SIZE = 6;                                             // số người dùng mỗi trang
   var KINDS = { active: 'ok', pending: 'warn', locked: 'bad' };
   var S = { q: '', role: '', status: '', page: 1 };         // trạng thái bộ lọc hiện tại
-  var me = TL.session() || {};
+  var me = {};                                              // quản trị viên đang dùng trang (gán khi render)
   var editing = null;                                       // người dùng đang sửa (null = thêm mới)
   var locking = null;                                       // người dùng sắp bị khóa
 
@@ -92,9 +92,10 @@
     form.elements.email.value = u ? u.email : '';
     form.elements.role.value = u ? u.role : 'student';
     form.elements.status.value = u ? u.status : 'active';
-    form.elements.pass.value = '123456';
+    form.elements.pass.value = isNew ? '123456' : '';
+    document.getElementById('u-pass-label').textContent = isNew ? 'Mật khẩu ban đầu' : 'Đặt lại mật khẩu';
+    document.getElementById('u-pass-hint').textContent = 'Ít nhất 6 ký tự.' + (isNew ? '' : ' Để trống nếu không đổi.');
     form.elements.role.disabled = form.elements.status.disabled = !!self;   // không tự đổi vai trò của mình
-    document.getElementById('u-pass-field').hidden = !isNew;                // chỉ thêm mới mới cần mật khẩu
     TL.openDialog('dlg-user');
   }
   form.addEventListener('submit', function (e) {
@@ -106,11 +107,13 @@
     var taken = TL.db.users.some(function (x) { return x.email.toLowerCase() === email && (!editing || x.id !== editing.id); });
     if (taken) return TL.dialogError(dlg, 'Email này đã được dùng cho tài khoản khác.');
 
+    if ((!editing || f.pass.value) && f.pass.value.length < 6) return TL.dialogError(dlg, 'Mật khẩu cần ít nhất 6 ký tự.');
+
     if (!editing) {
-      if (f.pass.value.length < 6) return TL.dialogError(dlg, 'Mật khẩu cần ít nhất 6 ký tự.');
       TL.db.users.unshift({ id: TL.nextId('u-'), name: name, email: email, role: f.role.value, status: f.status.value, created: TL.today(), pass: f.pass.value });
     } else {
       editing.name = name; editing.email = email;
+      if (f.pass.value) editing.pass = f.pass.value;
       if (editing.id !== me.id) { editing.role = f.role.value; editing.status = f.status.value; }
     }
     TL.save();
@@ -161,7 +164,11 @@
   // ---------- Chạy 4 trạng thái ----------
   TL.page({
     isEmpty: function () { return !filtered().length; },
-    render: function () {
+    render: function (user) {
+      me = user;
+      // Từ Tổng quan bấm vào "chờ duyệt" / "bị khóa": mở sẵn bộ lọc (?status=pending)
+      var st = new URLSearchParams(location.search).get('status');
+      if (['active', 'pending', 'locked'].indexOf(st) >= 0) { filters.elements.status.value = st; S.status = st; }
       render();
       if (/[?&]new=1/.test(location.search)) openUserDialog(null);  // từ Tổng quan bấm "+ Thêm người dùng"
     }

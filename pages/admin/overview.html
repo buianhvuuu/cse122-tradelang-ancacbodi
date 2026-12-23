@@ -77,6 +77,12 @@
 
       <!-- Trạng thái 4: Thành công — Canva PC 17, mobile 40. JS chỉ đổ số vào các id -->
       <div data-state="success" hidden>
+        <!-- Nhắc việc: chỉ hiện khi có tài khoản chờ duyệt -->
+        <section class="todo-box" id="todo-pending" aria-labelledby="h-todo" hidden>
+          <h2 id="h-todo">Việc cần làm</h2>
+          <p class="todo-item m0"><span class="todo-dot" aria-hidden="true"></span><span class="todo-text"><span id="pending-n">0</span> tài khoản đang chờ duyệt</span><a class="link" href="users.html?status=pending">Duyệt ngay</a></p>
+        </section>
+
         <section class="grid g4" aria-label="Số liệu chính">
           <article class="card stat stat-ico">
             <span class="stat-icon tone-blue" aria-hidden="true">
@@ -115,7 +121,7 @@
             <div>
               <h2 class="label">Tài khoản bị khóa</h2>
               <p class="value tone-danger" id="st-locked">0</p>
-              <p class="sub">Cần xem lại</p>
+              <p class="sub"><a class="link" href="users.html?status=locked">Xem danh sách</a></p>
             </div>
           </article>
         </section>

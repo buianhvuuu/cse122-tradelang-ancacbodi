@@ -25,6 +25,10 @@
       document.getElementById('st-teachers').textContent = tea;
       document.getElementById('st-locked').textContent = count(function (u) { return u.status === 'locked'; });
 
+      var waiting = count(function (u) { return u.status === 'pending'; });
+      document.getElementById('todo-pending').hidden = !waiting;
+      document.getElementById('pending-n').textContent = waiting;
+
       // 2. Bảng 5 tài khoản đăng ký gần nhất
       var recent = users.slice().sort(function (a, b) { return a.created < b.created ? 1 : -1; }).slice(0, 5);
       TL.fillList(document.getElementById('recent-body'), recent.map(function (u) {
