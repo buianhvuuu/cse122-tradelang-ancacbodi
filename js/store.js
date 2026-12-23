@@ -79,7 +79,8 @@
   // ---------- Đăng nhập (giả lập, chỉ để demo) ----------
   TL.session = function () {
     var id = TL.db.session;
-    return id ? TL.user(id) : null;
+    var u = id ? TL.user(id) : null;
+    return u && u.status === 'active' ? u : null; // bị khóa giữa chừng thì coi như đã đăng xuất
   };
   TL.home = function (role) {
     return { student: 'student/overview.html', teacher: 'teacher/overview.html', admin: 'admin/overview.html' }[role] || 'index.html';
@@ -136,6 +137,9 @@
       return l.topic === topic && (level == null || l.level === level) && (includeDraft || l.published);
     }).sort(function (a, b) { return a.level - b.level || a.order - b.order; });
   };
+  // Bài học vừa tạo, chưa soạn văn bản mẫu: không cho xuất bản
+  TL.BLANK_TEXT = 'Nhập văn bản mẫu cho bài học này';
+  TL.lessonBlank = function (l) { return !l.text || !l.text.trim() || l.text.indexOf(TL.BLANK_TEXT) === 0; };
   TL.learnedIn = function (uid, topic, level) {
     var learned = TL.progress(uid).learned;
     return TL.lessonsOf(topic, level).filter(function (l) { return learned.indexOf(l.id) >= 0; });
@@ -256,9 +260,12 @@
     TL.save();
     return s;
   };
-  TL.pendingCount = function () {
-    return TL.db.submissions.filter(function (s) { return s.score === null || s.score === undefined; }).length;
+  TL.isPending = function (s) { return s.score === null || s.score === undefined; };
+  TL.pendingCount = function (aid) { // không truyền aid: đếm cả lớp
+    return TL.db.submissions.filter(function (s) { return TL.isPending(s) && (!aid || s.assignmentId === aid); }).length;
   };
+  // Nộp sau ngày hạn (hạn tính hết ngày)
+  TL.isLate = function (s, a) { return !!a && s.at.slice(0, 10) > a.due; };
 
   // ---------- Thống kê sinh viên ----------
   TL.studentStats = function (uid) {

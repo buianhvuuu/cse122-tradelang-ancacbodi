@@ -522,6 +522,26 @@
     };
   }
 
+  // ---------- Dời ngày của dữ liệu mẫu ----------
+  // Ngày mẫu viết theo mốc 25/11/2026. Mở web sau mốc đó thì dời tất cả lên cùng số ngày,
+  // để lúc nào demo cũng có bài sắp đến hạn chứ không phải toàn bài quá hạn.
+  var SEED_TODAY = '2026-11-25';
+  function shiftDates(list, fields, days) {
+    list.forEach(function (x) {
+      fields.forEach(function (f) {
+        if (!x[f]) return;
+        var d = new Date(x[f].slice(0, 10) + 'T00:00:00Z');
+        d.setUTCDate(d.getUTCDate() + days);
+        x[f] = d.toISOString().slice(0, 10) + x[f].slice(10); // giữ nguyên phần giờ phút
+      });
+    });
+  }
+  function daysFromSeed() {
+    var n = new Date();
+    var today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.max(0, Math.round((today - Date.parse(SEED_TODAY + 'T00:00:00Z')) / 86400000));
+  }
+
   // ---------- Gom lại ----------
   TL.buildSeed = function () {
     var topics = TOPICS.map(function (t) { return { id: t.id, name: t.name, short: t.short }; });
@@ -575,6 +595,12 @@
     var users = buildUsers();
     var assignments = buildAssignments(terms);
     var submissions = buildSubmissions(users, assignments);
+
+    var days = daysFromSeed();
+    shiftDates(assignments, ['due', 'updated'], days);
+    shiftDates(submissions, ['at'], days);
+    shiftDates(users, ['created'], days);
+    shiftDates(lessons, ['updated'], days);
 
     return {
       v: 1,

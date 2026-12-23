@@ -16,9 +16,11 @@
   var DELAY = 400; // thời gian giả lập gọi API (mili giây)
   TL.DEMO_VIEW = true; // true: chưa đăng nhập vẫn xem được màn bằng tài khoản mẫu
 
-  // Tài khoản mẫu đầu tiên còn hoạt động của một vai trò
+  // Tài khoản mẫu của một vai trò: ưu tiên 3 tài khoản ở trang Đăng nhập (có sẵn tiến độ),
+  // bị khóa thì lấy tài khoản đầu tiên còn hoạt động
   function demoUser(role) {
-    var found = null;
+    var found = TL.user({ student: 'u-an', teacher: 'u-trong', admin: 'u-admin' }[role]);
+    if (found && (found.role !== role || found.status !== 'active')) found = null;
     TL.db.users.forEach(function (u) {
       if (!found && u.role === role && u.status !== 'locked' && u.status !== 'pending') found = u;
     });
@@ -49,6 +51,15 @@
     if (user.name) {
       document.querySelectorAll('[data-user-name]').forEach(function (el) { el.textContent = user.name; });
       document.querySelectorAll('[data-user-initials]').forEach(function (el) { el.textContent = TL.initials(user); });
+      document.querySelectorAll('[data-user-role]').forEach(function (el) { el.textContent = TL.roleLabel(user.role); });
+    }
+    // Trang Khách: đã đăng nhập thì ẩn nút Đăng nhập/Đăng ký, hiện tên + nút Đăng xuất
+    document.querySelectorAll('[data-guest-only]').forEach(function (el) { el.hidden = !!user.name; });
+    document.querySelectorAll('[data-user-only]').forEach(function (el) { el.hidden = !user.name; });
+    // Tên hệ thống và điểm đạt do quản trị viên đặt ở trang Cấu hình
+    if (TL.db.settings) {
+      document.querySelectorAll('.brand-name').forEach(function (el) { el.textContent = TL.db.settings.name; });
+      document.querySelectorAll('[data-pass]').forEach(function (el) { el.textContent = TL.passScore(); });
     }
     var warn = document.getElementById('persist-warn');
     if (warn && !TL.persist) warn.hidden = false;
@@ -87,7 +98,7 @@
 
   /* Mỗi màn gọi:
        TL.page({
-         isEmpty: function () { return true nếu không có dữ liệu },
+         isEmpty: function (user) { return true nếu không có dữ liệu },
          render:  function (user) { đổ dữ liệu vào khung HTML }
        });  */
   TL.page = function (page) {
@@ -103,7 +114,7 @@
 
       setTimeout(function () {
         if (forced === 'error' || TL.loadError) { TL.showState('error'); return; }
-        if (forced === 'empty' || (page.isEmpty && page.isEmpty())) { TL.showState('empty'); return; }
+        if (forced === 'empty' || (page.isEmpty && page.isEmpty(user))) { TL.showState('empty'); return; }
         page.render(user);
         TL.showState('success');
       }, DELAY);
@@ -145,6 +156,19 @@
     bar.className = 'bar' + (kind ? ' ' + kind : '');
     bar.setAttribute('aria-valuenow', pct);
     bar.querySelector('i').className = 'pct-' + pct;
+  };
+
+  // Đang nhập dở mà đóng tab / sang trang khác: trình duyệt hỏi lại trước khi mất dữ liệu.
+  // isDirty là hàm trả về true khi còn thay đổi chưa lưu.
+  TL.warnUnsaved = function (isDirty) {
+    window.addEventListener('beforeunload', function (e) {
+      if (isDirty()) { e.preventDefault(); e.returnValue = ''; }
+    });
+  };
+  // Hỏi trước khi bỏ thay đổi chưa lưu ngay trong trang. Trả về Promise<true|false>
+  TL.confirmDiscard = function (dirty) {
+    if (!dirty) return Promise.resolve(true);
+    return TL.confirm({ title: 'Bỏ thay đổi chưa lưu?', message: 'Những gì bạn vừa nhập sẽ mất.', ok: 'Bỏ thay đổi', cancel: 'Ở lại', danger: true });
   };
 
   // ---------- Hộp thoại <dialog> ----------
