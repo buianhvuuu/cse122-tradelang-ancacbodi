@@ -16,6 +16,15 @@ Toàn bộ dữ liệu (người dùng, bài học, điểm...) lưu trong `loca
 Thêm / sửa / xóa đều giữ lại sau khi tải lại trang. Ngày trong dữ liệu mẫu (hạn nộp, ngày nộp, ngày đăng ký) tự dời theo ngày mở web lần đầu, nên lúc nào cũng có bài sắp đến hạn. Muốn về dữ liệu ban đầu (hoặc để nhận ngày mới): trang Đăng nhập, bấm "Đặt lại dữ liệu mẫu".
 Mật khẩu để dạng chữ thường trong localStorage vì đây chỉ là bản demo giao diện, không dùng cho hệ thống thật.
 
+Mở nhiều tab: mỗi tab giữ tài khoản riêng (giảng viên một tab, sinh viên một tab) và khi lưu sẽ gộp với thay đổi của tab kia, không ghi đè mất. Tab đang mở không tự vẽ lại, tải lại trang để thấy dữ liệu mới.
+Trình duyệt đã mở bản cũ: bấm "Đặt lại dữ liệu mẫu" để có bài đọc mới, bài làm mẫu và số liệu Phân tích đầy đủ.
+
+## Cách tính một số con số
+- Từ đã thuộc: tự đánh dấu, hoặc lần kiểm tra gần nhất trả lời đúng, hoặc flashcard đã nhớ. Chỉ đọc bài thì chưa tính.
+- Đổi điểm đạt ở Cấu hình: level sinh viên đã mở giữ nguyên, mức mới áp dụng cho bài kiểm tra sau đó.
+- Sinh viên cần hỗ trợ: trung bình bài kiểm tra và bài tập dưới 60%, hoặc quá hạn từ 2 bài.
+- Từ nắm chắc / hay sai: từ 80% lượt trả lời đúng / từ 40% lượt sai, chỉ xét từ có ít nhất 3 lượt trả lời.
+
 ## Cấu trúc thư mục
 ```
 index.html                 trang chuyển sang pages/index.html (để mở demo từ thư mục gốc)
@@ -28,6 +37,7 @@ css/style.css       màu, font và giao diện chung (không viết CSS inline t
 css/responsive.css  phần responsive (tablet, mobile), nạp sau style.css
 js/data.js     dữ liệu mẫu ban đầu
 js/store.js    đọc/ghi localStorage + các hàm tính (mở level, điểm, tiến độ)
+js/report.js   tính số liệu cả lớp cho trang Tổng quan và Phân tích lớp của giảng viên
 js/ui.js       hàm dùng chung (hộp xác nhận, thông báo, phân trang, phiên âm)
 js/page.js     kiểm tra đăng nhập, menu, 4 trạng thái (mọi trang đều dùng)
 js/pages/*.js  mỗi trang một file, tên khớp tên trang
@@ -36,10 +46,10 @@ js/pages/*.js  mỗi trang một file, tên khớp tên trang
 ## Luồng chính nên thử
 - Sinh viên: Tổng quan -> Bài học -> đọc bài (bấm vào chữ vàng) -> Kiểm tra từ vựng (đạt từ 50% thì mở level sau) -> Hội thoại -> Bài tập (tự lưu nháp, nộp).
 - Giảng viên: Glossary & hội thoại (thêm / sửa / xóa) -> Quản lý lý thuyết (chú thích thuật ngữ) -> Soạn & chấm bài tập (sinh viên vừa nộp sẽ hiện trong danh sách chấm; lưu điểm xong tự mở bài chờ kế tiếp).
-- Quản trị viên: Người dùng (tìm, lọc, khóa, duyệt giảng viên, đặt lại mật khẩu) -> Cấu hình hệ thống (đổi điểm qua level, đóng đăng ký).
+- Quản trị viên: Người dùng (tìm, lọc, chọn nhiều người để duyệt hoặc khóa, đặt lại mật khẩu, xem nhật ký thao tác) -> Cấu hình hệ thống (đổi điểm qua level, đóng đăng ký).
 
 ## Số liệu mẫu khác mockup
-Bộ dữ liệu có 72 thuật ngữ, 24 bài học, 12 hội thoại, 8 bài tập (mockup ghi 240 thuật ngữ cho đỡ phải gõ). Các con số trên màn hình đều tính từ dữ liệu thật, trừ trang "Phân tích lớp" và "Tiến độ lớp theo chủ đề" là số liệu mẫu cố định.
+Bộ dữ liệu có 72 thuật ngữ, 25 bài học (24 đã xuất bản, 1 bản nháp để thử luồng soạn bài), 12 hội thoại, 8 bài tập (mockup ghi 240 thuật ngữ cho đỡ phải gõ). Các con số trên màn hình, kể cả trang "Phân tích lớp", đều tính từ dữ liệu đang có: chấm thêm bài hay làm thêm bài kiểm tra thì số đổi theo. Bài nộp, điểm và lượt trả lời ban đầu là dữ liệu mẫu sinh ra trong js/data.js.
 
 ## Phiên âm IPA
 Bấm vào chữ nền vàng trong bài học để mở popup nghĩa + phiên âm IPA. Bảng IPA mặc định nằm ở `TL.IPA` (js/data.js); giảng viên có thể ghi đè bằng ô "Phiên âm IPA" ở màn Glossary.
