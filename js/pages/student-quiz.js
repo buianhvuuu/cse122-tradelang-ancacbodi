@@ -130,6 +130,9 @@
     TL.recordTerms(user.id, byTerm);
     TL.save();
     drawWrong();
+    var bad = Object.keys(byTerm).filter(function (id) { return !byTerm[id]; }).length;
+    document.getElementById('r-cards').hidden = !bad;
+    setText('r-cards-n', bad);
     setText('r-text', pass ? (level < 3 ? 'Đã mở Level ' + (level + 1) + '.' : 'Bạn đã hoàn thành chủ đề này.') : 'Cần từ ' + TL.passScore() + '% để qua level. Ôn lại bài học rồi thử lại.');
     var next = document.getElementById('r-next');
     if (pass && level < 3) {
