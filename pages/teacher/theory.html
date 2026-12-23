@@ -112,7 +112,6 @@
           <footer class="row between mt">
             <span class="badge" id="lesson-status">Bản nháp</span>
             <div class="row">
-              <button type="button" class="btn" id="btn-draft">Lưu bản nháp</button>
               <button type="button" class="btn primary" id="btn-publish">Xuất bản</button>
             </div>
           </footer>
@@ -221,6 +220,10 @@
 
   <template id="tpl-lesson-btn">
     <button type="button"><span data-f="label"></span> <span class="badge" data-f="draft" hidden>Nháp</span></button>
+  </template>
+
+  <template id="tpl-del-topic">
+    <button type="button" class="tree-del">Xóa chủ đề trống này</button>
   </template>
 
   <template id="tpl-note">

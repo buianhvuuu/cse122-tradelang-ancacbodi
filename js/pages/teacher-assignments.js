@@ -5,20 +5,30 @@
   var db = TL.db;
   var S = { aid: null, page: 1, onlyPending: false, gid: null }; // aid: bài đang soạn, gid: bài nộp đang chấm
   var qIndex = -1;  // câu hỏi đang sửa trong hộp thoại (-1 = thêm mới)
+  var dirty = false; // thông tin đề đã sửa mà chưa lưu
   var SUB_SIZE = 8; // số bài nộp mỗi trang
   var KIND = { mcq: 'Trắc nghiệm', fill: 'Điền từ', manual: 'Tự luận · chấm tay' };
 
   function $(id) { return document.getElementById(id); }
   function current() { return TL.assignment(S.aid); }
   function students() { return db.users.filter(function (u) { return u.role === 'student'; }).length; }
-  function isPending(s) { return s.score === null || s.score === undefined; }
+  var isPending = TL.isPending;
   function subsOf(a) {
     return db.submissions.filter(function (s) { return s.assignmentId === a.id; })
       .sort(function (x, y) { return x.at < y.at ? 1 : -1; });
   }
 
+  // Hạn nộp mặc định: 7 ngày sau hôm nay
+  function nextWeek() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    d.setDate(d.getDate() + 7);
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  // Trên màn hình hẹp phần soạn đề nằm dưới danh sách, nên cuộn xuống cho người dùng thấy
+  function scrollToEditor() { if (window.innerWidth <= 1100) $('h-editor').scrollIntoView({ block: 'start' }); }
+
   function newAssignment() {
-    var a = { id: TL.nextId('a-'), title: 'Bài tập mới', topic: db.topics[0].id, type: 'vocab', level: 1, due: TL.today(),
+    var a = { id: TL.nextId('a-'), title: 'Bài tập mới', topic: db.topics[0].id, type: 'vocab', level: 1, due: nextWeek(),
       published: false, questions: [], classSubmitted: 0, pending: 0, updated: TL.today() };
     db.assignments.push(a);
     TL.save();
@@ -27,6 +37,7 @@
     draw();
     TL.toast('Đã tạo bài tập mới (bản nháp)', 'ok');
     $('a-title').focus();
+    $('a-title').select(); // gõ là thay luôn chữ "Bài tập mới"
   }
 
   // ---------- Cột trái: danh sách bài tập ----------
@@ -38,6 +49,9 @@
       btn.dataset.id = a.id;
       if (a.id === S.aid) btn.setAttribute('aria-current', 'true');
       li.querySelector('[data-f="draft"]').hidden = a.published;
+      var pend = TL.pendingCount(a.id), tag = li.querySelector('[data-f="pend"]');
+      tag.hidden = !pend;
+      tag.textContent = pend + ' chờ chấm';
       return li;
     });
     TL.fillList($('assign-list'), items);
@@ -55,7 +69,16 @@
     $('a-topic').value = a.topic;
     $('a-level').value = a.level;
     $('meta-err').textContent = '';
+    dirty = false;
+    // Nút theo trạng thái: bản nháp = Lưu nháp + Giao bài; đã giao = Gỡ về nháp + Lưu thay đổi
+    $('btn-draft').textContent = a.published ? 'Gỡ về nháp' : 'Lưu nháp';
+    $('btn-publish').textContent = a.published ? 'Lưu thay đổi' : 'Giao bài';
+    drawQuestions();
+  }
 
+  // Tách riêng khỏi drawEditor: thêm/sửa/xóa câu hỏi không được ghi đè tên, hạn nộp đang gõ dở
+  function drawQuestions() {
+    var a = current();
     var rows = a.questions.map(function (q, i) {
       var li = TL.fromTemplate('tpl-question', { no: (i + 1) + '.', text: q.text, kind: KIND[q.kind], points: q.points + ' điểm' });
       li.dataset.index = i;
@@ -76,6 +99,7 @@
     if (!title) return 'Nhập tên bài tập.';
     if (!due) return 'Chọn hạn nộp.';
     a.title = title; a.type = $('a-type').value; a.due = due;
+    dirty = false;
     a.topic = $('a-topic').value; a.level = Number($('a-level').value); a.updated = TL.today();
     return '';
   }
@@ -94,7 +118,7 @@
 
     var rows = list.slice((S.page - 1) * SUB_SIZE, S.page * SUB_SIZE).map(function (s) {
       var p = isPending(s);
-      var tr = TL.fromTemplate('tpl-sub', { student: s.studentName, at: TL.fmtDM(s.at), score: p ? '—' : s.score + '/' + total, action: p ? 'Chấm' : 'Sửa điểm' });
+      var tr = TL.fromTemplate('tpl-sub', { student: s.studentName, at: TL.fmtDM(s.at) + (TL.isLate(s, a) ? ' · muộn' : ''), score: p ? '—' : s.score + '/' + total, action: p ? 'Chấm' : 'Sửa điểm' });
       tr.dataset.id = s.id;
       tr.querySelector('time').dateTime = s.at;
       if (s.id === S.gid) tr.classList.add('sel');
@@ -115,7 +139,9 @@
     $('g-student').textContent = g.studentName;
     $('g-max').textContent = total;
     $('g-score').max = total;
-    $('g-score').value = isPending(g) ? '' : g.score;
+    // Đề toàn câu chấm tự động: điền sẵn điểm máy chấm, giảng viên chỉ cần bấm Lưu
+    var allAuto = g.answers && a.questions.every(function (q) { return q.kind !== 'manual'; });
+    $('g-score').value = !isPending(g) ? g.score : allAuto ? g.auto : '';
     $('g-feedback').value = g.feedback || '';
     $('g-err').textContent = '';
 
@@ -125,7 +151,13 @@
       lines = a.questions.map(function (q, i) {
         var v = g.answers[q.id];
         if (q.kind === 'mcq' && v !== undefined) v = q.options[v];
-        return TL.fromTemplate('tpl-answer', { label: 'Câu ' + (i + 1) + ':', value: v === undefined || v === '' ? '(bỏ trống)' : v });
+        var text = v === undefined || v === '' ? '(bỏ trống)' : v;
+        if (q.kind !== 'manual') { // ghi luôn đúng/sai và đáp án để khỏi phải kéo lên xem đề
+          var right = q.kind === 'mcq' ? q.options[q.answer] : q.answer;
+          var ok = String(text).trim().toLowerCase() === String(right).trim().toLowerCase();
+          text += ok ? '  ✓ đúng' : '  ✗ sai (đáp án: ' + right + ')';
+        }
+        return TL.fromTemplate('tpl-answer', { label: 'Câu ' + (i + 1) + ' (' + q.points + ' điểm):', value: text });
       });
       lines.push(TL.fromTemplate('tpl-answer', { label: 'Phần tự động chấm:', value: g.auto + ' điểm' }));
     } else {
@@ -135,6 +167,15 @@
   }
 
   function draw() { drawList(); drawEditor(); drawGrading(); }
+
+  // Điểm cao nhất đã chấm của đề này. Tổng điểm đề không được nhỏ hơn số này (tránh ra điểm kiểu 9/7).
+  function maxGiven(a) {
+    return subsOf(a).reduce(function (m, s) { return isPending(s) ? m : Math.max(m, s.score); }, 0);
+  }
+  // Đề đổi thì phần chấm tự động của các bài đã nộp phải tính lại
+  function rescore(a) {
+    subsOf(a).forEach(function (s) { if (s.answers) s.auto = TL.autoScore(a, s.answers); });
+  }
 
   // ---------- Hộp thoại câu hỏi ----------
   function showKindFields(kind) {
@@ -177,37 +218,73 @@
       q.items = $('q-items').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
       q.hint = $('q-hint').value.trim();
     }
+    var newTotal = TL.totalPoints(a) - (old ? Number(old.points) : 0) + q.points, max = maxGiven(a);
+    if (newTotal < max) return TL.dialogError(dlg, 'Đã có bài được chấm ' + max + ' điểm, tổng điểm đề không thể xuống ' + newTotal + '.');
     if (old) a.questions[qIndex] = q; else a.questions.push(q);
+    rescore(a);
     a.updated = TL.today();
     TL.save();
     dlg.close();
     TL.toast('Đã lưu câu hỏi', 'ok');
-    drawEditor(); drawGrading(); // tổng điểm đổi thì cột Điểm cũng đổi
+    drawQuestions(); drawGrading(); // tổng điểm đổi thì cột Điểm cũng đổi
   });
 
   // ---------- Gắn sự kiện ----------
-  $('btn-new').addEventListener('click', newAssignment);
+  $('btn-new').addEventListener('click', function () {
+    TL.confirmDiscard(dirty).then(function (yes) { if (yes) newAssignment(); });
+  });
+  $('form-meta').addEventListener('input', function () { dirty = true; });
+  TL.warnUnsaved(function () { return dirty; });
   document.querySelector('[data-empty-new]').addEventListener('click', newAssignment);
 
   $('assign-list').addEventListener('click', function (e) {
     var b = e.target.closest('[data-id]');
     if (!b) return;
-    S.aid = b.dataset.id; S.page = 1; S.gid = null;
-    draw();
+    TL.confirmDiscard(dirty).then(function (yes) {
+      if (!yes) return;
+      S.aid = b.dataset.id; S.page = 1; S.gid = null;
+      draw();
+      scrollToEditor();
+    });
   });
 
-  // "Giao bài" = submit biểu mẫu; "Lưu nháp" = lưu nhưng không giao
+  // Nút submit: "Giao bài" (bản nháp) hoặc "Lưu thay đổi" (đã giao)
   $('form-meta').addEventListener('submit', function (e) {
     e.preventDefault();
-    var a = current(), err = readMeta(a);
-    if (err) { $('meta-err').textContent = err; return; }
+    var a = current(), was = a.published;
     if (!a.questions.length) { $('meta-err').textContent = 'Thêm ít nhất một câu hỏi trước khi giao bài.'; return; }
-    a.published = true; TL.save(); draw(); TL.toast('Đã giao bài cho lớp', 'ok');
+    if (!was && $('a-due').value && $('a-due').value < TL.today()) { $('meta-err').textContent = 'Hạn nộp đã qua. Chọn ngày từ hôm nay trở đi.'; return; }
+    var err = readMeta(a);
+    if (err) { $('meta-err').textContent = err; return; }
+    a.published = true; TL.save(); draw(); TL.toast(was ? 'Đã lưu thay đổi' : 'Đã giao bài cho lớp', 'ok');
   });
   $('btn-draft').addEventListener('click', function () {
-    var a = current(), err = readMeta(a);
+    var a = current();
+    if (!a.published) { saveDraft(a, 'Đã lưu nháp'); return; }
+    TL.confirm({ title: 'Gỡ bài này về nháp?', message: 'Sinh viên sẽ không thấy "' + a.title + '" nữa cho đến khi bạn giao lại. Bài đã nộp vẫn được giữ.', ok: 'Gỡ về nháp', danger: true })
+      .then(function (yes) { if (yes) saveDraft(a, 'Đã gỡ bài về nháp'); });
+  });
+  function saveDraft(a, msg) {
+    var err = readMeta(a);
     if (err) { $('meta-err').textContent = err; return; }
-    a.published = false; TL.save(); draw(); TL.toast('Đã lưu nháp', 'ok');
+    a.published = false; TL.save(); draw(); TL.toast(msg, 'ok');
+  }
+
+  // Xóa cả đề: xóa luôn bài nộp và bản nháp của đề đó
+  $('btn-del').addEventListener('click', function () {
+    var a = current(), n = subsOf(a).length;
+    TL.confirm({ title: 'Xóa bài tập "' + a.title + '"?', message: (n ? n + ' bài nộp và điểm của đề này cũng bị xóa. ' : '') + 'Thao tác này không hoàn tác được.', ok: 'Xóa bài tập', danger: true }).then(function (yes) {
+      if (!yes) return;
+      db.assignments.splice(db.assignments.indexOf(a), 1);
+      db.submissions = db.submissions.filter(function (s) { return s.assignmentId !== a.id; });
+      Object.keys(db.progress).forEach(function (uid) { if (db.progress[uid].work) delete db.progress[uid].work[a.id]; });
+      TL.save();
+      dirty = false; S.gid = null; S.page = 1;
+      TL.toast('Đã xóa bài tập', 'ok');
+      if (!db.assignments.length) { TL.showState('empty'); return; }
+      S.aid = db.assignments[0].id;
+      draw();
+    });
   });
 
   $('btn-add-q').addEventListener('click', function () { openQuestion(-1); });
@@ -217,9 +294,14 @@
     var i = Number(li.dataset.index), a = current();
     if (e.target.closest('[data-edit-q]')) openQuestion(i);
     if (e.target.closest('[data-del-q]')) {
-      TL.confirm({ title: 'Xóa câu hỏi ' + (i + 1) + '?', message: 'Câu hỏi sẽ bị xóa khỏi đề.', ok: 'Xóa', danger: true }).then(function (yes) {
+      var n = subsOf(a).length, max = maxGiven(a);
+      if (TL.totalPoints(a) - Number(a.questions[i].points) < max) {
+        TL.toast('Không xóa được: đã có bài được chấm ' + max + ' điểm, cao hơn tổng điểm còn lại của đề.', 'bad');
+        return;
+      }
+      TL.confirm({ title: 'Xóa câu hỏi ' + (i + 1) + '?', message: 'Câu hỏi sẽ bị xóa khỏi đề.' + (n ? ' Đề đã có ' + n + ' bài nộp, tổng điểm sẽ thay đổi.' : ''), ok: 'Xóa', danger: true }).then(function (yes) {
         if (!yes) return;
-        a.questions.splice(i, 1); TL.save(); drawEditor(); drawGrading();
+        a.questions.splice(i, 1); rescore(a); TL.save(); drawQuestions(); drawGrading();
       });
     }
   });
@@ -228,14 +310,18 @@
   $('gr-table').addEventListener('click', function (e) {
     var b;
     if ((b = e.target.closest('[data-grade]'))) {
-      S.gid = b.closest('tr').dataset.id;
-      drawGrading();
-      $('g-score').scrollIntoView({ block: 'center' });
-      $('g-score').focus();
+      openGrade(b.closest('tr').dataset.id);
     } else if ((b = e.target.closest('[data-page]')) && !b.disabled) {
       S.page = Number(b.dataset.page); drawGrading();
     }
   });
+
+  function openGrade(id) {
+    S.gid = id;
+    drawGrading();
+    $('form-grade').scrollIntoView({ block: 'center' });
+    $('g-score').focus({ preventScroll: true });
+  }
 
   $('form-grade').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -245,10 +331,21 @@
       $('g-err').textContent = 'Nhập điểm từ 0 đến ' + total + '.';
       return;
     }
+    var wasPending = isPending(g);
     g.score = Number(v);
     g.feedback = $('g-feedback').value.trim();
     S.gid = null;
-    TL.save(); draw(); TL.toast('Đã lưu điểm và phản hồi', 'ok');
+    TL.save();
+    drawList();
+    // Vừa chấm một bài đang chờ: mở luôn bài chờ kế tiếp, khỏi phải quay lại bảng tìm
+    var left = subsOf(current()).filter(isPending);
+    if (wasPending && left.length) {
+      TL.toast('Đã lưu điểm. Còn ' + left.length + ' bài chờ chấm', 'ok');
+      openGrade(left[0].id);
+    } else {
+      drawGrading();
+      TL.toast(wasPending ? 'Đã chấm hết bài của đề này' : 'Đã lưu điểm và phản hồi', 'ok');
+    }
   });
   $('g-cancel').addEventListener('click', function () { S.gid = null; drawGrading(); });
 
@@ -263,8 +360,20 @@
         newAssignment();
         return;
       }
-      S.aid = (TL.assignment('a-quote-vocab') || db.assignments[0]).id;
+      // ?grade=<id bài nộp>: từ Tổng quan mở thẳng bài đó. ?pending=1: mở đề có nhiều bài chờ chấm nhất
+      var params = new URLSearchParams(location.search);
+      var sub = db.submissions.filter(function (s) { return s.id === params.get('grade'); })[0];
+      var start = TL.assignment('a-quote-vocab') || db.assignments[0];
+      if (sub && TL.assignment(sub.assignmentId)) start = TL.assignment(sub.assignmentId);
+      else if (params.get('pending') === '1') {
+        S.onlyPending = true;
+        start = db.assignments.slice().sort(function (a, b) { return TL.pendingCount(b.id) - TL.pendingCount(a.id); })[0];
+      }
+      S.aid = start.id;
       draw();
+      // Chờ khối nội dung hiện ra (page.js gọi showState sau render) rồi mới cuộn
+      if (sub) setTimeout(function () { openGrade(sub.id); }, 0);
+      else if (S.onlyPending) setTimeout(function () { $('h-grade').scrollIntoView({ block: 'start' }); }, 0);
     }
   });
 })();

@@ -89,7 +89,8 @@
                 <div class="row">
                   <span class="badge" id="ed-status">Bản nháp</span>
                   <button type="button" class="btn" id="btn-draft">Lưu nháp</button>
-                  <button type="submit" class="btn primary">Giao bài</button>
+                  <button type="submit" class="btn primary" id="btn-publish">Giao bài</button>
+                  <button type="button" class="btn danger" id="btn-del">Xóa</button>
                 </div>
               </div>
               <div class="form-grid form-grid-3">
@@ -239,7 +240,7 @@
   <template id="tpl-assign">
     <li>
       <button type="button" class="assign-item">
-        <span class="assign-name"><span data-f="title"></span> <span class="badge warn" data-f="draft" hidden>Nháp</span></span>
+        <span class="assign-name"><span data-f="title"></span> <span class="badge" data-f="draft" hidden>Nháp</span> <span class="badge warn" data-f="pend" hidden></span></span>
         <span class="muted small" data-f="count"></span>
       </button>
     </li>

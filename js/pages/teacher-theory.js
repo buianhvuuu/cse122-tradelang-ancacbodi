@@ -18,6 +18,12 @@
     draw();
   }
 
+  function topicUsed(id) {
+    return [db.lessons, db.terms, db.dialogs, db.assignments].some(function (list) {
+      return list.some(function (x) { return x.topic === id; });
+    });
+  }
+
   // ---------- Cột trái: cây chủ đề ----------
   function drawTree() {
     var cur = current();
@@ -44,6 +50,12 @@
         TL.fillList(box.querySelector('.tree-items'), items);
         return box;
       });
+      // Chủ đề tạo nhầm: xóa được khi chưa có nội dung nào dùng tới
+      if (!topicUsed(t.id)) {
+        var del = TL.fromTemplate('tpl-del-topic', {});
+        del.dataset.delTopic = t.id;
+        levels.push(del);
+      }
       TL.fillList(det.querySelector('.tree-levels'), levels);
       return det;
     });
@@ -59,6 +71,8 @@
     // TL.annotate đã escape văn bản trước khi bọc thuật ngữ bằng <mark>, nên dùng innerHTML an toàn
     $('sample').innerHTML = TL.annotate(l.text, l.notes);
     TL.setBadge($('lesson-status'), l.published ? 'Đã xuất bản' : 'Bản nháp', l.published ? 'ok' : 'warn');
+    $('btn-publish').textContent = l.published ? 'Gỡ về nháp' : 'Xuất bản';
+    $('btn-publish').className = 'btn' + (l.published ? '' : ' primary');
 
     $('note-count').textContent = l.notes.length;
     var text = l.text.toLowerCase();
@@ -88,7 +102,7 @@
   function openEditLesson() {
     var l = current();
     $('el-title').value = l.title;
-    $('el-text').value = l.text;
+    $('el-text').value = TL.lessonBlank(l) ? '' : l.text; // chữ hướng dẫn thì khỏi phải xóa tay
     TL.openDialog('dlg-edit-lesson');
   }
   function openNote(i) {
@@ -107,7 +121,8 @@
     if (!title) return TL.dialogError(this.parentNode, 'Nhập tên bài học.');
     var l = current();
     l.title = title;
-    l.text = $('el-text').value;
+    l.text = $('el-text').value.trim() ? $('el-text').value : TL.BLANK_TEXT + '.';
+    if (TL.lessonBlank(l)) l.published = false; // xóa hết văn bản thì bài tự về nháp
     l.updated = TL.today();
     this.parentNode.close();
     saveAndDraw('Đã lưu thay đổi');
@@ -122,7 +137,7 @@
       id: TL.nextId('l-'), title: title, topic: topic, level: level,
       order: TL.lessonsOf(topic, level, true).length + 1,
       published: false, termIds: [], notes: [], updated: TL.today(),
-      text: 'Nhập văn bản mẫu cho bài học này.'
+      text: TL.BLANK_TEXT + '.'
     };
     db.lessons.push(l);
     sel = l.id;
@@ -161,11 +176,19 @@
   $('btn-edit').addEventListener('click', openEditLesson);
   $('btn-add-note').addEventListener('click', function () { openNote(-1); });
 
-  $('btn-draft').addEventListener('click', function () {
-    current().published = false; current().updated = TL.today(); saveAndDraw('Đã lưu bản nháp');
-  });
+  // Một nút hai việc: bản nháp thì Xuất bản, đã xuất bản thì Gỡ về nháp (hỏi lại vì sinh viên sẽ mất bài)
   $('btn-publish').addEventListener('click', function () {
-    current().published = true; current().updated = TL.today(); saveAndDraw('Đã xuất bản bài học');
+    var l = current();
+    if (!l.published) {
+      if (TL.lessonBlank(l)) { TL.toast('Bài chưa có văn bản mẫu. Bấm "Sửa" để soạn trước khi xuất bản.', 'bad'); return; }
+      l.published = true; l.updated = TL.today(); saveAndDraw('Đã xuất bản bài học');
+      return;
+    }
+    TL.confirm({ title: 'Gỡ bài này về nháp?', message: 'Sinh viên sẽ không thấy "' + l.title + '" cho đến khi bạn xuất bản lại.', ok: 'Gỡ về nháp', danger: true })
+      .then(function (yes) {
+        if (!yes) return;
+        l.published = false; l.updated = TL.today(); saveAndDraw('Đã gỡ bài về nháp');
+      });
   });
   $('btn-delete').addEventListener('click', function () {
     var l = current();
@@ -180,10 +203,23 @@
 
   // Chọn bài trong cây (gắn 1 lần ở thẻ cha vì các nút được vẽ lại liên tục)
   $('tree').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-del-topic]');
+    if (del) {
+      var t = TL.topic(del.dataset.delTopic);
+      TL.confirm({ title: 'Xóa chủ đề "' + t.name + '"?', message: 'Chủ đề này chưa có bài học, thuật ngữ, hội thoại hay bài tập nào.', ok: 'Xóa chủ đề', danger: true })
+        .then(function (yes) {
+          if (!yes) return;
+          db.topics.splice(db.topics.indexOf(t), 1);
+          saveAndDraw('Đã xóa chủ đề');
+        });
+      return;
+    }
     var btn = e.target.closest('[data-sel]');
     if (!btn) return;
     sel = btn.dataset.sel;
     draw();
+    // Điện thoại: nội dung bài nằm dưới cây chủ đề, cuộn xuống cho thấy
+    if (window.innerWidth <= 1100) $('lesson-title').scrollIntoView({ block: 'start' });
   });
 
   // Sửa / Xóa chú thích

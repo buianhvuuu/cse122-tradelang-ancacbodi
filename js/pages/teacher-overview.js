@@ -34,7 +34,7 @@ TL.page({
     // 2b. Việc cần làm: bài chờ chấm + chủ đề có tỉ lệ đạt thấp (dưới 30%, cùng ngưỡng tô cam ở trên)
     var todos = [];
     var pending = TL.pendingCount();
-    if (pending > 0) todos.push({ text: pending + ' bài nộp đang chờ chấm', cta: 'Chấm ngay', href: 'assignments.html', kind: 'warn' });
+    if (pending > 0) todos.push({ text: pending + ' bài nộp đang chờ chấm', cta: 'Chấm ngay', href: 'assignments.html?pending=1', kind: 'warn' });
     db.analytics.classProgress.forEach(function (c) {
       var pct = Math.round(c.done / students * 100);
       if (pct < 30) todos.push({ text: 'Chủ đề "' + TL.topic(c.topic).name + '" mới có ' + pct + '% sinh viên đạt', cta: 'Xem phân tích', href: 'analytics.html', kind: 'warn' });
@@ -57,9 +57,10 @@ TL.page({
         var pending = s.score === null || s.score === undefined;
         var tr = TL.fromTemplate('tpl-recent', {
           student: s.studentName,
-          assignment: a ? TL.topic(a.topic).name : '',
+          assignment: a ? a.title : '',
           at: TL.fmtDM(s.at)
         });
+        tr.querySelector('a').href = 'assignments.html?grade=' + encodeURIComponent(s.id);
         tr.querySelector('time').dateTime = s.at;
         TL.setBadge(tr.querySelector('.badge'), pending ? 'Chờ chấm' : 'Đã chấm', pending ? 'warn' : 'ok');
         return tr;
