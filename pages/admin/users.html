@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Người dùng · TradeLang</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
 </head>
 <body data-area="admin" data-root="../">
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
     <span class="role-tag">QUẢN TRỊ VIÊN</span>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
         <div class="who-text"><strong data-user-name>Quản trị viên</strong><span>Quản trị viên</span></div>
@@ -23,11 +25,11 @@
   <div class="shell">
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
-        <a href="overview.html">Tổng quan</a>
-        <a href="users.html" class="on" aria-current="page">Người dùng</a>
-        <a href="settings.html">Cấu hình hệ thống</a>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="users.html" class="on" aria-current="page"><span class="ico i-users" aria-hidden="true"></span>Người dùng <span class="nav-n" data-badge="approve" hidden></span></a>
+        <a href="settings.html"><span class="ico i-cog" aria-hidden="true"></span>Cấu hình hệ thống</a>
       </nav>
-      <button type="button" class="logout" data-act="logout">↪ Đăng xuất</button>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
@@ -92,15 +94,15 @@
 
         <!-- Trạng thái 2: Rỗng — không có người dùng khớp bộ lọc (Canva 21, 44) -->
         <div class="state info" data-state="empty" hidden>
-          <div class="state-icon" aria-hidden="true">○</div>
-          <h3>Không tìm thấy người dùng nào</h3>
-          <p class="muted">Thử đổi từ khóa tìm kiếm hoặc bộ lọc.</p>
+          <div class="state-icon" aria-hidden="true"><span class="ico i-search"></span></div>
+          <h3 id="empty-title">Không tìm thấy người dùng nào</h3>
+          <p class="muted" id="empty-text">Thử đổi từ khóa tìm kiếm hoặc bộ lọc.</p>
           <button type="button" class="btn" id="btn-clear">Xóa bộ lọc</button>
         </div>
 
         <!-- Trạng thái 3: Lỗi — không tải được danh sách (Canva 22, 45) -->
         <div class="state bad" data-state="error" role="alert" hidden>
-          <div class="state-icon" aria-hidden="true">!</div>
+          <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
           <h3>Không thể tải danh sách người dùng</h3>
           <p class="muted">Đã có lỗi khi kết nối tới máy chủ. Vui lòng thử lại.</p>
           <button type="button" class="btn primary" data-retry>Thử lại</button>
@@ -108,10 +110,22 @@
 
         <!-- Trạng thái 4: Thành công — bảng người dùng (Canva 18, 41); điện thoại hiện dạng thẻ nhờ t-cards -->
         <div data-state="success" hidden>
+          <!-- Thanh thao tác hàng loạt: chỉ hiện khi đã chọn ít nhất 1 người -->
+          <div class="bulk row" id="bulk" role="group" aria-label="Thao tác với người đang chọn" hidden>
+            <strong aria-live="polite">Đã chọn <span id="bulk-n">0</span></strong>
+            <button type="button" class="btn sm" data-bulk="approve">Duyệt</button>
+            <button type="button" class="btn sm danger" data-bulk="lock">Khóa</button>
+            <button type="button" class="btn sm" data-bulk="unlock">Mở khóa</button>
+            <button type="button" class="link" data-bulk="none">Bỏ chọn</button>
+          </div>
+          <div class="list-top">
+            <label class="pick-all"><input type="checkbox" id="pick-all"> Chọn cả trang này</label>
+            <button type="button" class="link" id="clear-top" hidden>Xóa bộ lọc</button>
+          </div>
           <div class="table-wrap">
             <table class="t t-cards">
               <thead>
-                <tr><th scope="col">Người dùng</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col">Ngày đăng ký</th><th scope="col">Thao tác</th></tr>
+                <tr><th scope="col"><span class="sr">Chọn</span></th><th scope="col" data-col="name"><button type="button" class="th-sort" data-sort="name">Người dùng</button></th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col" data-col="created"><button type="button" class="th-sort" data-sort="created">Ngày đăng ký</button></th><th scope="col">Thao tác</th></tr>
               </thead>
               <tbody id="user-body"></tbody>
             </table>
@@ -119,29 +133,43 @@
           <nav class="pager" aria-label="Phân trang">
             <span class="muted" id="pager-info"></span>
             <div class="pager-btns" id="pager-btns"></div>
+            <label class="page-size">Mỗi trang <select id="page-size"><option>10</option><option>25</option><option>50</option></select></label>
           </nav>
         </div>
       </section>
+
+      <!-- Nhật ký: ai đã khóa, duyệt, đổi quyền, đổi cấu hình -->
+      <details class="card mt missing" id="logs">
+        <summary>Nhật ký thao tác</summary>
+        <p class="muted mt-s" id="log-empty">Chưa có thao tác nào.</p>
+        <ul class="plain-list" id="log-list"></ul>
+      </details>
     </main>
   </div>
 
   <!-- Mẫu một dòng người dùng -->
   <template id="tpl-user">
     <tr>
+      <td data-label="Chọn"><input type="checkbox" data-pick></td>
       <td data-label="Người dùng"><div class="cell-user"><strong data-f="name"></strong><small data-f="email"></small></div></td>
       <td data-label="Vai trò" data-f="role"></td>
-      <td data-label="Trạng thái"><span class="badge" data-f="status"></span></td>
+      <td data-label="Trạng thái"><span class="cell-user"><span><span class="badge" data-f="status"></span></span><small data-f="reason" hidden></small></span></td>
       <td data-label="Ngày đăng ký"><time data-f="created"></time></td>
       <td data-label="Thao tác">
         <div class="actions">
           <button type="button" class="link" data-do="edit">Sửa</button>
           <button type="button" class="link" data-do="approve">Duyệt</button>
           <button type="button" class="link bad" data-do="lock">Khóa</button>
-          <button type="button" class="link bad" data-do="unlock">Mở khóa</button>
+          <button type="button" class="link" data-do="unlock">Mở khóa</button>
           <span class="muted small" data-self>Tài khoản của bạn</span>
         </div>
       </td>
     </tr>
+  </template>
+
+  <!-- Mẫu một dòng nhật ký -->
+  <template id="tpl-log">
+    <li class="log-row"><time class="muted small" data-f="at"></time><span><span data-f="text"></span><br><small class="muted" data-f="note"></small></span></li>
   </template>
 
   <!-- Hộp thoại Thêm / Sửa người dùng -->
@@ -175,9 +203,9 @@
         </div>
       </div>
       <div class="field" id="u-pass-field">
-        <label for="u-pass">Mật khẩu ban đầu</label>
+        <label for="u-pass" id="u-pass-label">Mật khẩu ban đầu</label>
         <input id="u-pass" name="pass" type="text" value="123456" aria-describedby="u-pass-hint">
-        <span class="hint" id="u-pass-hint">Ít nhất 6 ký tự. Người dùng đổi sau khi đăng nhập.</span>
+        <span class="hint" id="u-pass-hint">Ít nhất 6 ký tự.</span>
       </div>
       <p class="err" role="alert" data-err></p>
       <div class="modal-actions">
@@ -189,9 +217,15 @@
 
   <!-- Hộp thoại xác nhận khóa tài khoản -->
   <dialog class="modal small" id="dlg-lock" aria-labelledby="h-dlg-lock">
-    <form id="form-lock">
+    <form id="form-lock" novalidate>
       <h2 id="h-dlg-lock">Khóa tài khoản này?</h2>
       <p class="muted"><strong id="lock-name"></strong> sẽ không đăng nhập được cho đến khi bạn mở khóa.</p>
+      <div class="field">
+        <label for="lock-reason">Lý do khóa</label>
+        <input id="lock-reason" type="text" required maxlength="120" placeholder="Ví dụ: Tài khoản trùng" autocomplete="off">
+        <span class="hint">Người bị khóa thấy lý do này khi đăng nhập.</span>
+      </div>
+      <p class="err" role="alert" data-err></p>
       <div class="modal-actions">
         <button type="button" class="btn" data-close>Hủy</button>
         <button type="submit" class="btn danger">Khóa tài khoản</button>
@@ -203,6 +237,7 @@
   <script src="../../js/store.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
+  <script src="../../js/search.js"></script>
   <script src="../../js/pages/admin-users.js"></script>
 </body>
 </html>

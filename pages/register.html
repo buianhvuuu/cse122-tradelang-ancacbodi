@@ -5,88 +5,81 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Đăng ký · TradeLang</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/responsive.css">
-  <script src="../js/data.js" defer></script>
-  <script src="../js/store.js" defer></script>
-  <script src="../js/guest-student-state.js" defer></script>
-  <script src="../js/pages/auth-static.js" defer></script>
 </head>
-<body>
-  <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
-    <a class="brand" href="index.html">
-      <span class="logo">T</span>
-      <span class="brand-name">TradeLang</span>
-    </a>
-    <span class="role-tag">Khách</span>
-    <div class="topbar-right">
-      <a class="btn" href="login.html">Đăng nhập</a>
-      <a class="btn primary" href="register.html">Đăng ký</a>
-    </div>
-  </header>
+<body data-area="guest" data-root="">
+  <main class="auth-wrap" id="main">
+    <div class="auth-card">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
 
-  <div class="shell">
-    <aside class="sidebar" id="sidebar" aria-label="Menu chính">
-      <nav>
-        <a href="index.html">Trang chủ</a>
-        <a href="guest-terms.html">Xem thử thuật ngữ</a>
-        <a href="guest-dialog.html">Xem thử hội thoại</a>
-      </nav>
-    </aside>
-    <div class="scrim" data-act="menu"></div>
-
-    <main class="content" id="main">
-      <div class="crumb">Khách &nbsp;/&nbsp; Đăng ký</div>
-
-      <!-- Trạng thái Thành công -->
-      <section class="auth" data-state="success">
-        <div class="card">
-          <h1>Đăng ký tài khoản</h1>
-          <p class="muted mt-s">Tạo tài khoản sinh viên miễn phí để học đầy đủ thuật ngữ và bài tập.</p>
-
-          <form class="mt" id="registerForm">
-            <div class="field">
-              <label for="regName">Họ và tên</label>
-              <input id="regName" type="text" name="name" placeholder="Nguyễn Văn An" required>
-            </div>
-            <div class="field mt-s">
-              <label for="regEmail">Email</label>
-              <input id="regEmail" type="email" name="email" placeholder="sinhvien@tradelang.edu.vn" required>
-            </div>
-            <div class="field mt-s">
-              <label for="regPassword">Mật khẩu</label>
-              <input id="regPassword" type="password" name="password" placeholder="Tối thiểu 6 ký tự" required>
-            </div>
-            <button type="submit" class="btn primary mt">Đăng ký miễn phí</button>
-          </form>
-          <p role="alert" class="muted small mt-s" id="authError"></p>
-
-          <p class="muted small mt">Đã có tài khoản? <a class="link" href="login.html">Đăng nhập</a></p>
-        </div>
+      <!-- Trạng thái 1: Đang tải -->
+      <section data-state="loading" aria-label="Đang tải">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
       </section>
 
-      <!-- Trạng thái Đang tải -->
-      <section class="state loading" data-state="loading" hidden>
-        <div class="state-icon" aria-hidden="true">&#9203;</div>
-        <h3>Đang tạo tài khoản...</h3>
-        <p class="muted">Hệ thống đang xử lý thông tin đăng ký của bạn.</p>
-      </section>
-
-      <!-- Trạng thái Rỗng -->
-      <section class="state empty" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">&#128237;</div>
-        <h3>Biểu mẫu đăng ký trống</h3>
-        <p class="muted">Vui lòng nhập họ tên, email và mật khẩu để tạo tài khoản mới.</p>
-      </section>
-
-      <!-- Trạng thái Lỗi -->
-      <section class="state error" data-state="error" hidden>
-        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
-        <h3>Không thể đăng ký tài khoản</h3>
-        <p class="muted">Email đã được sử dụng hoặc kết nối gặp sự cố. Vui lòng thử lại.</p>
+      <!-- Trạng thái 3: Lỗi -->
+      <section class="state bad" data-state="error" role="alert" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
+        <h2>Không tải được dữ liệu</h2>
+        <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
         <button type="button" class="btn primary" data-retry>Thử lại</button>
       </section>
-    </main>
-  </div>
+
+      <!-- Trạng thái 2: Rỗng (quản trị viên đang đóng đăng ký) -->
+      <section class="state" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
+        <h2>Đang tạm đóng đăng ký</h2>
+        <p class="muted">Liên hệ <span id="admin-email">quản trị viên</span> nếu bạn cần tài khoản.</p>
+        <a class="btn" href="login.html">Đăng nhập</a>
+      </section>
+
+      <!-- Trạng thái 4: Thành công = form đăng ký -->
+      <div class="stack" data-state="success" hidden>
+        <div>
+          <h1>Đăng ký miễn phí</h1>
+          <p class="muted mt-s">Đã có tài khoản? <a href="login.html">Đăng nhập</a></p>
+        </div>
+        <form id="form-register" class="stack tight" novalidate>
+          <div class="field">
+            <label for="name">Họ và tên</label>
+            <input id="name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="ten@example.com" required>
+          </div>
+          <div class="field">
+            <label for="pass">Mật khẩu</label>
+            <input id="pass" name="pass" type="password" autocomplete="new-password" minlength="6" required aria-describedby="pass-hint">
+            <span class="hint" id="pass-hint">Ít nhất 6 ký tự.</span>
+          </div>
+          <div class="field">
+            <label for="role">Bạn đăng ký với vai trò</label>
+            <select id="role" name="role">
+              <option value="student">Sinh viên</option>
+              <option value="teacher">Giảng viên</option>
+            </select>
+          </div>
+          <p class="err" data-err role="alert"></p>
+          <button class="btn primary block" type="submit">Tạo tài khoản</button>
+        </form>
+      </div>
+
+      <!-- Sau khi đăng ký giảng viên: chờ quản trị viên duyệt -->
+      <section class="state" id="register-done" hidden>
+        <div class="state-icon is-pass" aria-hidden="true">✓</div>
+        <h2>Đã gửi đăng ký</h2>
+        <p class="muted">Quản trị viên sẽ duyệt tài khoản giảng viên của bạn. Sau khi được duyệt bạn đăng nhập được ngay.</p>
+        <a class="btn primary" href="login.html">Về trang đăng nhập</a>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/page.js"></script>
+  <script src="../js/pages/auth.js"></script>
 </body>
 </html>

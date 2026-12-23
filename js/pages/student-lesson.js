@@ -1,32 +1,70 @@
-/* Sinh viên: đọc một bài học (văn bản mẫu có chú thích thuật ngữ) */
-TL.boot(function (main, user) {
+/* Sinh viên: đọc một bài học (lesson.html?id=...). Văn bản mẫu có chú thích thuật ngữ. */
+(function () {
   var id = new URLSearchParams(location.search).get('id');
-  var l = TL.lesson(id);
-  if (!l || !l.published) {
-    main.innerHTML = TL.stateBox('?', 'Không tìm thấy bài học', 'Bài học này không tồn tại hoặc chưa được xuất bản.', '<a class="btn primary" href="lessons.html">Về danh sách bài học</a>');
-    return;
-  }
-  if (l.level > TL.unlockedLevel(user.id, l.topic)) {
-    main.innerHTML = TL.stateBox('▣', 'Level này đang khóa', 'Đạt từ ' + TL.passScore() + '% bài kiểm tra Level ' + (l.level - 1) + ' để mở bài học này.',
-      '<a class="btn primary" href="quiz.html?topic=' + l.topic + '&level=' + (l.level - 1) + '">Làm bài kiểm tra Level ' + (l.level - 1) + '</a>');
-    return;
-  }
-  var p = TL.progress(user.id);
-  function render() {
-    var done = p.learned.indexOf(l.id) >= 0;
-    var terms = l.termIds.map(TL.term).filter(Boolean).map(function (t) {
-      return '<div class="prow prow-single"><span><strong>' + TL.esc(t.en) + '</strong> ' + TL.ipaHtml(t.en) + ' <span class="muted">' + TL.esc(t.pos) + '</span> · ' + TL.esc(t.vi) + '<br><span class="small muted"><em>' + TL.esc(t.ex) + '</em></span></span></div>';
-    }).join('');
-    main.innerHTML = TL.head(l.title, TL.topic(l.topic).name + ' · Level ' + l.level + ' – ' + TL.levelName(l.level),
-      '<a class="btn" href="lessons.html">‹ Danh sách bài</a>' + '<button class="btn ' + (done ? '' : 'primary') + '" id="mark">' + (done ? '✓ Đã học (bấm để bỏ)' : 'Đánh dấu đã học') + '</button>') +
-      '<div class="split"><div class="card"><h2>Văn bản mẫu</h2><p class="hint mt-s">Bấm vào chữ có nền vàng để xem nghĩa và phiên âm IPA.</p><div class="sample mt-s">' + TL.annotate(l.text, l.notes) + '</div></div>' +
-      '<div class="card"><h2>Thuật ngữ trong bài (' + l.termIds.length + ')</h2>' + (terms || '<p class="muted mt-s">Bài này chưa gắn thuật ngữ.</p>') + '</div></div>' +
-      '<div class="card mt row between"><span class="muted">Học xong thì làm bài kiểm tra Level ' + l.level + ' để mở level tiếp theo.</span><a class="btn primary" href="quiz.html?topic=' + l.topic + '&level=' + l.level + '">Làm bài kiểm tra</a></div>';
-    document.getElementById('mark').onclick = function () {
-      var i = p.learned.indexOf(l.id);
-      if (i >= 0) p.learned.splice(i, 1); else p.learned.push(l.id);
-      TL.save(); render(); TL.toast(i >= 0 ? 'Đã bỏ đánh dấu' : 'Đã đánh dấu đã học', 'ok');
-    };
-  }
-  render();
-});
+  function current() { var l = TL.lesson(id); return l && l.published ? l : null; }
+
+  TL.page({
+    isEmpty: function () { return !current(); },  // không có bài hoặc chưa xuất bản -> khối Rỗng
+    render: function (user) {
+      var l = current(), p = TL.progress(user.id);
+      document.title = l.title + ' · TradeLang';
+
+      // Level chưa mở: hiện khối khóa, ẩn nội dung bài
+      var locked = l.level > TL.unlockedLevel(user.id, l.topic);
+      document.getElementById('locked').hidden = !locked;
+      document.getElementById('lesson').hidden = locked;
+      if (locked) {
+        document.getElementById('locked-text').textContent = 'Đạt từ ' + TL.passScore() + '% bài kiểm tra Level ' + (l.level - 1) + ' để mở bài học này.';
+        var q = document.getElementById('locked-quiz');
+        q.href = 'quiz.html?topic=' + encodeURIComponent(l.topic) + '&level=' + (l.level - 1);
+        q.textContent = 'Làm bài kiểm tra Level ' + (l.level - 1);
+        return;
+      }
+
+      document.getElementById('lesson-title').textContent = l.title;
+      document.getElementById('lesson-sub').textContent = TL.topic(l.topic).name + ' · Level ' + l.level + ' – ' + TL.levelName(l.level);
+      // TL.annotate đã tự escape chữ của bài, chỉ thêm thẻ <mark> nên được phép dùng innerHTML
+      document.getElementById('sample').innerHTML = TL.annotate(l.text, TL.notesOf(l));
+
+      var terms = l.termIds.map(TL.term).filter(Boolean).map(function (t) {
+        var li = TL.fromTemplate('tpl-term', { en: t.en, ipa: TL.ipa(t.en), pos: t.pos, vi: t.vi, ex: t.ex });
+        li.querySelector('[data-say]').dataset.say = t.en;
+        return li;
+      });
+      document.getElementById('term-count').textContent = l.termIds.length;
+      TL.fillList(document.getElementById('term-list'), terms);
+      document.getElementById('term-empty').hidden = terms.length > 0;
+
+      document.getElementById('lv-a').textContent = l.level;
+      document.getElementById('go-quiz').href = 'quiz.html?topic=' + encodeURIComponent(l.topic) + '&level=' + l.level;
+
+      // Bài kế tiếp cùng level thì mời học tiếp; hết bài của level thì mời làm kiểm tra
+      var after = TL.lessonAfter(l), sameLevel = !!after && after.level === l.level;
+      var go = document.getElementById('go-next');
+      go.hidden = !sameLevel;
+      if (sameLevel) {
+        go.href = 'lesson.html?id=' + encodeURIComponent(after.id);
+        go.textContent = 'Bài tiếp theo: ' + after.title;
+      }
+      document.getElementById('go-quiz').className = 'btn' + (sameLevel ? '' : ' primary');
+
+      // Nút đánh dấu đã học / bỏ đánh dấu
+      var mark = document.getElementById('mark');
+      function drawMark() {
+        var done = p.learned.indexOf(l.id) >= 0;
+        mark.textContent = done ? '✓ Đã học (bấm để bỏ)' : 'Đánh dấu đã học';
+        mark.className = 'btn' + (done ? '' : ' primary');
+        mark.setAttribute('aria-pressed', done);
+      }
+      mark.onclick = function () {
+        var i = p.learned.indexOf(l.id);
+        if (i >= 0) p.learned.splice(i, 1); else p.learned.push(l.id);
+        TL.markSeen(user.id);
+        TL.save();
+        drawMark();
+        TL.toast(i >= 0 ? 'Đã bỏ đánh dấu' : 'Đã đánh dấu đã học', 'ok');
+      };
+      drawMark();
+    }
+  });
+})();

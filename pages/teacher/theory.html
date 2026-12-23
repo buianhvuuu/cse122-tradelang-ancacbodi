@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quản lý lý thuyết · TradeLang</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
 </head>
 <body data-area="teacher" data-root="../">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
     <span class="role-tag">GIẢNG VIÊN</span>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
         <div class="who-text"><strong data-user-name>Giảng viên</strong><span>Giảng viên</span></div>
@@ -25,13 +27,13 @@
     <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
-        <a href="overview.html">Tổng quan</a>
-        <a href="glossary.html">Glossary &amp; hội thoại</a>
-        <a href="theory.html" class="on" aria-current="page">Quản lý lý thuyết</a>
-        <a href="assignments.html">Soạn &amp; chấm bài tập</a>
-        <a href="analytics.html">Phân tích lớp</a>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="glossary.html"><span class="ico i-term" aria-hidden="true"></span>Glossary &amp; hội thoại</a>
+        <a href="theory.html" class="on" aria-current="page"><span class="ico i-doc" aria-hidden="true"></span>Quản lý lý thuyết</a>
+        <a href="assignments.html"><span class="ico i-grade" aria-hidden="true"></span>Soạn &amp; chấm bài tập <span class="nav-n" data-badge="grade" hidden></span></a>
+        <a href="analytics.html"><span class="ico i-chart" aria-hidden="true"></span>Phân tích lớp</a>
       </nav>
-      <button type="button" class="logout" data-act="logout">↪ Đăng xuất</button>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
@@ -112,7 +114,6 @@
           <footer class="row between mt">
             <span class="badge" id="lesson-status">Bản nháp</span>
             <div class="row">
-              <button type="button" class="btn" id="btn-draft">Lưu bản nháp</button>
               <button type="button" class="btn primary" id="btn-publish">Xuất bản</button>
             </div>
           </footer>
@@ -133,7 +134,7 @@
       <div class="field">
         <label for="el-text">Văn bản mẫu</label>
         <textarea id="el-text" name="text" rows="9"></textarea>
-        <span class="hint">Mỗi dòng là một dòng trong văn bản. Chú thích thuật ngữ thêm ở bên dưới bài.</span>
+        <span class="hint">Mỗi dòng là một dòng trong văn bản. Thuật ngữ cùng chủ đề có trong văn bản sẽ tự được gắn và tô vàng.</span>
       </div>
       <p class="err" role="alert" data-err></p>
       <div class="modal-actions">
@@ -159,6 +160,11 @@
           <label for="nl-level">Level</label>
           <select id="nl-level" name="level"><option value="1">Level 1 · Cơ bản</option><option value="2">Level 2 · Trung cấp</option><option value="3">Level 3 · Nâng cao</option></select>
         </div>
+      </div>
+      <div class="field">
+        <label for="nl-text">Văn bản mẫu (có thể soạn sau)</label>
+        <textarea id="nl-text" name="text" rows="6"></textarea>
+        <span class="hint">Thuật ngữ cùng chủ đề có trong văn bản sẽ tự được gắn vào bài và tô vàng.</span>
       </div>
       <p class="err" role="alert" data-err></p>
       <div class="modal-actions">
@@ -189,7 +195,8 @@
       <h2 id="h-dlg-note">Thêm chú thích</h2>
       <div class="field">
         <label for="nt-term">Thuật ngữ</label>
-        <input id="nt-term" name="term" type="text" required maxlength="40">
+        <input id="nt-term" name="term" type="text" required maxlength="40" list="nt-terms" autocomplete="off">
+        <datalist id="nt-terms"></datalist>
         <span class="hint">Gõ đúng như trong văn bản mẫu để được tô vàng.</span>
       </div>
       <div class="field">
@@ -223,10 +230,15 @@
     <button type="button"><span data-f="label"></span> <span class="badge" data-f="draft" hidden>Nháp</span></button>
   </template>
 
+  <template id="tpl-del-topic">
+    <button type="button" class="tree-del">Xóa chủ đề trống này</button>
+  </template>
+
   <template id="tpl-note">
     <li class="note-row">
       <span>
         <span class="term-pill" data-f="term"></span><br>
+        <span class="badge info" data-f="auto" hidden>Từ glossary</span>
         <span class="badge warn" data-f="missing" hidden>Chưa có trong văn bản</span>
       </span>
       <span data-f="note"></span>
@@ -241,6 +253,7 @@
   <script src="../../js/store.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
+  <script src="../../js/search.js"></script>
   <script src="../../js/pages/teacher-theory.js"></script>
 </body>
 </html>

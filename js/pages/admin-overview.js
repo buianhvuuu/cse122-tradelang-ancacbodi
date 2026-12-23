@@ -25,6 +25,10 @@
       document.getElementById('st-teachers').textContent = tea;
       document.getElementById('st-locked').textContent = count(function (u) { return u.status === 'locked'; });
 
+      var waiting = count(function (u) { return u.status === 'pending'; });
+      document.getElementById('todo-pending').hidden = !waiting;
+      document.getElementById('pending-n').textContent = waiting;
+
       // 2. Bảng 5 tài khoản đăng ký gần nhất
       var recent = users.slice().sort(function (a, b) { return a.created < b.created ? 1 : -1; }).slice(0, 5);
       TL.fillList(document.getElementById('recent-body'), recent.map(function (u) {
@@ -39,7 +43,7 @@
       // 3. Phân bổ vai trò: mỗi vai trò một dòng có thanh phần trăm
       TL.fillList(document.getElementById('dist-list'), [['Sinh viên', stu], ['Giảng viên', tea], ['Quản trị viên', adm]].map(function (r) {
         var li = TL.fromTemplate('tpl-dist', { role: r[0], count: r[1] });
-        TL.setBar(li.querySelector('.bar'), r[1] / users.length * 100);
+        TL.setBar(li.querySelector('.bar'), r[1] / users.length * 100, '', r[0]);
         return li;
       }));
       document.getElementById('dist-total').textContent = users.length;

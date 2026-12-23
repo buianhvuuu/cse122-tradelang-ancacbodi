@@ -5,45 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thuật ngữ · TradeLang</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
-  <script src="../../js/guest-student-state.js" defer></script>
 </head>
-<body>
+<body data-area="student" data-root="../">
+  <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
-    <a class="brand" href="overview.html">
-      <span class="logo">T</span>
-      <span class="brand-name">TradeLang</span>
-    </a>
-    <span class="role-tag">Sinh viên</span>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
+    <span class="role-tag">SINH VIÊN</span>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
-        <div class="who-text">
-          <strong>Nguyễn Văn An</strong>
-          <span>Sinh viên</span>
-        </div>
-        <span class="avatar" aria-hidden="true">VA</span>
+        <div class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></div>
+        <span class="avatar" aria-hidden="true" data-user-initials></span>
       </div>
     </div>
   </header>
 
   <div class="shell">
+    <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
-        <a href="overview.html">Tổng quan</a>
-        <a href="terms.html" class="on" aria-current="page">Thuật ngữ</a>
-        <a href="dialog.html">Hội thoại</a>
-        <a href="quiz.html">Kiểm tra từ vựng</a>
-        <a href="assignments.html">Bài tập</a>
-        <a href="lessons.html">Bài học</a>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="lessons.html"><span class="ico i-lesson" aria-hidden="true"></span>Bài học</a>
+        <a href="terms.html" class="on" aria-current="page"><span class="ico i-term" aria-hidden="true"></span>Thuật ngữ</a>
+        <a href="flashcards.html"><span class="ico i-card" aria-hidden="true"></span>Flashcard <span class="nav-n" data-badge="cards" hidden></span></a>
+        <a href="dialog.html"><span class="ico i-chat" aria-hidden="true"></span>Hội thoại</a>
+        <a href="quiz.html"><span class="ico i-quiz" aria-hidden="true"></span>Kiểm tra từ vựng</a>
+        <a href="assignments.html"><span class="ico i-work" aria-hidden="true"></span>Bài tập <span class="nav-n" data-badge="todo" hidden></span></a>
       </nav>
-      <a class="logout" href="../index.html">&#8618; Đăng xuất</a>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
     <main class="content" id="main">
-      <div class="crumb">Sinh viên &nbsp;/&nbsp; Thuật ngữ</div>
-
+      <nav class="crumb" aria-label="Đường dẫn">Sinh viên &nbsp;/&nbsp; Thuật ngữ</nav>
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
       <div class="page-head">
         <div>
           <h1>Thuật ngữ thương mại</h1>
@@ -51,121 +49,114 @@
         </div>
       </div>
 
-      <!-- Trạng thái Thành công -->
-      <section data-state="success">
-        <form class="filters" aria-label="Lọc thuật ngữ">
+      <!-- Trạng thái 1: Đang tải (khung xương) -->
+      <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <p class="muted text-center">Đang tải thuật ngữ...</p>
+      </section>
+
+      <!-- Trạng thái 2: Rỗng -->
+      <section class="card state" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
+        <h2>Chưa có thuật ngữ nào</h2>
+        <p class="muted">Level bạn đang mở chưa có thuật ngữ. Học bài và làm kiểm tra để mở thêm.</p>
+        <a class="btn primary" href="lessons.html">Đến trang bài học</a>
+      </section>
+
+      <!-- Trạng thái 3: Lỗi -->
+      <section class="card state bad" data-state="error" role="alert" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
+        <h2>Không tải được dữ liệu</h2>
+        <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+
+      <!-- Trạng thái 4: Thành công -->
+      <section class="card" data-state="success" hidden aria-label="Danh sách thuật ngữ">
+        <form class="filters" id="filters" role="search">
           <div class="field">
-            <label for="termSearch">Tìm thuật ngữ</label>
-            <input id="termSearch" type="search" placeholder="Ví dụ: invoice">
+            <label for="q">Tìm thuật ngữ</label>
+            <input id="q" name="q" type="search" placeholder="Ví dụ: invoice">
           </div>
           <div class="field">
-            <label for="termTopic">Chủ đề</label>
-            <select id="termTopic">
-              <option value="">Tất cả chủ đề</option>
-              <option value="thanh-toan">Thanh toán</option>
-              <option value="hoi-gia">Hỏi giá</option>
-              <option value="dam-phan">Đàm phán</option>
-            </select>
+            <label for="tp">Chủ đề</label>
+            <select id="tp" name="topic"></select>
           </div>
-          <div class="field">
-            <label for="termLevel">Level</label>
-            <select id="termLevel">
-              <option value="">Tất cả level</option>
-              <option value="1">L1 - Cơ bản</option>
-              <option value="2">L2 - Trung cấp</option>
-              <option value="3">L3 - Nâng cao</option>
-            </select>
+          <!-- Radio thật vẽ thành chip, giống trang Glossary của giảng viên -->
+          <div class="filter-chips">
+            <fieldset class="chip-group">
+              <legend class="label-s">Level</legend>
+              <label class="chip-opt"><input type="radio" name="level" value="" checked><span>Tất cả</span></label>
+              <label class="chip-opt"><input type="radio" name="level" value="1"><span>L1 · Cơ bản</span></label>
+              <label class="chip-opt"><input type="radio" name="level" value="2"><span>L2 · Trung cấp</span></label>
+              <label class="chip-opt"><input type="radio" name="level" value="3"><span>L3 · Nâng cao</span></label>
+            </fieldset>
+            <fieldset class="chip-group">
+              <legend class="label-s">Mức nhớ</legend>
+              <label class="chip-opt"><input type="radio" name="known" value="" checked><span>Tất cả</span></label>
+              <label class="chip-opt"><input type="radio" name="known" value="0"><span>Chưa thuộc</span></label>
+              <label class="chip-opt"><input type="radio" name="known" value="1"><span>Đã thuộc</span></label>
+              <label class="chip-opt"><input type="radio" name="known" value="due"><span>Cần ôn</span></label>
+            </fieldset>
           </div>
         </form>
+        <div class="result-bar">
+          <p class="m0" id="count" aria-live="polite"></p>
+          <button type="button" class="link" data-clear hidden>Xóa bộ lọc</button>
+        </div>
 
-        <section class="grid g3 mt" aria-label="Danh sách thuật ngữ">
-          <article class="card term">
-            <div class="term-top">
-              <h3>invoice</h3>
-              <span class="badge info">Thanh toán · L1</span>
-            </div>
-            <p class="muted small">n.</p>
-            <p><strong>hóa đơn</strong></p>
-            <p class="muted small">Please send the invoice by Friday.</p>
-          </article>
-          <article class="card term">
-            <div class="term-top">
-              <h3>quotation</h3>
-              <span class="badge info">Hỏi giá · L1</span>
-            </div>
-            <p class="muted small">n.</p>
-            <p><strong>báo giá</strong></p>
-            <p class="muted small">We will send you a quotation today.</p>
-          </article>
-          <article class="card term">
-            <div class="term-top">
-              <h3>shipment</h3>
-              <span class="badge info">Đàm phán · L2</span>
-            </div>
-            <p class="muted small">n.</p>
-            <p><strong>lô hàng</strong></p>
-            <p class="muted small">The shipment arrives next week.</p>
-          </article>
-          <article class="card term">
-            <div class="term-top">
-              <h3>discount</h3>
-              <span class="badge info">Đàm phán · L1</span>
-            </div>
-            <p class="muted small">n.</p>
-            <p><strong>chiết khấu, giảm giá</strong></p>
-            <p class="muted small">Discount for bulk orders.</p>
-          </article>
-          <article class="card term">
-            <div class="term-top">
-              <h3>contract</h3>
-              <span class="badge info">Đàm phán · L1</span>
-            </div>
-            <p class="muted small">n.</p>
-            <p><strong>hợp đồng</strong></p>
-            <p class="muted small">Both sides must sign the contract.</p>
-          </article>
-          <article class="card term">
-            <div class="term-top">
-              <h3>delivery date</h3>
-              <span class="badge info">Đàm phán · L2</span>
-            </div>
-            <p class="muted small">n.</p>
-            <p><strong>ngày giao hàng</strong></p>
-            <p class="muted small">What is the delivery date?</p>
-          </article>
-        </section>
+        <ul class="plain-list stack tight" id="term-list"></ul>
+        <div id="pager"></div>
+        <p class="hint mt-s" id="locked-hint" hidden></p>
 
-        <div class="pager mt">
-          <span class="muted small">Hiển thị 1–6 trên 72 thuật ngữ</span>
-          <div class="row">
-            <button type="button" class="btn">Trước</button>
-            <button type="button" class="btn primary">Sau</button>
-          </div>
+        <!-- Lọc không ra kết quả -->
+        <div class="state" id="no-result" hidden>
+          <div class="state-icon" aria-hidden="true"><span class="ico i-search"></span></div>
+          <h2 class="h3">Không tìm thấy thuật ngữ nào</h2>
+          <p class="muted">Thử đổi từ khóa hoặc bộ lọc.</p>
+          <button type="button" class="btn" data-clear>Xóa bộ lọc</button>
         </div>
       </section>
 
-      <!-- Trạng thái Đang tải -->
-      <section class="state loading" data-state="loading" hidden>
-        <div class="state-icon" aria-hidden="true">&#9203;</div>
-        <h3>Đang tải danh sách thuật ngữ...</h3>
-        <p class="muted">Hệ thống đang tìm kiếm thuật ngữ theo bộ lọc bạn chọn.</p>
-      </section>
+      <!-- Hộp thoại chi tiết thuật ngữ -->
+      <dialog class="modal small" id="dlg-term" aria-labelledby="dt-en">
+        <h2><span id="dt-en"></span> <span class="muted fw-normal" id="dt-pos"></span></h2>
+        <p class="m0"><span class="ipa" id="dt-ipa"></span> <button type="button" class="say" data-say id="dt-say" aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button></p>
+        <p><strong id="dt-vi"></strong></p>
+        <p class="muted"><em id="dt-ex"></em></p>
+        <p><span class="badge info" id="dt-topic"></span></p>
+        <p class="small muted"><span class="badge" id="dt-mem"></span> <span id="dt-next"></span></p>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close>Đóng</button>
+          <button type="button" class="btn primary" id="dt-known">Đánh dấu đã thuộc</button>
+        </div>
+      </dialog>
 
-      <!-- Trạng thái Rỗng -->
-      <section class="state empty" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">&#128237;</div>
-        <h3>Không tìm thấy thuật ngữ phù hợp</h3>
-        <p class="muted">Hãy thử đổi từ khóa tìm kiếm hoặc chọn lại chủ đề, level khác.</p>
-      </section>
-
-      <!-- Trạng thái Lỗi -->
-      <section class="state error" data-state="error" hidden>
-        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
-        <h3>Không thể tải thuật ngữ</h3>
-        <p class="muted">Đã xảy ra lỗi khi tải từ điển thuật ngữ. Vui lòng thử lại.</p>
-        <button type="button" class="btn primary" data-retry>Thử lại</button>
-      </section>
+      <!-- Mẫu 1 thuật ngữ -->
+      <template id="tpl-term">
+        <li class="card card-tight">
+          <div class="row between">
+            <div>
+              <strong class="term-title" data-f="en"></strong> <button type="button" class="say" data-say aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button> <span class="ipa" data-f="ipa"></span>
+              <span class="muted"><span data-f="pos"></span> <span data-f="vi"></span></span>
+              <span class="badge"></span>
+            </div>
+            <div class="row">
+              <span class="badge info" data-f="topic"></span>
+              <button type="button" class="btn sm" data-term>Xem chi tiết</button>
+            </div>
+          </div>
+          <p class="muted mt-s"><em data-f="ex"></em></p>
+        </li>
+      </template>
     </main>
   </div>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/page.js"></script>
+  <script src="../../js/search.js"></script>
+  <script src="../../js/pages/student-terms.js"></script>
 </body>
 </html>

@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Phân tích lớp · TradeLang</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
 </head>
 <body data-area="teacher" data-root="../">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
     <span class="role-tag">GIẢNG VIÊN</span>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
         <div class="who-text"><strong data-user-name>Giảng viên</strong><span>Giảng viên</span></div>
@@ -25,13 +27,13 @@
     <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
-        <a href="overview.html">Tổng quan</a>
-        <a href="glossary.html">Glossary &amp; hội thoại</a>
-        <a href="theory.html">Quản lý lý thuyết</a>
-        <a href="assignments.html">Soạn &amp; chấm bài tập</a>
-        <a href="analytics.html" class="on" aria-current="page">Phân tích lớp</a>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="glossary.html"><span class="ico i-term" aria-hidden="true"></span>Glossary &amp; hội thoại</a>
+        <a href="theory.html"><span class="ico i-doc" aria-hidden="true"></span>Quản lý lý thuyết</a>
+        <a href="assignments.html"><span class="ico i-grade" aria-hidden="true"></span>Soạn &amp; chấm bài tập <span class="nav-n" data-badge="grade" hidden></span></a>
+        <a href="analytics.html" class="on" aria-current="page"><span class="ico i-chart" aria-hidden="true"></span>Phân tích lớp</a>
       </nav>
-      <button type="button" class="logout" data-act="logout">↪ Đăng xuất</button>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
@@ -42,14 +44,8 @@
       <header class="page-head">
         <div>
           <h1>Phân tích lớp</h1>
-          <p class="muted">Báo cáo mức nắm từ vựng và những chỗ sinh viên hay sai của cả lớp. Dữ liệu mẫu.</p>
+          <p class="muted">Tính từ bài kiểm tra, bài tập đã chấm và hội thoại của cả lớp. Bạn chấm thêm bài thì số liệu đổi theo.</p>
         </div>
-        <form class="page-actions" aria-label="Bộ lọc báo cáo">
-          <label class="sr" for="f-class">Lớp</label>
-          <select id="f-class"><option>Tiếng Anh thương mại</option></select>
-          <label class="sr" for="f-range">Khoảng thời gian</label>
-          <select id="f-range"><option>30 ngày qua</option><option>7 ngày qua</option><option>Cả học kỳ</option></select>
-        </form>
       </header>
 
       <!-- Trạng thái 1: Đang tải (khung xương) -->
@@ -78,38 +74,39 @@
       <div data-state="success" hidden>
         <section class="grid g4" aria-label="Số liệu chính">
           <article class="card stat">
-            <h2 class="label">Mức nắm từ trung bình</h2>
+            <h2 class="label">Điểm trung bình của lớp</h2>
             <p class="value" id="st-avg">0%</p>
-            <p class="sub">Tăng <span id="st-delta">0</span>% so với kỳ trước</p>
+            <p class="sub"><span id="st-delta">Chưa đủ dữ liệu để so sánh</span></p>
           </article>
           <article class="card stat">
             <h2 class="label">Từ nắm chắc</h2>
             <p class="value is-success" id="st-solid">0</p>
-            <p class="sub"><span id="st-solid-pct">0</span>% bộ glossary</p>
+            <p class="sub">Từ có từ 80% lượt trả lời đúng</p>
           </article>
           <article class="card stat">
             <h2 class="label">Từ hay sai</h2>
             <p class="value is-danger" id="st-hard">0</p>
-            <p class="sub">Cần ôn lại trong tuần tới</p>
+            <p class="sub">Từ có từ 40% lượt trả lời sai</p>
           </article>
           <article class="card stat">
             <h2 class="label">Sinh viên cần hỗ trợ</h2>
             <p class="value is-warning" id="st-help">0</p>
-            <p class="sub">Trên tổng số <span id="st-students">0</span> sinh viên</p>
+            <p class="sub">Trung bình dưới 60% hoặc quá hạn từ 2 bài, trên <span id="st-students">0</span> sinh viên</p>
           </article>
         </section>
 
         <div class="split even mt">
           <section class="card" aria-labelledby="h-topic">
-            <h2 id="h-topic">Mức nắm từ theo chủ đề</h2>
-            <p class="muted small">Tỷ lệ trả lời đúng ở level mà đa số sinh viên đang học</p>
+            <h2 id="h-topic">Điểm trung bình theo chủ đề</h2>
+            <p class="muted small">Bài kiểm tra level và bài tập đã chấm của chủ đề</p>
             <ul class="plain-list mt-s" id="by-topic"></ul>
             <p class="hint">Cam / đỏ: dưới 60%, cần ôn lại</p>
           </section>
           <section class="card" aria-labelledby="h-hard">
             <h2 id="h-hard">Từ vựng hay sai nhất</h2>
-            <p class="muted small">Tỷ lệ sinh viên trả lời sai</p>
+            <p class="muted small">Tỷ lệ lượt trả lời sai trong bài kiểm tra và bài tập</p>
             <ul class="plain-list mt-s" id="hard-terms"></ul>
+            <p class="muted mt-s" id="hard-none" hidden>Chưa đủ lượt trả lời để kết luận.</p>
           </section>
         </div>
 
@@ -122,21 +119,37 @@
             <div class="table-wrap">
               <table class="t t-cards">
                 <thead>
-                  <tr><th scope="col">Sinh viên</th><th scope="col">Mức nắm từ</th><th scope="col">Bài chưa nộp</th><th scope="col">Học lần cuối</th></tr>
+                  <tr><th scope="col">Sinh viên</th><th scope="col">Trung bình</th><th scope="col">Bài chưa nộp</th><th scope="col">Học lần cuối</th></tr>
                 </thead>
                 <tbody id="help-body"></tbody>
               </table>
             </div>
+            <p class="muted mt-s" id="help-none" hidden>Không có sinh viên nào cần hỗ trợ.</p>
           </section>
           <section class="card" aria-labelledby="h-dialog">
             <h2 id="h-dialog">Chỗ hay sai trong hội thoại</h2>
-            <p class="muted small">Tỷ lệ sinh viên trả lời sai ở các hội thoại mẫu</p>
+            <p class="muted small">Tỷ lệ lượt chọn sai câu trả lời ở từng hội thoại mẫu</p>
             <ul class="plain-list mt-s bars-wide" id="dialog-errors"></ul>
+            <p class="muted mt-s" id="dialog-none" hidden>Chưa đủ lượt luyện để kết luận.</p>
           </section>
         </div>
       </div>
     </main>
   </div>
+
+  <!-- Hộp thoại: bài tập của một sinh viên -->
+  <dialog class="modal" id="dlg-student" aria-labelledby="h-dlg-student">
+    <h2 id="h-dlg-student"></h2>
+    <p class="muted" id="ds-sub"></p>
+    <ul class="plain-list" id="ds-list"></ul>
+    <div class="modal-actions"><button type="button" class="btn" data-close>Đóng</button></div>
+  </dialog>
+  <template id="tpl-work">
+    <li class="row between row-line">
+      <span data-f="title"></span>
+      <span class="row"><span class="badge" data-f="status"></span><a class="link" data-f="cta"></a></span>
+    </li>
+  </template>
 
   <!-- Mẫu một thanh ngang: tên - thanh - phần trăm -->
   <template id="tpl-hbar">
@@ -150,8 +163,8 @@
   <!-- Mẫu một dòng sinh viên cần hỗ trợ -->
   <template id="tpl-help">
     <tr>
-      <td data-label="Sinh viên" data-f="name"></td>
-      <td data-label="Mức nắm từ"><strong data-f="mastery"></strong></td>
+      <td data-label="Sinh viên"><button type="button" class="link" data-student data-f="name"></button></td>
+      <td data-label="Trung bình"><strong data-f="mastery"></strong></td>
       <td data-label="Bài chưa nộp" data-f="missing"></td>
       <td data-label="Học lần cuối" data-f="last"></td>
     </tr>
@@ -159,8 +172,10 @@
 
   <script src="../../js/data.js"></script>
   <script src="../../js/store.js"></script>
+  <script src="../../js/report.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
+  <script src="../../js/search.js"></script>
   <script src="../../js/pages/teacher-analytics.js"></script>
 </body>
 </html>

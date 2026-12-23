@@ -11,6 +11,10 @@
   // Trạng thái của trang: tab đang mở, bộ lọc, trang số mấy, mục đang sửa
   var S = { tab: 'terms', q: '', topic: '', level: '', page: 1, ed: null };
 
+  var recent = { topic: '', level: 1 }; // chủ đề + level vừa dùng: thêm từ liên tiếp khỏi phải chọn lại
+  var flash = null; // mục vừa lưu, tô sáng trong bảng
+  var dirty = false; // biểu mẫu bên phải có thay đổi chưa lưu
+
   function $(id) { return document.getElementById(id); }
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
   function listOf(tab) { return tab === 'terms' ? db.terms : tab === 'lessons' ? db.lessons : db.dialogs; }
@@ -18,14 +22,14 @@
 
   // ---------- Lọc dữ liệu theo ô tìm kiếm, chủ đề, level ----------
   function filtered() {
-    var q = S.q.trim().toLowerCase();
+    var q = S.q.trim();
     var list = S.tab === 'terms' ? TL.sortFront(db.terms, db.front.teacher) : listOf(S.tab);
     return list.filter(function (x) {
       if (S.topic && x.topic !== S.topic) return false;
       if (S.level && x.level !== Number(S.level)) return false;
       if (!q) return true;
       var text = S.tab === 'terms' ? x.en + ' ' + x.vi : S.tab === 'lessons' ? x.title : x.name;
-      return (text + ' ' + TL.topic(x.topic).name).toLowerCase().indexOf(q) >= 0;
+      return TL.matches(text + ' ' + TL.topic(x.topic).name, q);
     });
   }
 
@@ -41,7 +45,7 @@
       tr = TL.fromTemplate('tpl-dialog-row', { name: x.name, topic: TL.topic(x.topic).name, turns: x.turns.length, terms: TL.dialogTerms(x).length });
     }
     tr.dataset.id = x.id;
-    if (S.ed && S.ed.id === x.id) tr.classList.add('sel'); // tô dòng đang sửa
+    if (x.id === flash || (S.ed && S.ed.id === x.id)) tr.classList.add('sel'); // tô dòng đang sửa
     return tr;
   }
 
@@ -77,7 +81,8 @@
     // Dòng kết quả: "72 thuật ngữ" hoặc "5 / 72 thuật ngữ khớp bộ lọc" + nút Xóa bộ lọc
     var active = !!(S.q.trim() || S.topic || S.level), total = listOf(S.tab).length;
     $('f-count').textContent = active ? list.length + ' / ' + total + ' ' + UNIT[S.tab] + ' khớp bộ lọc' : total + ' ' + UNIT[S.tab];
-    $('f-clear').hidden = !active;
+    $('f-clear').hidden = !active || !list.length; // không có kết quả thì đã có nút ở khối bên dưới
+    TL.setQuery({ tab: S.tab === 'terms' ? '' : S.tab, q: S.q.trim(), topic: S.topic, level: S.level, page: S.page > 1 ? S.page : '' });
   }
 
   // ---------- Biểu mẫu bên phải ----------
@@ -95,6 +100,7 @@
     f.querySelector('[data-delete-box]').hidden = isNew;
     f.querySelector('[data-delete]').textContent = 'Xóa ' + noun + ' này';
     f.querySelector('[data-err]').textContent = '';
+    $('t-more').hidden = !(isNew && S.tab === 'terms');
 
     if (S.tab === 'terms') {
       $('t-en').value = d.en; $('t-vi').value = d.vi; $('t-pos').value = d.pos;
@@ -103,6 +109,8 @@
     } else if (S.tab === 'lessons') {
       $('l-title').value = d.title; $('l-topic').value = d.topic; $('l-level').value = d.level;
       $('l-pub').value = d.published ? '1' : '0';
+      $('l-text-link').hidden = isNew;
+      if (!isNew) $('l-text-link').querySelector('a').href = 'theory.html?id=' + encodeURIComponent(S.ed.id);
       drawLessonTerms();
     } else {
       $('d-name').value = d.name; $('d-topic').value = d.topic; $('d-level').value = d.level; $('d-sit').value = d.situation || '';
@@ -120,8 +128,16 @@
     });
     TL.fillList($('l-terms'), items);
     $('l-term-count').textContent = items.length;
-    var free = db.terms.filter(function (t) { return ids.indexOf(t.id) < 0; }).map(function (t) { return [t.id, t.en]; });
-    $('l-add').innerHTML = TL.options(free, '');
+    // Từ cùng chủ đề (cùng level trước) xếp lên đầu, từ chủ đề khác ở nhóm dưới
+    var topic = $('l-topic').value, level = Number($('l-level').value);
+    var free = db.terms.filter(function (t) { return ids.indexOf(t.id) < 0; });
+    var near = free.filter(function (t) { return t.topic === topic; })
+      .sort(function (a, b) { return Math.abs(a.level - level) - Math.abs(b.level - level) || (a.en < b.en ? -1 : 1); });
+    var far = free.filter(function (t) { return t.topic !== topic; }).sort(function (a, b) { return a.en < b.en ? -1 : 1; });
+    function group(label, list) {
+      return list.length ? '<optgroup label="' + TL.esc(label) + '">' + TL.options(list.map(function (t) { return [t.id, t.en + ' (' + t.vi + ')']; }), '') + '</optgroup>' : '';
+    }
+    $('l-add').innerHTML = group('Cùng chủ đề', near) + group('Chủ đề khác', far);
   }
 
   // Các lượt thoại trong biểu mẫu hội thoại
@@ -147,9 +163,11 @@
   // ---------- Bắt đầu sửa / thêm ----------
   // Trên màn hình hẹp biểu mẫu nằm dưới bảng, nên cuộn xuống cho người dùng thấy
   function scrollToForm() { if (window.innerWidth <= 1100) form().scrollIntoView({ block: 'start' }); }
-  function startEdit(id) { S.ed = { tab: S.tab, isNew: false, id: id, data: copy(find(id)) }; drawTable(); drawEditor(); scrollToForm(); }
+  function startEdit(id) { dirty = false; flash = null; S.ed = { tab: S.tab, isNew: false, id: id, data: copy(find(id)) }; drawTable(); drawEditor(); scrollToForm(); }
   function startNew() {
-    var t = S.topic || db.topics[0].id, lv = Number(S.level) || 1;
+    dirty = false;
+    var t = S.topic || (TL.topic(recent.topic) ? recent.topic : db.topics[0].id), lv = Number(S.level) || recent.level;
+    flash = null;
     var blank = {
       terms: { en: '', vi: '', pos: 'n.', ex: '', topic: t, level: lv },
       lessons: { title: '', topic: t, level: lv, published: false, termIds: [] },
@@ -171,7 +189,20 @@
   // ---------- Lưu (có kiểm tra hợp lệ) ----------
   function fail(msg) { form().querySelector('[data-err]').textContent = msg; }
 
-  function save() {
+  // Chạy fn, nhưng nếu đang nhập dở thì hỏi trước khi bỏ
+  function leave(fn) {
+    TL.confirmDiscard(dirty).then(function (yes) { if (yes) { dirty = false; fn(); } });
+  }
+
+  // Mở đúng trang có mục vừa lưu. Bộ lọc đang giấu mục đó thì xóa bộ lọc.
+  function reveal(id) {
+    flash = id;
+    function at() { return filtered().findIndex(function (x) { return x.id === id; }); }
+    if (at() < 0) { $('filters').reset(); S.q = S.topic = S.level = ''; }
+    S.page = Math.floor(at() / SIZE[S.tab]) + 1;
+  }
+
+  function save(more) { // more: lưu xong mở luôn biểu mẫu trống để thêm từ kế tiếp
     readForm();
     var ed = S.ed, d = ed.data;
     if (ed.tab === 'terms') {
@@ -185,9 +216,10 @@
       } else Object.assign(find(ed.id), d);
     } else if (ed.tab === 'lessons') {
       if (!d.title) return fail('Nhập tên bài học.');
+      if (d.published && (ed.isNew || TL.lessonBlank(find(ed.id)))) return fail('Bài chưa có văn bản mẫu nên chưa xuất bản được. Lưu bản nháp, rồi soạn văn bản ở Quản lý lý thuyết.');
       if (ed.isNew) {
         d.id = TL.nextId('l-'); d.order = TL.lessonsOf(d.topic, d.level, true).length + 1;
-        d.text = 'Nhập văn bản mẫu cho bài học này (ở màn Quản lý lý thuyết).'; d.notes = []; d.updated = TL.today();
+        d.text = TL.BLANK_TEXT + ' (ở màn Quản lý lý thuyết).'; d.notes = []; d.updated = TL.today();
         db.lessons.push(d);
       } else {
         var l = find(ed.id), moved = l.topic !== d.topic || l.level !== d.level;
@@ -205,21 +237,35 @@
     }
     TL.save();
     TL.toast(ed.isNew ? 'Đã thêm mới' : 'Đã lưu thay đổi', 'ok');
-    S.ed = null;
+    recent = { topic: d.topic, level: d.level };
+    S.ed = null; dirty = false;
+    reveal(ed.id || d.id);
+    if (more) startNew();
+    flash = ed.id || d.id;
     drawAll();
   }
 
   // ---------- Xóa (luôn hỏi xác nhận) ----------
   function remove(id) {
     var o = find(id), name = o.en || o.title || o.name;
-    TL.confirm({ title: 'Xóa "' + name + '"?', message: 'Thao tác này không hoàn tác được.', ok: 'Xóa', danger: true }).then(function (yes) {
+    TL.confirm({ title: 'Xóa "' + name + '"?', message: S.tab === 'terms' ? 'Từ này cũng được gỡ khỏi các bài học đang dùng nó.' : 'Sinh viên sẽ không thấy mục này nữa.', ok: 'Xóa', danger: true }).then(function (yes) {
       if (!yes) return;
-      var list = listOf(S.tab);
-      list.splice(list.indexOf(o), 1);
+      var list = listOf(S.tab), at = list.indexOf(o), used = []; // used: từ nằm ở bài nào, vị trí mấy, để hoàn tác
+      if (S.tab === 'terms') db.lessons.forEach(function (l) { if (l.termIds.indexOf(id) >= 0) used.push([l.id, l.termIds.indexOf(id)]); });
+      list.splice(at, 1);
       // Xóa thuật ngữ thì bỏ luôn thuật ngữ đó khỏi các bài học
       if (S.tab === 'terms') db.lessons.forEach(function (l) { l.termIds = l.termIds.filter(function (t) { return t !== id; }); });
-      if (S.ed && S.ed.id === id) S.ed = null;
-      TL.save(); TL.toast('Đã xóa', 'ok');
+      if (S.ed && S.ed.id === id) { S.ed = null; dirty = false; }
+      TL.save();
+      var tab = S.tab;
+      TL.toast('Đã xóa "' + name + '"', '', { label: 'Hoàn tác', run: function () {
+        list.splice(at, 0, o);
+        used.forEach(function (u) { var l = TL.lesson(u[0]); if (l) l.termIds.splice(u[1], 0, id); });
+        TL.save();
+        TL.showState('success');
+        if (S.tab === tab) reveal(id);
+        drawAll();
+      } });
       if (!db.terms.length) { TL.showState('empty'); return; }
       drawAll();
     });
@@ -228,16 +274,16 @@
   function switchTab(tab) {
     S = { tab: tab, q: '', topic: '', level: '', page: 1, ed: null };
     $('filters').reset();
-    history.replaceState(null, '', '?tab=' + tab); // giữ tab khi tải lại trang
     drawAll();
   }
 
   // ---------- Gắn sự kiện ----------
   document.querySelector('[role="tablist"]').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tab]');
-    if (b) switchTab(b.dataset.tab);
+    if (b && b.dataset.tab !== S.tab) leave(function () { switchTab(b.dataset.tab); });
   });
-  $('btn-add').addEventListener('click', startNew);
+  $('btn-add').addEventListener('click', function () { leave(startNew); });
+  TL.warnUnsaved(function () { return dirty; });
   document.querySelector('[data-empty-add]').addEventListener('click', function () {
     TL.showState('success'); S.tab = 'terms'; drawAll(); startNew();
   });
@@ -255,7 +301,7 @@
   // Bảng + phân trang + "Xóa bộ lọc": 1 listener cho cả vùng bảng
   $('tables').addEventListener('click', function (e) {
     var t = e.target, tr = t.closest('tr'), b;
-    if (t.closest('[data-edit]')) startEdit(tr.dataset.id);
+    if (t.closest('[data-edit]')) leave(function () { startEdit(tr.dataset.id); });
     else if (t.closest('[data-del]')) remove(tr.dataset.id);
     else if ((b = t.closest('[data-page]')) && !b.disabled) { S.page = Number(b.dataset.page); drawTable(); }
     else if (t.closest('[data-clear-filter]')) clearFilters();
@@ -264,20 +310,24 @@
   // 3 biểu mẫu dùng chung cách xử lý Lưu / Hủy / Xóa
   ['terms', 'lessons', 'dialogs'].forEach(function (t) {
     var f = $('form-' + t);
-    f.addEventListener('submit', function (e) { e.preventDefault(); save(); });
-    f.querySelector('[data-cancel]').addEventListener('click', function () { S.ed = null; drawTable(); drawEditor(); });
+    f.addEventListener('input', function () { dirty = true; });
+    f.addEventListener('submit', function (e) { e.preventDefault(); save(!!e.submitter && e.submitter.id === 't-more'); });
+    f.querySelector('[data-cancel]').addEventListener('click', function () { leave(function () { S.ed = null; drawTable(); drawEditor(); }); });
     f.querySelector('[data-delete]').addEventListener('click', function () { remove(S.ed.id); });
   });
 
-  // Bài học: thêm / bỏ thuật ngữ
+  // Bài học: thêm / bỏ thuật ngữ. Đổi chủ đề thì xếp lại danh sách từ để chọn
+  ['l-topic', 'l-level'].forEach(function (id) { $(id).addEventListener('change', drawLessonTerms); });
   $('l-add-btn').addEventListener('click', function () {
     readForm();
+    dirty = true;
     if ($('l-add').value) S.ed.data.termIds.push($('l-add').value);
     drawLessonTerms();
   });
   $('l-terms').addEventListener('click', function (e) {
     if (!e.target.closest('[data-remove-term]')) return;
     var id = e.target.closest('li').dataset.id;
+    dirty = true;
     S.ed.data.termIds = S.ed.data.termIds.filter(function (x) { return x !== id; });
     drawLessonTerms();
   });
@@ -285,11 +335,13 @@
   // Hội thoại: thêm / xóa lượt, gõ vào lượt nào thì cập nhật lượt đó
   $('d-add-turn').addEventListener('click', function () {
     var turns = S.ed.data.turns;
+    dirty = true;
     turns.push({ r: turns.length % 2 ? 'B' : 'S', en: '', vi: '' });
     drawTurns();
   });
   $('d-turns').addEventListener('click', function (e) {
     if (!e.target.closest('[data-remove-turn]')) return;
+    dirty = true;
     S.ed.data.turns.splice(Number(e.target.closest('li').dataset.index), 1);
     drawTurns();
   });
@@ -305,11 +357,23 @@
     isEmpty: function () { return TL.db.terms.length === 0; },
     render: function () {
       db = TL.db;
-      var tab = new URLSearchParams(location.search).get('tab');
+      var tab = TL.query('tab'), edit = TL.query('edit');
       if (['terms', 'lessons', 'dialogs'].indexOf(tab) >= 0) S.tab = tab;
       // Đổ danh sách chủ đề vào bộ lọc và các ô "Chủ đề" của biểu mẫu
       $('f-topic').innerHTML = TL.topicOptions('', true);
       document.querySelectorAll('[data-topic-select]').forEach(function (sel) { sel.innerHTML = TL.topicOptions(''); });
+      // Bộ lọc nhớ trên địa chỉ trang; giá trị lạ thì bỏ qua
+      S.q = $('f-q').value = TL.query('q');
+      S.topic = TL.topic(TL.query('topic')) ? TL.query('topic') : '';
+      S.level = /^[1-3]$/.test(TL.query('level')) ? TL.query('level') : '';
+      S.page = Math.max(1, parseInt(TL.query('page'), 10) || 1);
+      $('f-topic').value = S.topic;
+      document.querySelector('[name="f-level"][value="' + S.level + '"]').checked = true;
+      TL.setQuery({ edit: '' });
+      if (edit && find(edit)) { // từ ô tìm nhanh: mở đúng mục đó để sửa
+        reveal(edit);
+        setTimeout(function () { drawTabs(); startEdit(edit); }, 0);
+      }
       drawAll();
     }
   });

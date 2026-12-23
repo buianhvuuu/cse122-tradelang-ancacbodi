@@ -5,144 +5,149 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bài học · TradeLang</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
-  <script src="../../js/guest-student-state.js" defer></script>
 </head>
-<body>
+<body data-area="student" data-root="../">
+  <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
-    <a class="brand" href="overview.html">
-      <span class="logo">T</span>
-      <span class="brand-name">TradeLang</span>
-    </a>
-    <span class="role-tag">Sinh viên</span>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
+    <span class="role-tag">SINH VIÊN</span>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
-        <div class="who-text">
-          <strong>Nguyễn Văn An</strong>
-          <span>Sinh viên</span>
-        </div>
-        <span class="avatar" aria-hidden="true">VA</span>
+        <div class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></div>
+        <span class="avatar" aria-hidden="true" data-user-initials></span>
       </div>
     </div>
   </header>
 
   <div class="shell">
+    <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
-        <a href="overview.html">Tổng quan</a>
-        <a href="terms.html">Thuật ngữ</a>
-        <a href="dialog.html">Hội thoại</a>
-        <a href="quiz.html">Kiểm tra từ vựng</a>
-        <a href="assignments.html">Bài tập</a>
-        <a href="lessons.html" class="on" aria-current="page">Bài học</a>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="lessons.html" class="on" aria-current="page"><span class="ico i-lesson" aria-hidden="true"></span>Bài học</a>
+        <a href="terms.html"><span class="ico i-term" aria-hidden="true"></span>Thuật ngữ</a>
+        <a href="flashcards.html"><span class="ico i-card" aria-hidden="true"></span>Flashcard <span class="nav-n" data-badge="cards" hidden></span></a>
+        <a href="dialog.html"><span class="ico i-chat" aria-hidden="true"></span>Hội thoại</a>
+        <a href="quiz.html"><span class="ico i-quiz" aria-hidden="true"></span>Kiểm tra từ vựng</a>
+        <a href="assignments.html"><span class="ico i-work" aria-hidden="true"></span>Bài tập <span class="nav-n" data-badge="todo" hidden></span></a>
       </nav>
-      <a class="logout" href="../index.html">&#8618; Đăng xuất</a>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
     <main class="content" id="main">
-      <div class="crumb">Sinh viên &nbsp;/&nbsp; Bài học</div>
-
+      <nav class="crumb" aria-label="Đường dẫn">Sinh viên &nbsp;/&nbsp; Bài học</nav>
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
       <div class="page-head">
         <div>
           <h1>Bài học theo chủ đề</h1>
-          <p class="muted">Mỗi chủ đề có 3 level, mỗi level 2 bài. Học xong level và đạt bài kiểm tra từ 50% thì mở level tiếp theo.</p>
+          <p class="muted">Mỗi chủ đề có 3 level, mỗi level 2 bài. Học xong level và đạt bài kiểm tra từ <span data-pass>70</span>% thì mở level tiếp theo.</p>
         </div>
       </div>
 
-      <!-- Trạng thái Thành công -->
-      <section data-state="success">
-        <section class="grid g4" aria-label="Thống kê bài học">
-          <article class="card stat">
-            <div class="label">Bài đã học</div>
-            <div class="value">10 / 24</div>
-          </article>
-          <article class="card stat">
-            <div class="label">Level đã mở</div>
-            <div class="value">7 / 12</div>
-          </article>
-          <article class="card stat">
-            <div class="label">Chủ đề hoàn thành</div>
-            <div class="value">1 / 4</div>
-          </article>
-          <article class="card stat">
-            <div class="label">Từ vựng đã thuộc</div>
-            <div class="value">52</div>
-          </article>
-        </section>
-
-        <section class="split mt">
-          <article class="card">
-            <div class="card-head">
-              <h2>Lộ trình theo chủ đề</h2>
-              <a class="btn primary" href="lesson.html">Học tiếp: Điều khoản báo giá</a>
-            </div>
-
-            <div class="prow">
-              <span class="name">Chào hỏi <span class="muted">· L1 &#10003; L2 &#10003; L3 &#10003;</span></span>
-              <span class="pct">6/6 bài</span>
-              <div class="bar"><span class="fill ok w-100"></span></div>
-            </div>
-            <div class="prow">
-              <span class="name">Hỏi giá và báo giá <span class="muted">· L1 &#10003; L2 đang học L3 khóa</span></span>
-              <span class="pct">3/6 bài</span>
-              <div class="bar"><span class="fill w-50"></span></div>
-            </div>
-            <div class="prow">
-              <span class="name">Đàm phán hợp đồng <span class="muted">· L1 đang học L2 khóa L3 khóa</span></span>
-              <span class="pct">1/6 bài</span>
-              <div class="bar"><span class="fill w-17"></span></div>
-            </div>
-            <div class="prow">
-              <span class="name">Thanh toán quốc tế <span class="muted">· L1 chưa học L2 khóa L3 khóa</span></span>
-              <span class="pct">0/6 bài</span>
-              <div class="bar"><span class="fill w-0"></span></div>
-            </div>
-
-            <p class="hint mt-s">Level khóa sẽ mở khi đạt từ 50% bài kiểm tra của level trước. Bấm vào một chủ đề để xem 2 bài của từng level.</p>
-          </article>
-
-          <article class="card">
-            <h2>Hỏi giá · Level 2</h2>
-            <a class="prow auto card-link mt-s" href="lesson.html">
-              <span><strong>Bài 1: Thư báo giá</strong><br><span class="small muted">Đã học · 9 thuật ngữ</span></span>
-              <span class="pct"><span class="badge ok">Đã học</span></span>
-            </a>
-            <a class="prow auto card-link" href="lesson.html">
-              <span><strong>Bài 2: Điều khoản báo giá</strong><br><span class="small muted">Đang học · 10 thuật ngữ</span></span>
-              <span class="pct"><span class="badge warn">Đang học</span></span>
-            </a>
-            <a class="prow auto card-link" href="quiz.html">
-              <span><strong>Kiểm tra Level 2</strong><br><span class="small muted">10 câu · đúng 5/10 mở Level 3</span></span>
-              <span class="pct"><span class="badge warn">Chưa làm</span></span>
-            </a>
-          </article>
-        </section>
+      <!-- Trạng thái 1: Đang tải (khung xương) -->
+      <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <p class="muted text-center">Đang tải lộ trình học...</p>
       </section>
 
-      <!-- Trạng thái Đang tải -->
-      <section class="state loading" data-state="loading" hidden>
-        <div class="state-icon" aria-hidden="true">&#9203;</div>
-        <h3>Đang tải lộ trình bài học...</h3>
-        <p class="muted">Hệ thống đang lấy danh sách chủ đề và trạng thái mở khóa level.</p>
+      <!-- Trạng thái 2: Rỗng -->
+      <section class="card state" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
+        <h2>Chưa có bài học nào</h2>
+        <p class="muted">Giảng viên chưa xuất bản bài học. Bạn quay lại sau nhé.</p>
+        
       </section>
 
-      <!-- Trạng thái Rỗng -->
-      <section class="state empty" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">&#128237;</div>
-        <h3>Chưa có bài học nào</h3>
-        <p class="muted">Hiện chưa có chủ đề học tập nào được giảng viên mở.</p>
-      </section>
-
-      <!-- Trạng thái Lỗi -->
-      <section class="state error" data-state="error" hidden>
-        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
-        <h3>Không thể tải danh sách bài học</h3>
-        <p class="muted">Đã xảy ra lỗi khi tải lộ trình học. Vui lòng thử lại.</p>
+      <!-- Trạng thái 3: Lỗi -->
+      <section class="card state bad" data-state="error" role="alert" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
+        <h2>Không tải được dữ liệu</h2>
+        <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
         <button type="button" class="btn primary" data-retry>Thử lại</button>
       </section>
+
+      <!-- Trạng thái 4: Thành công -->
+      <div data-state="success" hidden>
+        <section class="grid g4" aria-label="Tiến độ">
+          <article class="card stat"><h2 class="label">Bài đã học</h2><p class="value" id="st-learned">—</p></article>
+          <article class="card stat"><h2 class="label">Level đã mở</h2><p class="value" id="st-levels">—</p></article>
+          <article class="card stat"><h2 class="label">Chủ đề hoàn thành</h2><p class="value" id="st-topics">—</p></article>
+          <article class="card stat"><h2 class="label">Từ vựng đã thuộc</h2><p class="value" id="st-known">—</p></article>
+        </section>
+
+        <div class="split mt">
+          <section class="stack tight" aria-labelledby="h-tree">
+            <h2 id="h-tree">Lộ trình theo chủ đề</h2>
+            <div class="stack tight" id="topic-tree"></div>
+            <p class="hint">Level khóa sẽ mở khi đạt từ <span data-pass>70</span>% bài kiểm tra của level trước. Bấm vào một chủ đề để xem 2 bài của từng level.</p>
+          </section>
+
+          <section class="card" aria-labelledby="next-title">
+            <div class="card-head">
+              <div>
+                <h2 id="next-title">Học tiếp</h2>
+                <p class="muted" id="next-sub"></p>
+              </div>
+            </div>
+            <ul class="plain-list" id="next-list"></ul>
+            <a class="prow auto card-link" id="next-quiz" href="quiz.html">
+              <span><strong>Kiểm tra Level <span data-f="level"></span></strong><br><span class="small muted" id="next-quiz-info"></span></span>
+              <span class="pct"><span class="badge" id="next-quiz-best">Chưa làm</span></span>
+            </a>
+          </section>
+        </div>
+      </div>
+
+      <!-- Mẫu 1 chủ đề (thẻ <details> bấm để mở/đóng) -->
+      <template id="tpl-topic">
+        <details class="tree-topic card">
+          <summary>
+            <span><span data-f="name"></span> <span class="muted small"> · <span data-chips></span></span></span>
+            <span class="muted"><span data-f="done"></span> bài</span>
+          </summary>
+          <div data-levels></div>
+        </details>
+      </template>
+
+      <!-- Mẫu 1 level đã mở -->
+      <template id="tpl-level">
+        <section class="mt-s">
+          <div class="row between">
+            <h3 data-f="name"></h3>
+            <a class="link small" data-quiz href="quiz.html">Làm kiểm tra</a>
+          </div>
+          <ul class="plain-list" data-lessons></ul>
+          <p class="muted small" data-no-lesson hidden>Level này chưa có bài học.</p>
+        </section>
+      </template>
+
+      <!-- Mẫu 1 level đang khóa -->
+      <template id="tpl-locked">
+        <p class="lock-card mt-s"><span class="ico i-lock" aria-hidden="true"></span> <span data-f="text"></span></p>
+      </template>
+
+      <!-- Mẫu 1 bài học -->
+      <template id="tpl-lesson">
+        <li>
+          <a class="prow auto card-link" href="lesson.html">
+            <span><strong data-f="title"></strong> <span class="small muted" data-f="sub"></span></span>
+            <span class="pct"><span class="badge" data-f="status"></span></span>
+          </a>
+        </li>
+      </template>
     </main>
   </div>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/store.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/page.js"></script>
+  <script src="../../js/search.js"></script>
+  <script src="../../js/pages/student-lessons.js"></script>
 </body>
 </html>

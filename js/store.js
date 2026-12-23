@@ -11,6 +11,7 @@
   TL.loadError = null; // lưu lỗi khi đọc dữ liệu (màn Admin dùng để hiện trạng thái lỗi)
 
   // ---------- Đọc / ghi ----------
+  var lastRaw = null; // nội dung localStorage lần cuối tab này đọc hoặc ghi
   TL.load = function () {
     TL.loadError = null;
     try {
@@ -19,6 +20,7 @@
         var parsed = JSON.parse(raw);
         if (!parsed || parsed.v !== 1) throw new Error('Dữ liệu cũ không dùng được');
         TL.db = parsed;
+        lastRaw = raw;
       } else {
         TL.db = TL.buildSeed();
         TL.save();
@@ -33,17 +35,73 @@
 
   TL.save = function () {
     try {
-      window.localStorage.setItem(KEY, JSON.stringify(TL.db));
+      pull(window.localStorage.getItem(KEY)); // tab khác vừa ghi thì gộp vào trước, không ghi đè mất
+      lastRaw = JSON.stringify(TL.db);
+      window.localStorage.setItem(KEY, lastRaw);
     } catch (e) {
       TL.persist = false; // đầy bộ nhớ hoặc bị chặn: vẫn chạy được nhưng sẽ mất khi tải lại trang
     }
   };
 
+  // ---------- Mở nhiều tab cùng lúc ----------
+  // Mỗi tab giữ một bản dữ liệu riêng. So 3 bản: gốc (lastRaw), của tab này, của tab kia.
+  // Ai sửa chỗ nào thì giữ chỗ đó; cả hai cùng sửa một chỗ thì lấy bản của tab đang lưu.
+  function isObj(x) { return x !== null && typeof x === 'object'; }
+  function hasIds(list) { return list.length > 0 && list.every(function (x) { return isObj(x) && x.id !== undefined; }); }
+  function same(a, b) { return a === b || (isObj(a) && isObj(b) && JSON.stringify(a) === JSON.stringify(b)); }
+  function byId(list) { var m = {}; list.forEach(function (x) { m[x.id] = x; }); return m; }
+  function mergeList(base, mine, theirs) {
+    var b = byId(base), m = byId(mine), t = byId(theirs);
+    var firstOld = theirs.findIndex(function (x) { return b[x.id]; });
+    var front = [], back = [];
+    theirs.forEach(function (x, i) { if (!b[x.id] && !m[x.id]) (i < firstOld ? front : back).push(x); });
+    var kept = mine.filter(function (x) { return !b[x.id] || t[x.id]; }) // tab kia xóa thì bỏ
+      .map(function (x) { return b[x.id] ? merge(b[x.id], x, t[x.id]) : x; });
+    mine.splice.apply(mine, [0, mine.length].concat(front, kept, back));
+    return mine;
+  }
+  function merge(base, mine, theirs) {
+    if (same(theirs, base)) return mine;
+    if (!isObj(base) || !isObj(mine) || !isObj(theirs)) return same(mine, base) ? theirs : mine;
+    if (Array.isArray(mine)) {
+      if (!Array.isArray(theirs) || !Array.isArray(base)) return mine;
+      if ([base, mine, theirs].every(function (l) { return !l.length || hasIds(l); })) return mergeList(base, mine, theirs);
+      if (same(mine, base)) { mine.splice.apply(mine, [0, mine.length].concat(theirs)); return mine; }
+      if (mine.concat(theirs, base).some(function (x) { return typeof x !== 'string'; })) return mine;
+      // danh sách mã (bài đã học, từ đã thuộc...): giữ phần cả hai cùng thêm
+      theirs.forEach(function (x) { if (base.indexOf(x) < 0 && mine.indexOf(x) < 0) mine.push(x); });
+      return mine;
+    }
+    Object.keys(Object.assign({}, base, mine, theirs)).forEach(function (k) {
+      var v = merge(base[k], mine[k], theirs[k]);
+      if (v === undefined) delete mine[k]; else mine[k] = v; // sửa tại chỗ để biến ở các trang vẫn trỏ đúng
+    });
+    return mine;
+  }
+  function pull(raw) {
+    if (!raw || !lastRaw || raw === lastRaw) return;
+    var theirs = JSON.parse(raw);
+    if (theirs.v !== 1) return;
+    merge(JSON.parse(lastRaw), TL.db, theirs);
+    lastRaw = raw;
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY) return;
+    try { pull(e.newValue); } catch (err) { /* dữ liệu hỏng: lần tải trang sau sẽ báo lỗi */ }
+  });
+
   TL.reset = function () {
     try { window.localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ }
+    lastRaw = null;
     TL.db = TL.buildSeed();
+    setTab('');
     TL.save();
   };
+
+  // Tài khoản của riêng tab này, để mở tab giảng viên cạnh tab sinh viên không bị lẫn.
+  // null = tab mới chưa đăng nhập: dùng tài khoản đăng nhập gần nhất. '' = đã đăng xuất.
+  function getTab() { try { return window.sessionStorage.getItem('tradelang.session'); } catch (e) { return null; } }
+  function setTab(id) { try { window.sessionStorage.setItem('tradelang.session', id); } catch (e) { /* bỏ qua */ } }
 
   TL.load();
 
@@ -78,8 +136,9 @@
 
   // ---------- Đăng nhập (giả lập, chỉ để demo) ----------
   TL.session = function () {
-    var id = TL.db.session;
-    return id ? TL.user(id) : null;
+    var tab = getTab(), id = tab === null ? TL.db.session : tab;
+    var u = id ? TL.user(id) : null;
+    return u && u.status === 'active' ? u : null; // bị khóa giữa chừng thì coi như đã đăng xuất
   };
   TL.home = function (role) {
     return { student: 'student/overview.html', teacher: 'teacher/overview.html', admin: 'admin/overview.html' }[role] || 'index.html';
@@ -89,13 +148,14 @@
     var u = null;
     TL.db.users.forEach(function (x) { if (x.email.toLowerCase() === email) u = x; });
     if (!u || u.pass !== pass) return { ok: false, error: 'Email hoặc mật khẩu chưa đúng.' };
-    if (u.status === 'locked') return { ok: false, error: 'Tài khoản này đang bị khóa. Liên hệ ' + TL.db.settings.email + ' để được mở lại.' };
+    if (u.status === 'locked') return { ok: false, error: 'Tài khoản này đang bị khóa.' + (u.lockReason ? ' Lý do: ' + u.lockReason + '.' : '') + ' Liên hệ ' + TL.db.settings.email + ' để được mở lại.' };
     if (u.status === 'pending') return { ok: false, error: 'Tài khoản đang chờ quản trị viên duyệt. Bạn sẽ đăng nhập được sau khi được duyệt.' };
+    setTab(u.id);
     TL.db.session = u.id;
     TL.save();
     return { ok: true, user: u };
   };
-  TL.logout = function () { TL.db.session = null; TL.save(); };
+  TL.logout = function () { setTab(''); TL.db.session = null; TL.save(); };
   TL.register = function (f) {
     var email = String(f.email || '').trim().toLowerCase();
     if (!TL.db.settings.allowRegister) return { ok: false, error: 'Hệ thống đang tạm đóng đăng ký tài khoản mới.' };
@@ -106,23 +166,48 @@
     var needApprove = f.role === 'teacher' && TL.db.settings.teacherNeedsApproval;
     var u = { id: TL.nextId('u-'), name: f.name.trim(), email: email, role: f.role === 'teacher' ? 'teacher' : 'student', status: needApprove ? 'pending' : 'active', created: TL.today(), pass: f.pass };
     TL.db.users.unshift(u);
-    if (!needApprove) TL.db.session = u.id;
+    if (!needApprove) { setTab(u.id); TL.db.session = u.id; }
     TL.save();
     return { ok: true, user: u, pending: needApprove };
   };
 
   // ---------- Tiến độ của một sinh viên ----------
+  // terms[id] = [số lần đúng, số lần sai, lần gần nhất đúng (1) / sai (0)], talk[id] = [đúng, sai] của hội thoại,
+  // kept = các level đã qua được giữ lại khi quản trị viên tăng điểm đạt, unknown = từ sinh viên tự bỏ đánh dấu
   TL.progress = function (uid) {
     var all = TL.db.progress;
-    if (!all[uid]) all[uid] = { learned: [], quiz: {}, dialogs: [], known: [], work: {} };
-    return all[uid];
+    var p = all[uid] = all[uid] || { learned: [], quiz: {}, dialogs: [], known: [], work: {} };
+    if (!p.terms) p.terms = {};
+    if (!p.talk) p.talk = {};
+    if (!p.kept) p.kept = {};
+    if (!p.unknown) p.unknown = [];
+    return p;
   };
+  function drop(list, x) { var i = list.indexOf(x); if (i >= 0) list.splice(i, 1); }
+  TL.markSeen = function (uid) { TL.progress(uid).seen = TL.today(); };
 
   TL.passScore = function () { return Number(TL.db.settings.passScore) || 50; };
   TL.quizKey = function (topic, level) { return topic + '-' + level; };
   TL.levelPassed = function (uid, topic, level) {
-    var s = TL.progress(uid).quiz[TL.quizKey(topic, level)];
-    return s !== undefined && s >= TL.passScore();
+    var p = TL.progress(uid), key = TL.quizKey(topic, level), s = p.quiz[key];
+    return !!p.kept[key] || (s !== undefined && s >= TL.passScore());
+  };
+  // Đổi điểm đạt: level ai đã qua thì giữ nguyên, chỉ bài kiểm tra sau này tính theo mức mới
+  TL.setPassScore = function (score) {
+    var old = TL.passScore();
+    Object.keys(TL.db.progress).forEach(function (uid) {
+      var p = TL.progress(uid);
+      Object.keys(p.quiz).forEach(function (k) { if (p.quiz[k] >= old) p.kept[k] = true; });
+    });
+    TL.db.settings.passScore = score;
+  };
+  // Số sinh viên có ít nhất một level đạt theo mức cũ nhưng dưới mức mới
+  TL.belowNewPass = function (score) {
+    var old = TL.passScore();
+    return Object.keys(TL.db.progress).filter(function (uid) {
+      var q = TL.db.progress[uid].quiz;
+      return Object.keys(q).some(function (k) { return q[k] >= old && q[k] < score; });
+    }).length;
   };
   // Level cao nhất đang mở của một chủ đề (1..3)
   TL.unlockedLevel = function (uid, topic) {
@@ -136,6 +221,9 @@
       return l.topic === topic && (level == null || l.level === level) && (includeDraft || l.published);
     }).sort(function (a, b) { return a.level - b.level || a.order - b.order; });
   };
+  // Bài học vừa tạo, chưa soạn văn bản mẫu: không cho xuất bản
+  TL.BLANK_TEXT = 'Nhập văn bản mẫu cho bài học này';
+  TL.lessonBlank = function (l) { return !l.text || !l.text.trim() || l.text.indexOf(TL.BLANK_TEXT) === 0; };
   TL.learnedIn = function (uid, topic, level) {
     var learned = TL.progress(uid).learned;
     return TL.lessonsOf(topic, level).filter(function (l) { return learned.indexOf(l.id) >= 0; });
@@ -151,14 +239,36 @@
     if (!total) return TL.topicDone(uid, topic) ? 100 : 0;
     return Math.round(TL.learnedIn(uid, topic).length / total * 100);
   };
+  // Từ đã thuộc = tự đánh dấu, hoặc lần kiểm tra gần nhất trả lời đúng, hoặc flashcard đã nhớ.
+  // Chỉ đọc bài thì chưa tính là thuộc.
   TL.knownTermIds = function (uid) {
-    var p = TL.progress(uid), set = {};
-    p.known.forEach(function (id) { set[id] = 1; });
-    p.learned.forEach(function (lid) {
-      var l = TL.lesson(lid);
-      if (l) l.termIds.forEach(function (id) { set[id] = 1; });
+    var p = TL.progress(uid), cards = p.cards || {};
+    return TL.db.terms.filter(function (t) {
+      if (p.unknown.indexOf(t.id) >= 0) return false;
+      return p.known.indexOf(t.id) >= 0 || (p.terms[t.id] && p.terms[t.id][2] === 1) || (cards[t.id] && cards[t.id].reps > 0);
+    }).map(function (t) { return t.id; });
+  };
+  TL.setKnown = function (uid, termId, known) {
+    var p = TL.progress(uid);
+    drop(p.known, termId); drop(p.unknown, termId);
+    (known ? p.known : p.unknown).push(termId);
+    TL.save();
+  };
+  // Ghi kết quả từng từ sau một lượt kiểm tra. right = { mã từ: true/false }
+  TL.recordTerms = function (uid, right) {
+    var p = TL.progress(uid);
+    Object.keys(right).forEach(function (id) {
+      var t = p.terms[id] || [0, 0, 0];
+      p.terms[id] = [t[0] + (right[id] ? 1 : 0), t[1] + (right[id] ? 0 : 1), right[id] ? 1 : 0];
+      drop(p.unknown, id);
+      if (!right[id]) TL.fc.fail(uid, id);
     });
-    return Object.keys(set).filter(function (id) { return TL.term(id); });
+    TL.markSeen(uid);
+  };
+  TL.recordTalk = function (uid, dialogId, right) {
+    var p = TL.progress(uid), t = p.talk[dialogId] || [0, 0];
+    p.talk[dialogId] = [t[0] + (right ? 1 : 0), t[1] + (right ? 0 : 1)];
+    TL.markSeen(uid);
   };
 
   // Bài học tiếp theo nên học: bài chưa học đầu tiên ở level đã mở
@@ -172,35 +282,64 @@
     return null;
   };
 
+  // Bài kế tiếp trong cùng chủ đề (null nếu đây là bài cuối)
+  TL.lessonAfter = function (l) {
+    var list = TL.lessonsOf(l.topic);
+    return list[list.indexOf(l) + 1] || null;
+  };
+  // Chú thích để tô vàng = chú thích giảng viên viết + thuật ngữ đã gắn vào bài (lấy nghĩa từ glossary)
+  TL.notesOf = function (l) {
+    var has = {};
+    l.notes.forEach(function (n) { has[n.term.toLowerCase()] = 1; });
+    return l.notes.concat(l.termIds.map(TL.term).filter(function (t) { return t && !has[t.en.toLowerCase()]; })
+      .map(function (t) { return { term: t.en, note: t.vi, termId: t.id }; }));
+  };
+  // Có nguyên từ (kể cả số nhiều thêm s/es) trong đoạn văn không. "CIF" không khớp với "specific".
+  TL.wordRe = function (words, flags) {
+    var list = words.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+    return new RegExp('(^|[^A-Za-z])(' + list.join('|') + ')(?=(?:e?s)?(?:[^A-Za-z]|$))', flags);
+  };
+  TL.hasWord = function (text, word) { return TL.wordRe([word], 'i').test(text); };
+  // Gắn vào bài mọi thuật ngữ cùng chủ đề có mặt trong văn bản. Trả về số từ vừa gắn.
+  TL.attachTerms = function (l) {
+    var found = TL.db.terms.filter(function (t) {
+      return t.topic === l.topic && l.termIds.indexOf(t.id) < 0 && TL.hasWord(l.text, t.en);
+    });
+    found.forEach(function (t) { l.termIds.push(t.id); });
+    return found.length;
+  };
+
+  // ---------- Tìm kiếm ----------
+  // Bỏ dấu và chữ hoa ở cả hai vế: gõ "hoa don" vẫn ra "hóa đơn"
+  TL.fold = function (s) { return TL.noAccent(s == null ? '' : s).toLowerCase().trim().replace(/\s+/g, ' '); };
+  TL.matches = function (text, q) { return TL.fold(text).indexOf(TL.fold(q)) >= 0; };
+
   // ---------- Bài kiểm tra từ vựng (tự sinh từ danh sách thuật ngữ) ----------
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h >>> 0; }
-  TL.quizQuestions = function (topic, level) {
-    var pool = TL.db.terms.filter(function (t) { return t.topic === topic && t.level === level; });
-    var others = TL.db.terms;
-    var r = TL.rng(hash(topic + level));
-    function pick(correct, field) {
-      var cands = others.filter(function (t) { return t[field] !== correct[field]; });
-      var chosen = [];
-      while (chosen.length < 3 && cands.length) {
-        var i = Math.floor(r() * cands.length);
-        chosen.push(cands.splice(i, 1)[0][field]);
-      }
-      var opts = chosen.concat([correct[field]]);
-      for (var k = opts.length - 1; k > 0; k--) {
-        var j = Math.floor(r() * (k + 1)), tmp = opts[k]; opts[k] = opts[j]; opts[j] = tmp;
-      }
-      return { options: opts, answer: opts.indexOf(correct[field]) };
+  function shuffle(list, r) {
+    for (var k = list.length - 1; k > 0; k--) {
+      var j = Math.floor(r() * (k + 1)), tmp = list[k]; list[k] = list[j]; list[j] = tmp;
     }
-    var qs = [];
-    pool.forEach(function (t) {
-      var o = pick(t, 'vi');
-      qs.push({ text: 'Từ "' + t.en + '" nghĩa là gì?', options: o.options, answer: o.answer });
-    });
-    pool.slice(0, 4).forEach(function (t) {
-      var o = pick(t, 'en');
-      qs.push({ text: '"' + t.vi + '" trong tiếng Anh là gì?', options: o.options, answer: o.answer });
-    });
-    return qs;
+    return list;
+  }
+  TL.newSeed = function () { return Math.floor(Math.random() * 4294967296); };
+  // seed khác nhau thì câu hỏi, đáp án nhiễu và thứ tự đều khác. Không truyền seed: luôn ra cùng một đề.
+  TL.quizQuestions = function (topic, level, seed) {
+    var pool = TL.db.terms.filter(function (t) { return t.topic === topic && t.level === level; });
+    var r = TL.rng(seed === undefined ? hash(topic + level) : seed);
+    function make(t, field, text) {
+      var seen = {}, wrong = [];
+      seen[t[field]] = 1;
+      shuffle(TL.db.terms.slice(), r).forEach(function (x) {
+        if (wrong.length < 3 && !seen[x[field]]) { seen[x[field]] = 1; wrong.push(x[field]); }
+      });
+      var opts = shuffle(wrong.concat([t[field]]), r);
+      return { term: t.id, text: text, options: opts, answer: opts.indexOf(t[field]) };
+    }
+    var qs = pool.map(function (t) { return make(t, 'vi', 'Từ "' + t.en + '" nghĩa là gì?'); });
+    var reverse = seed === undefined ? pool : shuffle(pool.slice(), r);
+    reverse.slice(0, 4).forEach(function (t) { qs.push(make(t, 'en', '"' + t.vi + '" trong tiếng Anh là gì?')); });
+    return seed === undefined ? qs : shuffle(qs, r);
   };
 
   // ---------- Hội thoại ----------
@@ -208,19 +347,27 @@
     var text = d.turns.map(function (t) { return t.en; }).join(' ').toLowerCase();
     return TL.db.terms.filter(function (t) { return text.indexOf(t.en.toLowerCase()) >= 0; });
   };
-  TL.wrongReplies = ['I do not know your name.', 'The invoice is on the table.', 'My cat likes fish.',
-    'See you at the zoo.', 'The meeting room is green.', 'I am sorry, it is raining today.'];
-  // 3 lựa chọn cho một lượt của người mua (1 đúng + 2 sai), thứ tự cố định theo hội thoại
-  TL.dialogChoices = function (d, turnIndex) {
-    var r = TL.rng(hash(d.id + turnIndex));
-    var wrong = TL.wrongReplies.slice(), picked = [];
-    while (picked.length < 2) picked.push(wrong.splice(Math.floor(r() * wrong.length), 1)[0]);
-    var correct = d.turns[turnIndex].en;
-    var opts = picked.concat([correct]);
-    for (var k = opts.length - 1; k > 0; k--) {
-      var j = Math.floor(r() * (k + 1)), tmp = opts[k]; opts[k] = opts[j]; opts[j] = tmp;
+  // Câu nhiễu lấy từ lời người mua trong hội thoại khác cùng chủ đề, để phải đọc hiểu mới chọn được.
+  // Bỏ các câu chung chung (cảm ơn, đồng ý...) vì đặt ở đâu cũng có thể đúng.
+  var GENERIC = /^(thank|yes|no|of course|great|perfect|agreed|hello|that (sounds|is)|i am sorry)\b/i;
+  function wrongLines(d, correct) {
+    function lines(list) {
+      var out = [];
+      list.forEach(function (x) {
+        x.turns.forEach(function (t) { if (t.r === 'B' && t.en !== correct && !GENERIC.test(t.en) && out.indexOf(t.en) < 0) out.push(t.en); });
+      });
+      return out;
     }
-    return opts;
+    var others = TL.db.dialogs.filter(function (x) { return x.id !== d.id; });
+    return [lines(others.filter(function (x) { return x.topic === d.topic; })), lines([d]), lines(others)];
+  }
+  // 3 lựa chọn cho một lượt của người mua (1 đúng + 2 sai). seed đổi thì đổi câu nhiễu và thứ tự.
+  TL.dialogChoices = function (d, turnIndex, seed) {
+    var r = TL.rng(hash(d.id + turnIndex) + (seed || 0)), correct = d.turns[turnIndex].en, picked = [];
+    wrongLines(d, correct).forEach(function (group) {
+      shuffle(group, r).forEach(function (x) { if (picked.length < 2 && picked.indexOf(x) < 0) picked.push(x); });
+    });
+    return shuffle(picked.concat([correct]), r);
   };
 
   // ---------- Bài tập ----------
@@ -247,18 +394,36 @@
     if (s) return s.score === null || s.score === undefined ? 'submitted' : 'graded';
     return TL.progress(uid).work[a.id] ? 'draft' : 'todo';
   };
+  // Bài tập còn phải nộp: đang giao, level đã mở, chưa nộp. Hạn gần nhất lên đầu.
+  TL.todoWork = function (uid) {
+    return TL.db.assignments.filter(function (a) {
+      var ws = TL.workStatus(uid, a);
+      return a.published && a.level <= TL.unlockedLevel(uid, a.topic) && (ws === 'todo' || ws === 'draft');
+    }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
+  };
   TL.submitWork = function (uid, a, answers) {
     var u = TL.user(uid);
     var s = { id: TL.nextId('s-'), assignmentId: a.id, userId: uid, studentName: u.name, at: TL.nowIso(), score: null, feedback: '', answers: answers, auto: TL.autoScore(a, answers) };
     TL.db.submissions.unshift(s);
-    a.classSubmitted = (a.classSubmitted || 0) + 1;
     delete TL.progress(uid).work[a.id];
+    TL.markSeen(uid);
     TL.save();
     return s;
   };
-  TL.pendingCount = function () {
-    return TL.db.submissions.filter(function (s) { return s.score === null || s.score === undefined; }).length;
+  TL.isPending = function (s) { return s.score === null || s.score === undefined; };
+  TL.pendingCount = function (aid) { // không truyền aid: đếm cả lớp
+    return TL.db.submissions.filter(function (s) { return TL.isPending(s) && (!aid || s.assignmentId === aid); }).length;
   };
+  TL.students = function () { return TL.db.users.filter(function (u) { return u.role === 'student'; }); };
+  // Chia lớp thành đã nộp / chưa nộp một bài tập
+  TL.whoSubmitted = function (aid) {
+    var done = {};
+    TL.db.submissions.forEach(function (s) { if (s.assignmentId === aid) done[s.userId] = 1; });
+    var all = TL.students();
+    return { yes: all.filter(function (u) { return done[u.id]; }), no: all.filter(function (u) { return !done[u.id]; }) };
+  };
+  // Nộp sau ngày hạn (hạn tính hết ngày)
+  TL.isLate = function (s, a) { return !!a && s.at.slice(0, 10) > a.due; };
 
   // ---------- Thống kê sinh viên ----------
   TL.studentStats = function (uid) {
@@ -283,9 +448,17 @@
     return Math.round(sum / graded.length * 100);
   };
 
+  // ---------- Nhật ký thao tác của quản trị viên ----------
+  TL.log = function (by, action, target, note) {
+    if (!TL.db.logs) TL.db.logs = [];
+    TL.db.logs.unshift({ id: TL.nextId('log-'), at: TL.nowIso(), by: by.name, action: action, target: target || '', note: note || '' });
+    TL.db.logs.length = Math.min(TL.db.logs.length, 200); // chỉ giữ 200 dòng gần nhất
+  };
+
   // ---------- Flashcard: lặp lại ngắt quãng (4 mức đánh giá, hiện thời gian ôn lại kế tiếp) ----------
   // Mỗi thẻ (1 thuật ngữ / 1 sinh viên) lưu: ivl = khoảng cách ôn kế tiếp (phút), due = mốc đến hạn (ms),
-  // ease = hệ số giãn cách, reps = số lần nhớ liên tiếp (0 = đang học lại), lapses = số lần quên.
+  // ease = hệ số giãn cách, reps = số lần nhớ liên tiếp (0 = đang học lại), lapses = số lần quên sau khi đã nhớ,
+  // miss = tổng số lần quên (cả lúc mới học và khi sai trong bài kiểm tra), first = ngày học thẻ này lần đầu.
   var MIN_DAY = 1440, MATURE_DAYS = 21;
   TL.fc = {
     GRADES: [
@@ -295,10 +468,49 @@
       { key: 'easy', label: 'Nhớ dễ dàng', hint: 'Nhớ ngay' }
     ],
     store: function (uid) { var p = TL.progress(uid); if (!p.cards) p.cards = {}; return p.cards; },
+    // Cách học sinh viên chọn: số thẻ mới mỗi ngày, gõ từ hay lật thẻ
+    PER_DAY: [5, 10, 20, 30],
+    settings: function (uid) { var p = TL.progress(uid); if (!p.fcSet) p.fcSet = { perDay: 10, type: 'type' }; return p.fcSet; },
+    // Hôm nay còn được học thêm bao nhiêu thẻ mới (tính theo ngày, không theo lượt)
+    newLeft: function (uid) {
+      var cards = TL.fc.store(uid), today = TL.today();
+      var done = Object.keys(cards).filter(function (id) { return cards[id].first === today; }).length;
+      return Math.max(0, TL.fc.settings(uid).perDay - done);
+    },
+    // Mốc đến hạn thật: thẻ hẹn theo ngày thì đến hạn từ 0 giờ ngày đó, để tối học hôm nay sáng mai vẫn ôn được
+    dueAt: function (card) {
+      if (card.ivl < MIN_DAY) return card.due;
+      var d = new Date(card.due); d.setHours(0, 0, 0, 0);
+      return d.getTime();
+    },
+    // Ôn sớm: thẻ đang nhớ mà chưa đến hạn. Nhớ được thì giữ nguyên lịch, vì chưa kịp quên nên chưa chứng minh được gì
+    isEarly: function (card, now) { return !!card && card.reps > 0 && TL.fc.dueAt(card) > (now || Date.now()); },
+    // Từ khó: quên từ 3 lần. Nhớ đúng hạn 3 lần liên tiếp thì ra khỏi nhóm
+    missOf: function (card) { return card.miss || card.lapses || 0; }, // thẻ lưu từ bản cũ chỉ có lapses
+    isHard: function (card) { return !!card && TL.fc.missOf(card) >= 3 && card.reps < 3; },
+    // Sai trong bài kiểm tra: đưa thẻ vào lượt ôn hôm nay (chưa có thẻ thì tạo, không tính vào thẻ mới trong ngày)
+    fail: function (uid, termId, now) {
+      var cards = TL.fc.store(uid);
+      cards[termId] = TL.fc.next(cards[termId], 0, now);
+      cards[termId].due = now || Date.now();
+    },
+    // Số thẻ phải ôn trong 7 ngày, bắt đầu từ hôm nay (hôm nay gồm cả thẻ quá hạn)
+    forecast: function (uid, terms, now) {
+      var cards = TL.fc.store(uid), start = new Date(now || Date.now()), days = [0, 0, 0, 0, 0, 0, 0];
+      start.setHours(0, 0, 0, 0);
+      terms.forEach(function (t) {
+        if (!cards[t.id]) return;
+        var i = Math.max(0, Math.floor((TL.fc.dueAt(cards[t.id]) - start) / 86400000));
+        if (i < 7) days[i]++;
+      });
+      return days;
+    },
     // Tính trạng thái thẻ sau khi chấm (không ghi đè thẻ cũ): trả về thẻ mới
     next: function (card, grade, now) {
       var c = card ? JSON.parse(JSON.stringify(card)) : { ease: 2.5, ivl: 0, reps: 0, lapses: 0, relearn: 0 };
       var days = function (d) { return Math.max(1, Math.round(d)) * MIN_DAY; };
+      if (grade === 0) c.miss = TL.fc.missOf(c) + 1;
+      if (grade > 0 && TL.fc.isEarly(card, now)) { c.last = now || Date.now(); return c; }
       if (c.reps === 0) {                       // thẻ mới hoặc đang học lại
         var back = c.relearn || MIN_DAY;        // sau khi quên, quay lại với khoảng cách đã rút ngắn
         if (grade === 0) { c.ivl = 1; }
@@ -314,7 +526,8 @@
         } else if (grade === 2) {
           c.ivl = days(base * c.ease / MIN_DAY); c.reps++;
         } else {
-          c.ivl = days(base * c.ease * 1.3 / MIN_DAY); c.reps++; c.ease = Math.min(3, c.ease + 0.15);
+          c.ivl = Math.max(days(base * c.ease * 1.3 / MIN_DAY), days(base * c.ease / MIN_DAY) + MIN_DAY); // luôn xa hơn "Nhớ nhưng khó"
+          c.reps++; c.ease = Math.min(3, c.ease + 0.15);
         }
       }
       c.due = (now || Date.now()) + c.ivl * 60000;
@@ -322,11 +535,11 @@
       return c;
     },
     // Khoảng cách (phút) của cả 4 nút, để hiện cạnh từng nút
-    preview: function (card, now) { return [0, 1, 2, 3].map(function (g) { return TL.fc.next(card, g, now).ivl; }); },
+    preview: function (card, now) { now = now || Date.now(); return [0, 1, 2, 3].map(function (g) { return Math.round((TL.fc.next(card, g, now).due - now) / 60000); }); },
     fmt: function (min) {
       if (min < 1) return '<1 phút';
       if (min < 60) return Math.round(min) + ' phút';
-      if (min < MIN_DAY) return Math.round(min / 60) + ' giờ';
+      if (min < MIN_DAY - 30) return Math.round(min / 60) + ' giờ';
       var d = Math.round(min / MIN_DAY);
       if (d < 30) return d + ' ngày';
       if (d < 365) return Math.round(d / 30) + ' tháng';
@@ -335,16 +548,30 @@
     // Phân loại: new | due | learning | mature
     state: function (card, now) {
       if (!card) return 'new';
-      if (card.due <= (now || Date.now())) return 'due';
+      if (TL.fc.dueAt(card) <= (now || Date.now())) return 'due';
       return card.ivl >= MATURE_DAYS * MIN_DAY ? 'mature' : 'learning';
     },
     answer: function (uid, termId, grade, now) {
-      var cards = TL.fc.store(uid);
+      var cards = TL.fc.store(uid), isNew = !cards[termId];
       cards[termId] = TL.fc.next(cards[termId], grade, now);
+      if (isNew) cards[termId].first = TL.today();
       TL.save();
       return cards[termId];
     }
   };
+  // Mức nhớ của 1 từ, dùng làm nhãn ở trang Thuật ngữ: [chữ, màu nhãn]
+  TL.memoryOf = function (uid, termId, known) {
+    var p = TL.progress(uid), card = (p.cards || {})[termId], st = TL.fc.state(card);
+    if (st === 'due') return ['Cần ôn', 'warn'];
+    if (known) return st === 'mature' ? ['Vững', 'ok'] : ['Đã thuộc', 'ok'];
+    return card || p.terms[termId] ? ['Đang học', 'info'] : ['Mới', ''];
+  };
+  // Số thẻ đến hạn ôn, chỉ tính từ còn trong glossary và level đang mở
+  TL.dueCards = function (uid) {
+    var cards = TL.fc.store(uid), now = Date.now();
+    return TL.db.terms.filter(function (t) {
+      return cards[t.id] && t.level <= TL.unlockedLevel(uid, t.topic) && TL.fc.state(cards[t.id], now) === 'due';
+    }).length;
+  };
 
-  // Chỉ chạy được trên cùng một tab: nếu mở TradeLang ở tab khác và đổi dữ liệu, tải lại trang để thấy.
 })();

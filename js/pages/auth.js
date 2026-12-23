@@ -1,42 +1,53 @@
-/* Đăng nhập và đăng ký (dùng chung một file, phân biệt bằng data-page) */
+/* Đăng nhập (pages/login.html) và Đăng ký (pages/register.html).
+   Form viết sẵn trong HTML; file này chỉ kiểm tra dữ liệu và gọi TL.login / TL.register.
+   4 trạng thái: Đang tải, Lỗi (đọc dữ liệu hỏng), Rỗng (login: chưa có tài khoản;
+   register: quản trị viên đang đóng đăng ký), Thành công (hiện form). */
 (function () {
-  var page = document.body.dataset.page;
-  var s = TL.db.settings;
-  var app = document.getElementById('auth');
+  var loginForm = document.getElementById('form-login');
+  var registerForm = document.getElementById('form-register');
 
-  function brand() {
-    return '<a class="brand" href="index.html"><span class="logo">T</span><span class="brand-name">' + TL.esc(s.name) + '</span></a>';
-  }
+  // Chỉ chấp nhận ?next= là trang nội bộ đúng vai trò, tránh bị chuyển hướng ra trang lạ
   function goAfter(user) {
     var next = new URLSearchParams(location.search).get('next') || '';
-    // chỉ chấp nhận đường dẫn nội bộ đúng vai trò, tránh chuyển hướng ra ngoài
     var ok = /^(student|teacher|admin)\/[a-z-]+\.html(\?[\w=&%-]*)?$/.test(next) && next.indexOf(user.role + '/') === 0;
     location.href = ok ? next : TL.home(user.role);
   }
+  function showError(form, msg) { form.querySelector('[data-err]').textContent = msg; }
 
-  if (page === 'login') {
-    document.title = 'Đăng nhập · ' + s.name;
-    var demos = [['u-an', 'Sinh viên'], ['u-trong', 'Giảng viên'], ['u-admin', 'Quản trị viên']].map(function (d) {
-      var u = TL.user(d[0]);
-      return u ? '<button type="button" data-demo="' + u.id + '"><span><strong>' + d[1] + '</strong><br><span class="small muted">' + TL.esc(u.name) + '</span></span><span class="small muted">' + TL.esc(u.email) + '</span></button>' : '';
-    }).join('');
-    app.innerHTML = '<div class="auth-card">' + brand() + '<div><h1>Đăng nhập</h1><p class="muted mt-s">Chưa có tài khoản? <a href="register.html">Đăng ký miễn phí</a></p></div>' +
-      '<form id="f" class="stack tight" novalidate><div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="ten@example.com"></div>' +
-      '<div class="field"><label for="pass">Mật khẩu</label><input id="pass" type="password" autocomplete="current-password"></div>' +
-      '<div class="err" id="err" role="alert"></div><button class="btn primary block" type="submit">Đăng nhập</button></form>' +
-      '<div><p class="label-s">Tài khoản mẫu để dùng thử (mật khẩu 123456)</p><div class="demo-accounts mt-s">' + demos + '</div></div>' +
-      '<p class="small muted"><button type="button" class="link" id="reset">Đặt lại dữ liệu mẫu</button> · <a href="index.html">Về trang chủ</a></p></div>';
-    var email = document.getElementById('email'), pass = document.getElementById('pass'), err = document.getElementById('err');
-    document.getElementById('f').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var r = TL.login(email.value, pass.value);
-      if (!r.ok) { err.textContent = r.error; return; }
-      goAfter(r.user);
+  // ---------- Đăng nhập ----------
+  if (loginForm) {
+    var DEMOS = [['u-an', 'Sinh viên'], ['u-trong', 'Giảng viên'], ['u-admin', 'Quản trị viên']];
+
+    TL.page({
+      isEmpty: function () { return TL.db.users.length === 0; },
+      render: function () {
+        var buttons = DEMOS.map(function (d) {
+          var u = TL.user(d[0]);
+          if (!u) return null;
+          var btn = TL.fromTemplate('tpl-demo', { role: d[1], name: u.name });
+          btn.dataset.demo = u.id;
+          return btn;
+        }).filter(Boolean);
+        TL.fillList(document.getElementById('demo-list'), buttons);
+        document.getElementById('support-email').textContent = TL.db.settings.email;
+      }
     });
-    TL.on(app, 'click', '[data-demo]', function (b) {
-      var u = TL.user(b.dataset.demo);
-      email.value = u.email; pass.value = u.pass; err.textContent = '';
-      document.querySelector('#f button[type=submit]').focus();
+
+    function login(email, pass) {
+      var r = TL.login(email, pass);
+      if (!r.ok) { showError(loginForm, r.error); return; } // sai mật khẩu, bị khóa, chờ duyệt
+      goAfter(r.user);
+    }
+    loginForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      login(loginForm.elements.email.value, loginForm.elements.pass.value);
+    });
+    // Bấm 1 tài khoản mẫu: đăng nhập luôn vào đúng vai (gắn 1 lần cho cả danh sách)
+    document.getElementById('demo-list').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-demo]');
+      if (!btn) return;
+      var u = TL.user(btn.dataset.demo);
+      login(u.email, u.pass);
     });
     document.getElementById('reset').addEventListener('click', function () {
       TL.confirm({ title: 'Đặt lại dữ liệu mẫu?', message: 'Mọi thay đổi bạn đã làm trên trình duyệt này (tài khoản, bài tập, điểm...) sẽ bị xóa.', ok: 'Đặt lại', danger: true }).then(function (yes) {
@@ -45,26 +56,26 @@
     });
   }
 
-  if (page === 'register') {
-    document.title = 'Đăng ký · ' + s.name;
-    if (!s.allowRegister) {
-      app.innerHTML = '<div class="auth-card">' + brand() + TL.stateBox('!', 'Đang tạm đóng đăng ký', 'Liên hệ ' + s.email + ' nếu bạn cần tài khoản.', '<a class="btn" href="login.html">Đăng nhập</a>') + '</div>';
-      return;
-    }
-    app.innerHTML = '<div class="auth-card">' + brand() + '<div><h1>Đăng ký miễn phí</h1><p class="muted mt-s">Đã có tài khoản? <a href="login.html">Đăng nhập</a></p></div>' +
-      '<form id="f" class="stack tight" novalidate>' +
-      '<div class="field"><label for="name">Họ và tên</label><input id="name" type="text" autocomplete="name"></div>' +
-      '<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="ten@example.com"></div>' +
-      '<div class="field"><label for="pass">Mật khẩu</label><input id="pass" type="password" autocomplete="new-password"><span class="hint">Ít nhất 6 ký tự.</span></div>' +
-      '<div class="field"><label for="role">Bạn đăng ký với vai trò</label><select id="role"><option value="student">Sinh viên</option><option value="teacher">Giảng viên' +
-      (s.teacherNeedsApproval ? ' (cần quản trị viên duyệt)' : '') + '</option></select></div>' +
-      '<div class="err" id="err" role="alert"></div><button class="btn primary block" type="submit">Tạo tài khoản</button></form></div>';
-    document.getElementById('f').addEventListener('submit', function (e) {
+  // ---------- Đăng ký ----------
+  if (registerForm) {
+    TL.page({
+      isEmpty: function () { return !TL.db.settings.allowRegister; },
+      render: function () {
+        if (TL.db.settings.teacherNeedsApproval) {
+          registerForm.elements.role.querySelector('[value=teacher]').textContent = 'Giảng viên (cần quản trị viên duyệt)';
+        }
+      }
+    });
+    document.getElementById('admin-email').textContent = TL.db.settings.email;
+
+    registerForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      var r = TL.register({ name: document.getElementById('name').value, email: document.getElementById('email').value, pass: document.getElementById('pass').value, role: document.getElementById('role').value });
-      if (!r.ok) { document.getElementById('err').textContent = r.error; return; }
+      var f = registerForm; // dùng f.elements.name vì f.name là thuộc tính tên của chính form
+      var r = TL.register({ name: f.elements.name.value, email: f.elements.email.value, pass: f.elements.pass.value, role: f.elements.role.value });
+      if (!r.ok) { showError(f, r.error); return; }
       if (r.pending) {
-        app.innerHTML = '<div class="auth-card">' + brand() + TL.stateBox('✓', 'Đã gửi đăng ký', 'Quản trị viên sẽ duyệt tài khoản giảng viên của bạn. Sau khi được duyệt bạn đăng nhập được ngay.', '<a class="btn primary" href="login.html">Về trang đăng nhập</a>') + '</div>';
+        TL.showState('none'); // ẩn cả 4 khối
+        document.getElementById('register-done').hidden = false;
       } else {
         location.href = TL.home(r.user.role);
       }

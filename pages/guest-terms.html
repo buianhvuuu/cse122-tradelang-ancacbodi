@@ -5,36 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Xem thử thuật ngữ · TradeLang</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/responsive.css">
-  <script src="../js/guest-student-state.js" defer></script>
 </head>
-<body>
+<body data-area="guest" data-root="">
+  <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu">&#9776;</button>
-    <a class="brand" href="index.html">
-      <span class="logo">T</span>
-      <span class="brand-name">TradeLang</span>
-    </a>
-    <span class="role-tag">Khách</span>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
+    <a class="brand" href="index.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
+    <span class="role-tag">KHÁCH</span>
     <div class="topbar-right">
-      <a class="btn" href="login.html">Đăng nhập</a>
-      <a class="btn primary" href="register.html">Đăng ký</a>
+      <!-- Chưa đăng nhập: hiện 2 nút. Đã đăng nhập: page.js ẩn 2 nút, hiện tên -->
+      <a class="btn" href="login.html" data-guest-only>Đăng nhập</a>
+      <a class="btn primary" href="register.html" data-guest-only>Đăng ký</a>
+      <div class="who" data-user-only hidden>
+        <div class="who-text"><strong data-user-name></strong><span data-user-role></span></div>
+        <span class="avatar" aria-hidden="true" data-user-initials></span>
+      </div>
     </div>
   </header>
 
   <div class="shell">
+    <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
-        <a href="index.html">Trang chủ</a>
-        <a href="guest-terms.html" class="on" aria-current="page">Xem thử thuật ngữ</a>
-        <a href="guest-dialog.html">Xem thử hội thoại</a>
+        <a href="index.html"><span class="ico i-home" aria-hidden="true"></span>Trang chủ</a>
+        <a href="guest-terms.html" class="on" aria-current="page"><span class="ico i-term" aria-hidden="true"></span>Xem thử thuật ngữ</a>
+        <a href="guest-dialog.html"><span class="ico i-chat" aria-hidden="true"></span>Xem thử hội thoại</a>
       </nav>
+      <button type="button" class="logout" data-act="logout" data-user-only hidden><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
     <main class="content" id="main">
-      <div class="crumb">Khách &nbsp;/&nbsp; Xem thử thuật ngữ</div>
-
+      <nav class="crumb" aria-label="Đường dẫn">Khách &nbsp;/&nbsp; Xem thử thuật ngữ</nav>
+      <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
       <div class="page-head">
         <div>
           <h1>Xem thử thuật ngữ</h1>
@@ -42,70 +47,68 @@
         </div>
       </div>
 
-      <!-- Trạng thái Thành công -->
-      <section data-state="success">
-        <div class="grid g3">
-          <article class="card term">
-            <h3>invoice</h3>
-            <p><strong>hóa đơn</strong></p>
-            <p class="muted small">Please send the invoice by Friday.</p>
-          </article>
-          <article class="card term">
-            <h3>quotation</h3>
-            <p><strong>báo giá</strong></p>
-            <p class="muted small">We will send you a quotation today.</p>
-          </article>
-          <article class="card term">
-            <h3>shipment</h3>
-            <p><strong>lô hàng</strong></p>
-            <p class="muted small">The shipment arrives next week.</p>
-          </article>
+      <!-- Trạng thái 1: Đang tải (khung xương) -->
+      <section class="card" data-state="loading" aria-label="Đang tải dữ liệu">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <p class="muted text-center">Đang tải thuật ngữ mẫu...</p>
+      </section>
 
-          <article class="card locked">
-            <p class="muted">&#128274; Đăng nhập để xem thuật ngữ này</p>
-          </article>
-          <article class="card locked">
-            <p class="muted">&#128274; Đăng nhập để xem thuật ngữ này</p>
-          </article>
-          <article class="card locked">
-            <p class="muted">&#128274; Đăng nhập để xem thuật ngữ này</p>
-          </article>
+      <!-- Trạng thái 2: Rỗng -->
+      <section class="card state" data-state="empty" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
+        <h2>Chưa có thuật ngữ mẫu</h2>
+        <p class="muted">Giảng viên chưa thêm thuật ngữ nào. Bạn quay lại sau nhé.</p>
+        
+      </section>
+
+      <!-- Trạng thái 3: Lỗi -->
+      <section class="card state bad" data-state="error" role="alert" hidden>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
+        <h2>Không tải được dữ liệu</h2>
+        <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
+        <button type="button" class="btn primary" data-retry>Thử lại</button>
+      </section>
+
+      <!-- Trạng thái 4: Thành công -->
+      <div data-state="success" hidden>
+        <section class="grid g3" id="term-list" aria-label="Thuật ngữ mẫu"></section>
+        <div class="grid g3 mt" data-guest-only>
+          <p class="lock-card"><span class="ico i-lock" aria-hidden="true"></span> Đăng nhập để xem thuật ngữ này</p>
+          <p class="lock-card"><span class="ico i-lock" aria-hidden="true"></span> Đăng nhập để xem thuật ngữ này</p>
+          <p class="lock-card"><span class="ico i-lock" aria-hidden="true"></span> Đăng nhập để xem thuật ngữ này</p>
         </div>
 
-        <section class="card cta-box mt">
+      <!-- Lời mời đăng ký (chỉ hiện khi chưa đăng nhập) -->
+      <section class="card mt" data-guest-only>
+        <div class="card-head m0">
           <div>
-            <h3>Muốn xem đủ 72 thuật ngữ?</h3>
-            <p class="muted">Đăng ký tài khoản miễn phí để tra cứu, lọc theo chủ đề và làm bài kiểm tra.</p>
+            <h2>Muốn xem đủ <span id="term-total">0</span> thuật ngữ?</h2>
+            <p class="muted mt-s">Đăng ký tài khoản miễn phí để tra cứu, lọc theo chủ đề và làm bài kiểm tra.</p>
           </div>
           <div class="row">
             <a class="btn primary" href="register.html">Đăng ký miễn phí</a>
             <a class="btn" href="login.html">Đăng nhập</a>
           </div>
-        </section>
+        </div>
       </section>
+      </div>
 
-      <!-- Trạng thái Đang tải -->
-      <section class="state loading" data-state="loading" hidden>
-        <div class="state-icon" aria-hidden="true">&#9203;</div>
-        <h3>Đang tải thuật ngữ mẫu...</h3>
-        <p class="muted">Hệ thống đang lấy danh sách thuật ngữ xem thử cho khách.</p>
-      </section>
-
-      <!-- Trạng thái Rỗng -->
-      <section class="state empty" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">&#128237;</div>
-        <h3>Chưa có thuật ngữ mẫu</h3>
-        <p class="muted">Hiện chưa có thuật ngữ nào được mở khóa cho chế độ xem thử.</p>
-      </section>
-
-      <!-- Trạng thái Lỗi -->
-      <section class="state error" data-state="error" hidden>
-        <div class="state-icon" aria-hidden="true">&#9888;&#65039;</div>
-        <h3>Không thể tải danh sách thuật ngữ</h3>
-        <p class="muted">Đã xảy ra sự cố khi tải dữ liệu thuật ngữ mẫu. Vui lòng thử lại.</p>
-        <button type="button" class="btn primary" data-retry>Thử lại</button>
-      </section>
+      <!-- Mẫu 1 thẻ thuật ngữ: JS nhân bản và điền chữ -->
+      <template id="tpl-term">
+        <article class="card term-card">
+          <h2 class="en" data-f="en"></h2>
+          <div><span class="ipa" data-f="ipa"></span> <button type="button" class="say" data-say aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button></div>
+          <p data-f="vi"></p>
+          <p class="ex" data-f="ex"></p>
+        </article>
+      </template>
     </main>
   </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/page.js"></script>
+  <script src="../js/pages/guest-terms.js"></script>
 </body>
 </html>
