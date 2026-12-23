@@ -1,57 +1,158 @@
-/* Sinh viên: làm và nộp một bài tập */
-TL.boot(function (main, user) {
+/* Sinh viên: làm và nộp một bài tập (assignment.html?id=...).
+   Khung trang + mẫu câu hỏi ở pages/student/assignment.html */
+(function () {
   var a = TL.assignment(new URLSearchParams(location.search).get('id'));
-  if (!a || !a.published) { main.innerHTML = TL.stateBox('?', 'Không tìm thấy bài tập', 'Bài tập không tồn tại hoặc giảng viên chưa giao.', '<a class="btn primary" href="assignments.html">Về danh sách bài tập</a>'); return; }
-  if (a.level > TL.unlockedLevel(user.id, a.topic)) { main.innerHTML = TL.stateBox('▣', 'Level này đang khóa', 'Đạt bài kiểm tra Level ' + (a.level - 1) + ' để làm bài tập này.', '<a class="btn primary" href="assignments.html">Về danh sách bài tập</a>'); return; }
+  var user, p, sub, answers, total;
+  var form = document.getElementById('form-work');
 
-  var p = TL.progress(user.id), sub = TL.submissionOf(user.id, a.id);
-  var answers = sub ? sub.answers || {} : (p.work[a.id] || {});
-  var total = TL.totalPoints(a);
-
-  function qHtml(q, i) {
-    var v = answers[q.id], dis = sub ? ' disabled' : '', body = '';
-    if (q.kind === 'mcq') {
-      body = '<div class="opts">' + q.options.map(function (o, k) {
-        var cls = String(v) === String(k) ? 'sel' : '';
-        if (sub && sub.score !== null && Number(q.answer) === k) cls += ' ok';
-        return '<button class="opt ' + cls + '" data-q="' + q.id + '" data-v="' + k + '"' + dis + '><span class="key">' + (String(v) === String(k) ? '●' : '○') + '</span>' + TL.esc(o) + '</button>';
-      }).join('') + '</div>';
-    } else if (q.kind === 'fill') {
-      body = '<div class="field"><label for="f-' + q.id + '">Đáp án của bạn</label><input id="f-' + q.id + '" type="text" data-f="' + q.id + '" value="' + TL.esc(v || '') + '"' + dis + '></div>';
-    } else {
-      body = (q.items ? '<div class="order-items">' + q.items.map(function (it, k) { return '<span>(' + (k + 1) + ') ' + TL.esc(it) + '</span>'; }).join('') + '</div>' : '') +
-        '<div class="field"><label for="f-' + q.id + '">Bài làm của bạn</label>' + (q.items ? '<input type="text"' : '<textarea') + ' id="f-' + q.id + '" data-f="' + q.id + '" placeholder="' + TL.esc(q.hint || '') + '"' + dis +
-        (q.items ? ' value="' + TL.esc(v || '') + '">' : '>' + TL.esc(v || '') + '</textarea>') + '</div>';
-    }
-    return '<div class="question"><div class="qh"><span>Câu ' + (i + 1) + '</span><span class="muted">' + q.points + ' điểm</span></div><p>' + TL.esc(q.text) + '</p><div class="mt-s">' + body + '</div></div>';
+  function found() { return a && a.published; }
+  function answered() {
+    return a.questions.filter(function (q) { return answers[q.id] !== undefined && String(answers[q.id]).trim() !== ''; }).length;
   }
-  function answered() { return a.questions.filter(function (q) { return answers[q.id] !== undefined && String(answers[q.id]).trim() !== ''; }).length; }
+
+  // Tạo phần trả lời của 1 câu theo loại câu hỏi
+  function answerBox(q) {
+    var v = answers[q.id], fieldId = 'f-' + q.id, box;
+    if (q.kind === 'mcq') {
+      box = TL.fromTemplate('tpl-mcq', {});
+      var graded = sub && sub.score !== null && sub.score !== undefined;
+      TL.fillList(box.querySelector('[data-opts]'), q.options.map(function (o, k) {
+        var label = TL.fromTemplate('tpl-mcq-opt', { text: o }), radio = label.querySelector('input');
+        var on = String(v) === String(k);
+        radio.name = fieldId;
+        radio.value = k;
+        radio.checked = on;
+        radio.disabled = !!sub;
+        label.classList.toggle('sel', on);
+        if (graded && Number(q.answer) === k) label.classList.add('ok');
+        if (sub) label.classList.add('is-disabled');
+        label.querySelector('.key').textContent = on ? '●' : '○';
+        return label;
+      }));
+      return box;
+    }
+    if (q.kind === 'fill' || q.items) {
+      box = TL.fromTemplate('tpl-input', { label: q.kind === 'fill' ? 'Đáp án của bạn' : 'Bài làm của bạn' });
+      if (q.items) {
+        var items = box.querySelector('[data-items]');
+        items.hidden = false;
+        q.items.forEach(function (it, k) {
+          var span = document.createElement('span');
+          span.textContent = '(' + (k + 1) + ') ' + it;
+          items.append(span);
+        });
+      }
+    } else {
+      box = TL.fromTemplate('tpl-essay', {});
+    }
+    var input = box.querySelector('input, textarea');
+    box.querySelector('label').htmlFor = fieldId;
+    input.id = fieldId;
+    input.name = fieldId;
+    input.dataset.q = q.id;
+    input.value = v || '';
+    input.placeholder = q.hint || '';
+    input.disabled = !!sub;
+    return box;
+  }
 
   function draw() {
-    var status = '';
-    if (sub) {
-      status = sub.score === null || sub.score === undefined
-        ? '<div class="notice info">Bạn đã nộp lúc ' + TL.fmtDM(sub.at) + '. Đang chờ giảng viên chấm. Phần tự động chấm được ' + sub.auto + ' điểm.</div>'
-        : '<div class="notice ok"><strong>Điểm: ' + sub.score + ' / ' + total + '</strong>' + (sub.feedback ? '<br>Phản hồi của giảng viên: ' + TL.esc(sub.feedback) : '') + '</div>';
+    // Trạng thái bài: chờ chấm / đã có điểm
+    var wait = document.getElementById('st-wait'), graded = document.getElementById('st-graded');
+    var hasScore = sub && sub.score !== null && sub.score !== undefined;
+    wait.hidden = !sub || hasScore;
+    graded.hidden = !hasScore;
+    if (sub && !hasScore) {
+      wait.textContent = 'Bạn đã nộp lúc ' + TL.fmtDM(sub.at) + (TL.isLate(sub, a) ? ' (nộp muộn)' : '') + '. Đang chờ giảng viên chấm.' +
+        (sub.auto === null ? '' : ' Phần tự động chấm được ' + sub.auto + ' điểm.');
     }
-    main.innerHTML = TL.head('Bài tập: ' + a.title.replace(' – ', ' · Level ' + a.level + ' – '), 'Làm hết các câu rồi bấm Nộp bài.', '<span class="badge warn">Hạn nộp ' + TL.fmtDate(a.due) + '</span><a class="btn" href="assignments.html">‹ Danh sách</a>') +
-      status + '<div class="split"><div class="card">' + a.questions.map(qHtml).join('') +
-      '<p class="muted mt">Đã làm ' + answered() + ' / ' + a.questions.length + ' câu. Bài tập này chỉ được nộp một lần.</p>' +
-      (sub ? '' : '<div class="row mt"><button class="btn primary" id="submit">Nộp bài tập</button><button class="btn" id="draft">Lưu bản nháp</button></div>') + '</div>' +
-      '<div class="notice warn"><strong>Lưu ý</strong><br>Hãy kiểm tra lại câu trả lời trước khi nộp. Bạn có thể lưu bản nháp để hoàn thành sau.<br><br>Tổng ' + total + ' điểm. Câu trắc nghiệm và điền từ chấm tự động, câu tự luận do giảng viên chấm.</div></div>';
+    document.getElementById('st-late').hidden = !!sub || a.due >= TL.today();
+    document.getElementById('st-noans').hidden = !sub || !!sub.answers;
+    document.getElementById('a-guide').textContent = sub ? 'Bạn đã nộp bài này, chỉ xem lại được.' : 'Làm hết các câu rồi bấm Nộp bài.';
+    if (hasScore) {
+      document.getElementById('st-score').textContent = 'Điểm: ' + sub.score + ' / ' + total;
+      var fb = document.getElementById('st-feedback');
+      fb.hidden = !sub.feedback;
+      fb.textContent = 'Phản hồi của giảng viên: ' + (sub.feedback || '');
+    }
+
+    TL.fillList(document.getElementById('questions'), a.questions.map(function (q, i) {
+      var li = TL.fromTemplate('tpl-question', { no: 'Câu ' + (i + 1), points: q.points + ' điểm', text: q.text });
+      li.querySelector('[data-body]').append(answerBox(q));
+      return li;
+    }));
+    document.getElementById('answered').textContent = answered();
+    document.getElementById('actions').hidden = !!sub;
   }
-  main.addEventListener('input', function (e) { if (e.target.dataset.f) answers[e.target.dataset.f] = e.target.value; });
-  main.addEventListener('click', function (e) {
-    var o = e.target.closest('[data-v]');
-    if (o && !sub) { answers[o.dataset.q] = Number(o.dataset.v); draw(); return; }
-    if (e.target.closest('#draft')) { p.work[a.id] = answers; TL.save(); TL.toast('Đã lưu bản nháp', 'ok'); return; }
-    if (e.target.closest('#submit')) {
-      var n = answered(), left = a.questions.length - n;
-      TL.confirm({ title: 'Nộp bài tập?', message: (left ? 'Bạn còn ' + left + ' câu chưa làm. ' : '') + 'Sau khi nộp bạn không sửa được nữa.', ok: 'Nộp bài' }).then(function (yes) {
-        if (!yes) return;
-        sub = TL.submitWork(user.id, a, answers); draw(); TL.toast('Đã nộp bài', 'ok'); window.scrollTo(0, 0);
-      });
+
+  TL.page({
+    isEmpty: function () { return !found(); },
+    render: function (u) {
+      user = u; p = TL.progress(user.id);
+      document.title = a.title + ' · TradeLang';
+      var locked = a.level > TL.unlockedLevel(user.id, a.topic);
+      document.getElementById('locked').hidden = !locked;
+      document.getElementById('work').hidden = locked;
+      if (locked) {
+        document.getElementById('locked-text').textContent = 'Đạt bài kiểm tra Level ' + (a.level - 1) + ' để làm bài tập này.';
+        return;
+      }
+      sub = TL.submissionOf(user.id, a.id);
+      answers = sub ? sub.answers || {} : (p.work[a.id] || {});
+      total = TL.totalPoints(a);
+      document.getElementById('a-title').textContent = 'Bài tập: ' + a.title.replace(' – ', ' · Level ' + a.level + ' – ');
+      document.getElementById('a-due').textContent = TL.fmtDate(a.due);
+      document.getElementById('a-due').dateTime = a.due;
+      document.getElementById('q-total').textContent = a.questions.length;
+      document.getElementById('a-points').textContent = total;
+      draw();
     }
   });
-  draw();
-});
+
+  // ---------- Tự lưu nháp ----------
+  // Ngừng gõ nửa giây thì lưu; rời trang khi chưa kịp lưu thì lưu nốt.
+  var timer = null;
+  function saveDraft() {
+    clearTimeout(timer); timer = null;
+    if (sub) return;
+    p.work[a.id] = answers;
+    TL.save();
+    document.getElementById('saved').textContent = 'Đã tự lưu nháp lúc ' + TL.nowIso().slice(11);
+  }
+  window.addEventListener('pagehide', function () { if (timer) saveDraft(); });
+
+  // ---------- Sự kiện ----------
+  form.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.type === 'radio') {
+      answers[el.name.slice(2)] = Number(el.value);
+      // tô lại đáp án đang chọn trong cùng câu
+      el.closest('[data-opts]').querySelectorAll('label.opt').forEach(function (l) {
+        var on = l.querySelector('input').checked;
+        l.classList.toggle('sel', on);
+        l.querySelector('.key').textContent = on ? '●' : '○';
+      });
+    } else if (el.dataset.q) {
+      answers[el.dataset.q] = el.value;
+    }
+    document.getElementById('answered').textContent = answered();
+    clearTimeout(timer);
+    timer = setTimeout(saveDraft, 500);
+  });
+  document.getElementById('draft').addEventListener('click', function () {
+    saveDraft();
+    TL.toast('Đã lưu bản nháp', 'ok');
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var left = a.questions.length - answered();
+    TL.confirm({ title: 'Nộp bài tập?', message: (left ? 'Bạn còn ' + left + ' câu chưa làm. ' : '') + 'Sau khi nộp bạn không sửa được nữa.', ok: 'Nộp bài' }).then(function (yes) {
+      if (!yes) return;
+      clearTimeout(timer); timer = null;
+      sub = TL.submitWork(user.id, a, answers);
+      draw();
+      TL.toast('Đã nộp bài', 'ok');
+      window.scrollTo(0, 0);
+    });
+  });
+})();

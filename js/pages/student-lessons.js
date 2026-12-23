@@ -1,54 +1,86 @@
-/* Sinh viên: Bài học theo chủ đề và level */
-TL.boot(function (main, user) {
-  var p = TL.progress(user.id);
-  var allLessons = TL.db.lessons.filter(function (l) { return l.published; });
-  var learnedN = allLessons.filter(function (l) { return p.learned.indexOf(l.id) >= 0; }).length;
-  var openLv = 0, totalLv = TL.db.topics.length * 3;
-  TL.db.topics.forEach(function (t) { openLv += TL.unlockedLevel(user.id, t.id); });
-  var st = TL.studentStats(user.id);
+/* Sinh viên: Bài học theo chủ đề và level. Khung trang ở pages/student/lessons.html */
+(function () {
+  var CHIP = { done: ['✓', 'ok'], learning: ['đang học', 'on'], new: ['chưa học', 'on'], locked: ['khóa', 'lock'] };
 
-  var next = TL.nextLesson(user.id);
-  var focusTopic = next ? next.topic : TL.db.topics[0].id;
-  var focusLevel = next ? next.level : 1;
-
-  function chip(topic, lv) {
-    var s = TL.levelStatus(user.id, topic, lv);
-    var label = { done: 'L' + lv + ' ✓', learning: 'L' + lv + ' đang học', new: 'L' + lv + ' chưa học', locked: 'L' + lv + ' khóa' }[s];
-    return '<span class="chip ' + (s === 'done' ? 'ok' : s === 'locked' ? 'lock' : 'on') + '">' + label + '</span>';
+  function lessonRow(l, title, status, kind) {
+    var li = TL.fromTemplate('tpl-lesson', { title: title, sub: '· ' + l.termIds.length + ' thuật ngữ' });
+    li.querySelector('a').href = 'lesson.html?id=' + encodeURIComponent(l.id);
+    TL.setBadge(li.querySelector('.badge'), status, kind);
+    return li;
   }
 
-  var topicsHtml = TL.db.topics.map(function (t) {
-    var lessons = TL.lessonsOf(t.id), done = TL.learnedIn(user.id, t.id).length;
-    var body = [1, 2, 3].map(function (lv) {
+  function topicNode(user, p, t, open) {
+    var lessons = TL.lessonsOf(t.id);
+    var node = TL.fromTemplate('tpl-topic', { name: t.name, done: TL.learnedIn(user.id, t.id).length + '/' + lessons.length });
+    node.open = open;
+    var chips = node.querySelector('[data-chips]'), levels = node.querySelector('[data-levels]');
+    [1, 2, 3].forEach(function (lv) {
       var s = TL.levelStatus(user.id, t.id, lv);
-      if (s === 'locked') return '<div class="lock-card mt-s"><span aria-hidden="true">▣</span> Level ' + lv + ' – ' + TL.levelName(lv) + ' khóa. Đạt từ ' + TL.passScore() + '% bài kiểm tra Level ' + (lv - 1) + ' để mở.</div>';
-      var ls = TL.lessonsOf(t.id, lv).map(function (l) {
+      var chip = document.createElement('span');
+      chip.className = 'chip ' + CHIP[s][1];
+      chip.textContent = 'L' + lv + ' ' + CHIP[s][0];
+      chips.append(chip, ' ');
+
+      if (s === 'locked') {
+        levels.append(TL.fromTemplate('tpl-locked', {
+          text: 'Level ' + lv + ' – ' + TL.levelName(lv) + ' khóa. Đạt từ ' + TL.passScore() + '% bài kiểm tra Level ' + (lv - 1) + ' để mở.'
+        }));
+        return;
+      }
+      var box = TL.fromTemplate('tpl-level', { name: 'Level ' + lv + ' · ' + TL.levelName(lv) });
+      box.querySelector('[data-quiz]').href = 'quiz.html?topic=' + encodeURIComponent(t.id) + '&level=' + lv;
+      var rows = TL.lessonsOf(t.id, lv).map(function (l) {
         var d = p.learned.indexOf(l.id) >= 0;
-        return '<a class="prow auto card-link" href="lesson.html?id=' + l.id + '"><span><strong>' + TL.esc(l.title) + '</strong> <span class="small muted">· ' + l.termIds.length + ' thuật ngữ</span></span><span class="pct">' + TL.badge(d ? 'Đã học' : 'Chưa học', d ? 'ok' : '') + '</span></a>';
-      }).join('') || '<p class="muted small">Level này chưa có bài học.</p>';
-      return '<div class="mt-s"><div class="row between"><strong>Level ' + lv + ' · ' + TL.levelName(lv) + '</strong><a class="link small" href="quiz.html?topic=' + t.id + '&level=' + lv + '">Làm kiểm tra</a></div>' + ls + '</div>';
-    }).join('');
-    return '<details class="tree-topic card"' + (t.id === focusTopic ? ' open' : '') + '><summary><span>' + TL.esc(t.name) + ' <span class="muted small"> · ' + chip(t.id, 1) + ' ' + chip(t.id, 2) + ' ' + chip(t.id, 3) + '</span></span><span class="muted">' + done + '/' + lessons.length + ' bài</span></summary>' + body + '</details>';
-  }).join('');
+        return lessonRow(l, l.title, d ? 'Đã học' : 'Chưa học', d ? 'ok' : '');
+      });
+      TL.fillList(box.querySelector('[data-lessons]'), rows);
+      box.querySelector('[data-no-lesson]').hidden = rows.length > 0;
+      levels.append(box);
+    });
+    return node;
+  }
 
-  // Khung "Học tiếp"
-  var fl = TL.lessonsOf(focusTopic, focusLevel);
-  var test = TL.quizQuestions(focusTopic, focusLevel).length;
-  var need = Math.ceil(test * TL.passScore() / 100);
-  var best = p.quiz[TL.quizKey(focusTopic, focusLevel)];
-  var cont = '<div class="card"><div class="card-head"><div><h2>' + (next ? 'Học tiếp: ' + TL.esc(next.title) : 'Bạn đã học hết bài đang mở') + '</h2><p class="muted">' + TL.esc(TL.topic(focusTopic).short) + ' · Level ' + focusLevel + '</p></div></div>' +
-    fl.map(function (l, i) {
-      var d = p.learned.indexOf(l.id) >= 0, isNext = next && next.id === l.id;
-      return '<a class="prow auto card-link" href="lesson.html?id=' + l.id + '"><span><strong>Bài ' + (i + 1) + ': ' + TL.esc(l.title) + '</strong><br><span class="small muted">' + (d ? 'Đã học' : isNext ? 'Đang học' : 'Chưa học') + ' · ' + l.termIds.length + ' thuật ngữ</span></span><span class="pct">' + TL.badge(d ? 'Đã học' : isNext ? 'Đang học' : 'Chưa học', d ? 'ok' : isNext ? 'info' : '') + '</span></a>';
-    }).join('') +
-    '<a class="prow auto card-link" href="quiz.html?topic=' + focusTopic + '&level=' + focusLevel + '"><span><strong>Kiểm tra Level ' + focusLevel + '</strong><br><span class="small muted">' + test + ' câu · đúng ' + need + '/' + test + (focusLevel < 3 ? ' mở Level ' + (focusLevel + 1) : '') + '</span></span><span class="pct">' + (best === undefined ? TL.badge('Chưa làm') : TL.badge(best + '%', best >= TL.passScore() ? 'ok' : 'warn')) + '</span></a></div>';
+  TL.page({
+    isEmpty: function () { return TL.db.topics.length === 0; },
+    render: function (user) {
+      var p = TL.progress(user.id), st = TL.studentStats(user.id);
+      var all = TL.db.lessons.filter(function (l) { return l.published; });
+      var learnedN = all.filter(function (l) { return p.learned.indexOf(l.id) >= 0; }).length;
+      var openLv = 0;
+      TL.db.topics.forEach(function (t) { openLv += TL.unlockedLevel(user.id, t.id); });
+      document.getElementById('st-learned').textContent = learnedN + ' / ' + all.length;
+      document.getElementById('st-levels').textContent = openLv + ' / ' + TL.db.topics.length * 3;
+      document.getElementById('st-topics').textContent = st.topicsDone + ' / ' + TL.db.topics.length;
+      document.getElementById('st-known').textContent = st.known;
 
-  main.innerHTML = TL.head('Bài học theo chủ đề', 'Mỗi chủ đề có 3 level, mỗi level 2 bài. Học xong level và đạt bài kiểm tra từ ' + TL.passScore() + '% thì mở level tiếp theo.') +
-    '<div class="grid g4">' +
-    '<div class="card stat"><div class="label">Bài đã học</div><div class="value">' + learnedN + ' / ' + allLessons.length + '</div></div>' +
-    '<div class="card stat"><div class="label">Level đã mở</div><div class="value">' + openLv + ' / ' + totalLv + '</div></div>' +
-    '<div class="card stat"><div class="label">Chủ đề hoàn thành</div><div class="value">' + st.topicsDone + ' / ' + TL.db.topics.length + '</div></div>' +
-    '<div class="card stat"><div class="label">Từ vựng đã thuộc</div><div class="value">' + st.known + '</div></div></div>' +
-    '<div class="split mt"><div class="stack tight"><h2>Lộ trình theo chủ đề</h2>' + topicsHtml +
-    '<p class="hint">Level khóa sẽ mở khi đạt từ ' + TL.passScore() + '% bài kiểm tra của level trước. Bấm vào một chủ đề để xem 2 bài của từng level.</p></div>' + cont + '</div>';
-});
+      var next = TL.nextLesson(user.id);
+      var focusTopic = next ? next.topic : TL.db.topics[0].id;
+      var focusLevel = next ? next.level : 1;
+
+      // Cây chủ đề: mở sẵn chủ đề đang học
+      TL.fillList(document.getElementById('topic-tree'), TL.db.topics.map(function (t) {
+        return topicNode(user, p, t, t.id === focusTopic);
+      }));
+
+      // Khung "Học tiếp"
+      document.getElementById('next-title').textContent = next ? 'Học tiếp: ' + next.title : 'Bạn đã học hết bài đang mở';
+      document.getElementById('next-sub').textContent = TL.topic(focusTopic).short + ' · Level ' + focusLevel;
+      TL.fillList(document.getElementById('next-list'), TL.lessonsOf(focusTopic, focusLevel).map(function (l, i) {
+        var d = p.learned.indexOf(l.id) >= 0, isNext = next && next.id === l.id;
+        var status = d ? 'Đã học' : isNext ? 'Đang học' : 'Chưa học';
+        return lessonRow(l, 'Bài ' + (i + 1) + ': ' + l.title, status, d ? 'ok' : isNext ? 'info' : '');
+      }));
+
+      var total = TL.quizQuestions(focusTopic, focusLevel).length;
+      var need = Math.ceil(total * TL.passScore() / 100);
+      var best = p.quiz[TL.quizKey(focusTopic, focusLevel)];
+      var quiz = document.getElementById('next-quiz');
+      quiz.href = 'quiz.html?topic=' + encodeURIComponent(focusTopic) + '&level=' + focusLevel;
+      quiz.querySelector('[data-f="level"]').textContent = focusLevel;
+      document.getElementById('next-quiz-info').textContent = total + ' câu · đúng ' + need + '/' + total + (focusLevel < 3 ? ' mở Level ' + (focusLevel + 1) : '');
+      var badge = document.getElementById('next-quiz-best');
+      if (best === undefined) TL.setBadge(badge, 'Chưa làm', '');
+      else TL.setBadge(badge, best + '%', best >= TL.passScore() ? 'ok' : 'warn');
+    }
+  });
+})();
