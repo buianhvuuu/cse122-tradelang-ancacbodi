@@ -38,8 +38,13 @@
       <div class="stack" data-state="success" hidden>
         <div>
           <h1>Đăng nhập</h1>
-          <p class="muted mt-s">Chưa có tài khoản? <a href="register.html">Đăng ký miễn phí</a></p>
         </div>
+        <!-- Tài khoản mẫu: bấm một lần là vào luôn đúng vai, không cần đăng ký hay gõ mật khẩu -->
+        <section aria-labelledby="demo-title">
+          <h2 class="label-s" id="demo-title">Dùng thử ngay, bấm để vào luôn</h2>
+          <div class="demo-accounts mt-s" id="demo-list"></div>
+        </section>
+        <p class="or">hoặc dùng tài khoản của bạn</p>
         <form id="form-login" class="stack tight" novalidate>
           <div class="field">
             <label for="email">Email</label>
@@ -52,11 +57,8 @@
           <p class="err" data-err role="alert"></p>
           <button class="btn primary block" type="submit">Đăng nhập</button>
         </form>
+        <p class="small muted m0">Chưa có tài khoản? <a href="register.html">Đăng ký miễn phí</a></p>
         <p class="small muted m0">Quên mật khẩu? Liên hệ <span id="support-email">quản trị viên</span> để được đặt lại.</p>
-        <section aria-labelledby="demo-title">
-          <h2 class="label-s" id="demo-title">Tài khoản mẫu để dùng thử (mật khẩu 123456)</h2>
-          <div class="demo-accounts mt-s" id="demo-list"></div>
-        </section>
         <p class="small muted"><button type="button" class="link" id="reset">Đặt lại dữ liệu mẫu</button> · <a href="index.html">Về trang chủ</a></p>
       </div>
 
@@ -64,7 +66,7 @@
       <template id="tpl-demo">
         <button type="button" data-demo>
           <span><strong data-f="role"></strong><br><span class="small muted" data-f="name"></span></span>
-          <span class="small muted" data-f="email"></span>
+          <span class="demo-go" aria-hidden="true">Vào</span>
         </button>
       </template>
     </div>

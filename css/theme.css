@@ -145,6 +145,13 @@ dialog.finder::backdrop { background: rgba(15, 23, 42, .45); }
 .letter .sample { border: 0; border-radius: 0; padding: 16px 20px; }
 .letter p.letter-tip { padding: 10px 20px 14px; font-size: 13px; color: var(--color-text-muted); }
 
+/* ---------- Đăng nhập ---------- */
+.demo-accounts button { align-items: center; background: #fff; }
+.demo-accounts button:hover { background: var(--primary-soft); }
+.demo-go { color: var(--color-primary); font-weight: 600; font-size: 14px; }
+.or { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--color-text-muted); }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--color-border); }
+
 /* ---------- Tương tác và chuyển động ----------
    Quy tắc: chỉ đổi transform / opacity / màu, dưới 300ms, ra nhanh rồi chậm dần.
    Ô tìm nhanh mở bằng phím tắt nên không có hiệu ứng, để gõ được ngay. */
@@ -213,5 +220,4 @@ a.card.card-link:hover { border-color: #93c5fd; }
   .topbar .brand-name { display: none; }
   .page-actions { max-width: 100%; }
   .page-actions select { width: 100%; }
-  .demo-accounts button { flex-wrap: wrap; }
 }

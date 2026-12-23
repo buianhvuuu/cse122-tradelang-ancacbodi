@@ -9,7 +9,7 @@ Mở file `index.html` ở thư mục gốc của repo bằng Chrome (bấm đú
 | Giảng viên | trong.nd@example.com |
 | Quản trị viên | admin@tradelang.com |
 
-Ở trang đăng nhập có sẵn 3 nút điền nhanh các tài khoản trên.
+Ở trang đăng nhập có sẵn 3 nút ứng với 3 tài khoản trên, bấm một lần là vào luôn.
 
 ## Dữ liệu lưu ở đâu?
 Toàn bộ dữ liệu (người dùng, bài học, điểm...) lưu trong `localStorage` của trình duyệt, không có server.
