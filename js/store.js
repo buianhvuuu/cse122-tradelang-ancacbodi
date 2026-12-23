@@ -393,6 +393,13 @@
     if (s) return s.score === null || s.score === undefined ? 'submitted' : 'graded';
     return TL.progress(uid).work[a.id] ? 'draft' : 'todo';
   };
+  // Bài tập còn phải nộp: đang giao, level đã mở, chưa nộp. Hạn gần nhất lên đầu.
+  TL.todoWork = function (uid) {
+    return TL.db.assignments.filter(function (a) {
+      var ws = TL.workStatus(uid, a);
+      return a.published && a.level <= TL.unlockedLevel(uid, a.topic) && (ws === 'todo' || ws === 'draft');
+    }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
+  };
   TL.submitWork = function (uid, a, answers) {
     var u = TL.user(uid);
     var s = { id: TL.nextId('s-'), assignmentId: a.id, userId: uid, studentName: u.name, at: TL.nowIso(), score: null, feedback: '', answers: answers, auto: TL.autoScore(a, answers) };
@@ -508,6 +515,13 @@
       TL.save();
       return cards[termId];
     }
+  };
+  // Số thẻ đến hạn ôn, chỉ tính từ còn trong glossary và level đang mở
+  TL.dueCards = function (uid) {
+    var cards = TL.fc.store(uid), now = Date.now();
+    return TL.db.terms.filter(function (t) {
+      return cards[t.id] && t.level <= TL.unlockedLevel(uid, t.topic) && TL.fc.state(cards[t.id], now) === 'due';
+    }).length;
   };
 
 })();

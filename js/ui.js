@@ -127,7 +127,8 @@
   }
 
   // ---------- Thông báo nhanh ----------
-  TL.toast = function (msg, kind) {
+  // action (không bắt buộc) = { label: 'Hoàn tác', run: hàm }: thêm nút vào thông báo và để lâu hơn cho kịp bấm
+  TL.toast = function (msg, kind, action) {
     var box = document.getElementById('toasts');
     if (!box) {
       box = document.createElement('div');
@@ -139,8 +140,47 @@
     t.className = 'toast ' + (kind || '');
     t.textContent = msg;
     box.appendChild(t);
-    setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 250); }, 2600);
+    function hide() { t.classList.add('out'); setTimeout(function () { t.remove(); }, 250); }
+    if (action) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'toast-btn';
+      b.textContent = action.label;
+      b.addEventListener('click', function () { b.disabled = true; action.run(); hide(); });
+      t.appendChild(b);
+    }
+    setTimeout(hide, action ? 7000 : 2600);
   };
+
+  // ---------- Nghe phát âm ----------
+  // Dùng giọng đọc có sẵn của trình duyệt, không cần file âm thanh. Nút trong HTML:
+  // <button type="button" class="say" data-say="invoice" aria-label="Nghe phát âm">...</button>
+  var canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  if (!canSpeak) document.documentElement.classList.add('no-speech'); // CSS ẩn hết nút nghe
+  TL.speak = function (text, btn) {
+    if (!canSpeak || !text) return;
+    var u = new SpeechSynthesisUtterance(text);
+    var voices = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    u.voice = voices.filter(function (v) { return /^en[-_]US/i.test(v.lang); })[0] || voices[0] || null;
+    u.lang = 'en-US';
+    u.rate = 0.9; // chậm hơn bình thường một chút cho dễ nghe
+    function off() { if (btn) btn.classList.remove('on'); }
+    u.onend = off;
+    u.onerror = function (e) {
+      off();
+      if (e.error !== 'canceled' && e.error !== 'interrupted') TL.toast('Máy này chưa có giọng đọc tiếng Anh', 'bad');
+    };
+    speechSynthesis.cancel(); // bấm từ khác thì dừng từ đang đọc
+    if (btn) btn.classList.add('on');
+    speechSynthesis.speak(u);
+  };
+  // Bắt ở pha capture để bấm nút nghe trên flashcard không làm lật thẻ
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-say]') : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    TL.speak(b.dataset.say, b);
+  }, true);
 
   // ---------- Hộp thoại ----------
   TL.modal = function (html, opts) {
