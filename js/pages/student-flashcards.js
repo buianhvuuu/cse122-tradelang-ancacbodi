@@ -2,7 +2,6 @@
    Lật thẻ (hoặc gõ từ) -> chọn 1 trong 4 mức nhớ; mỗi nút hiện thời gian sẽ ôn lại thẻ này.
    Khung 3 màn con (chọn bộ thẻ / đang học / tổng kết) viết sẵn trong pages/student/flashcards.html */
 (function () {
-  var NEW_LIMIT = 20;   // mỗi lượt học tối đa 20 thẻ mới
   var S = { topic: '', level: '', mode: 'due', type: 'type' };  // type: 'type' = gõ từ, 'flip' = lật thẻ
   var user, run = null; // run: trạng thái 1 lượt học
   var $ = function (id) { return document.getElementById(id); };
@@ -22,20 +21,25 @@
     list.forEach(function (t) { c[TL.fc.state(cards[t.id], now)]++; });
     return c;
   }
-  // Thứ tự học: đến hạn (cũ nhất trước) -> thẻ mới -> đang học -> vững
+  function hardTerms() { // từ hay quên nhất đứng trước
+    var cards = TL.fc.store(user.id);
+    return pool().filter(function (t) { return TL.fc.isHard(cards[t.id]); })
+      .sort(function (a, b) { return TL.fc.missOf(cards[b.id]) - TL.fc.missOf(cards[a.id]); });
+  }
+  // Thứ tự học: đến hạn (cũ nhất trước) -> thẻ mới (còn trong mức của ngày) -> đang học -> vững
   function buildQueue() {
     var cards = TL.fc.store(user.id), now = Date.now(), rank = { due: 0, new: 1, learning: 2, mature: 3 };
     var items = pool().map(function (t, i) { var c = cards[t.id]; return { t: t, st: TL.fc.state(c, now), due: c ? c.due : 0, i: i }; });
     if (S.mode === 'due') items = items.filter(function (x) { return x.st === 'due' || x.st === 'new'; });
     if (S.mode === 'weak') items = items.filter(function (x) { return x.st !== 'mature'; });
     items.sort(function (a, b) { return rank[a.st] - rank[b.st] || a.due - b.due || a.i - b.i; });
-    var n = 0;
-    items = items.filter(function (x) { if (x.st !== 'new') return true; n++; return n <= NEW_LIMIT; });
+    var left = TL.fc.newLeft(user.id);
+    items = items.filter(function (x) { return x.st !== 'new' || left-- > 0; });
     return items.map(function (x) { return x.t.id; });
   }
   function nextDue(list) { // số phút đến khi có thẻ đến hạn tiếp theo
     var cards = TL.fc.store(user.id), now = Date.now(), best = null;
-    list.forEach(function (t) { var c = cards[t.id]; if (c && c.due > now && (best === null || c.due < best)) best = c.due; });
+    list.forEach(function (t) { var c = cards[t.id]; var at = c ? TL.fc.dueAt(c) : 0; if (at > now && (best === null || at < best)) best = at; });
     return best === null ? null : Math.max(1, Math.round((best - now) / 60000));
   }
 
@@ -67,17 +71,49 @@
     $('c-due').textContent = c.due;
     $('c-learning').textContent = c.learning;
     $('c-mature').textContent = c.mature;
-    $('go').textContent = 'Bắt đầu học (' + q.length + ' thẻ)';
+    var cards = TL.fc.store(user.id), set = TL.fc.settings(user.id);
+    var fresh = q.filter(function (id) { return !cards[id]; }).length, old = q.length - fresh;
+    $('go-title').textContent = q.length ? 'Hôm nay ôn ' + q.length + ' thẻ' : list.length ? 'Hôm nay xong rồi' : 'Bộ này chưa có thuật ngữ';
     $('go').disabled = !q.length;
-    var tip = $('setup-tip');
-    tip.hidden = q.length > 0;
-    tip.textContent = list.length
-      ? 'Không còn thẻ nào cần ôn trong bộ này.' + (nd ? ' Thẻ kế tiếp đến hạn sau ' + TL.fc.fmt(nd) + '.' : '')
-      : 'Bộ này chưa có thuật ngữ.';
+    $('go').hidden = !q.length;
+    $('setup-tip').textContent = q.length
+      ? [old ? old + (S.mode === 'due' ? ' thẻ đến hạn' : ' thẻ đã học') : '', fresh ? fresh + ' thẻ mới' : ''].filter(Boolean).join(' và ')
+      : list.length
+        ? (c.new ? 'Bạn đã học đủ ' + set.perDay + ' thẻ mới của ngày. ' : '') + (nd ? 'Thẻ kế tiếp đến hạn sau ' + TL.fc.fmt(nd) + '.' : '')
+        : 'Chọn chủ đề hoặc level khác trong phần Tùy chọn.';
+    var pick = function (name) { return form.elements[name].selectedOptions[0].textContent; };
+    $('opts-now').textContent = [pick('topic'), S.level ? pick('level') : '', pick('type'), set.perDay + ' thẻ mới mỗi ngày'].filter(Boolean).join(' · ');
+    drawPlan(list);
+    drawHard();
   }
 
-  function start() {
-    var q = buildQueue();
+  // Lịch ôn: mỗi ngày 1 cột, có ghi số nên không cần trục
+  function drawPlan(list) {
+    var days = TL.fc.forecast(user.id, list), max = Math.max.apply(null, days), sum = days.reduce(function (a, b) { return a + b; }, 0);
+    $('plan-sum').textContent = sum ? sum + ' lượt ôn đã hẹn, chưa tính thẻ mới.' : 'Chưa có thẻ nào được hẹn. Học vài thẻ là lịch sẽ hiện ở đây.';
+    $('plan').hidden = !sum;
+    TL.fillList($('plan'), days.map(function (n, i) {
+      var d = new Date(); d.setDate(d.getDate() + i);
+      var li = TL.fromTemplate('tpl-day', { n: n, day: i === 0 ? 'Nay' : d.getDay() ? 'T' + (d.getDay() + 1) : 'CN' });
+      li.title = (i === 0 ? 'Hôm nay' : d.getDate() + '/' + (d.getMonth() + 1)) + ': ' + n + ' thẻ';
+      li.querySelector('i').style.height = (max ? n / max * 72 : 0) + 'px';
+      return li;
+    }));
+  }
+  function drawHard() {
+    var hard = hardTerms(), cards = TL.fc.store(user.id);
+    $('hard-note').textContent = hard.length ? 'Quên từ 3 lần. Nhớ đúng hạn 3 lần liên tiếp thì ra khỏi nhóm này.' : 'Chưa có từ nào. Từ bạn quên từ 3 lần sẽ gom vào đây để luyện riêng.';
+    $('hard-go').hidden = !hard.length;
+    $('hard-go').textContent = 'Luyện ' + hard.length + ' từ khó';
+    TL.fillList($('hard-list'), hard.slice(0, 5).map(function (t) {
+      var li = TL.fromTemplate('tpl-hard', { en: t.en, vi: t.vi, miss: 'quên ' + TL.fc.missOf(cards[t.id]) + ' lần' });
+      li.querySelector('[data-say]').dataset.say = t.en;
+      return li;
+    }));
+  }
+
+  function start(list) { // list: danh sách mã từ cho trước (từ khó), không có thì lấy lượt ôn hôm nay
+    var q = Array.isArray(list) ? list : buildQueue();
     if (!q.length) return;
     run = { queue: q, total: q.length, flipped: false, c: [0, 0, 0, 0], typing: S.type === 'type', typed: '', ok: false, hint: false };
     view('study');
@@ -142,6 +178,8 @@
     $('back-ipa').hidden = !run.typing;
 
     // Nút lật / 4 nút chấm (mỗi nút ghi thời gian ôn lại)
+    $('fc-ask').textContent = TL.fc.isEarly(TL.fc.store(user.id)[id])
+      ? 'Ôn sớm: nhớ được thì lịch ôn giữ nguyên, quên thì học lại.' : 'Bạn nhớ từ này đến mức nào?';
     $('flip-row').hidden = run.flipped || run.typing;
     $('rate-box').hidden = !run.flipped;
     document.querySelectorAll('.fc-btn').forEach(function (b, i) { b.querySelector('[data-ivl]').textContent = TL.fc.fmt(pv[i]); });
@@ -181,7 +219,7 @@
     $('sum-text').hidden = !sum;
     $('sum-text').textContent = 'Đã chấm ' + sum + ' lượt.' + (nd ? ' Thẻ kế tiếp đến hạn sau ' + TL.fc.fmt(nd) + '.' : '');
     $('again').hidden = !more;
-    $('again').textContent = 'Học tiếp (' + more + ' thẻ)';
+    $('again').textContent = 'Ôn tiếp (' + more + ' thẻ)';
   }
 
   TL.page({
@@ -191,6 +229,10 @@
     },
     render: function (u) {
       user = u;
+      var set = TL.fc.settings(user.id);
+      S.type = set.type;
+      form.elements.type.value = set.type;
+      TL.fillList(form.elements.perDay, TL.fc.PER_DAY.map(function (n) { return new Option(n + ' thẻ', n, false, n === set.perDay); }));
       form.elements.topic.innerHTML = TL.topicOptions(S.topic, true);
       form.elements.level.innerHTML = TL.levelOptions(S.level, true);
       home();
@@ -203,12 +245,17 @@
     S.level = form.elements.level.value;
     S.mode = form.elements.mode.value;
     S.type = form.elements.type.value;
+    var set = TL.fc.settings(user.id); // nhớ cách học cho lần sau
+    set.type = S.type;
+    set.perDay = Number(form.elements.perDay.value);
+    TL.save();
     home();
   });
   form.addEventListener('submit', function (e) { e.preventDefault(); });
-  $('go').addEventListener('click', start);
+  $('go').addEventListener('click', function () { start(); });
+  $('hard-go').addEventListener('click', function () { start(hardTerms().map(function (t) { return t.id; })); });
   $('end').addEventListener('click', finish);
-  $('again').addEventListener('click', start);
+  $('again').addEventListener('click', function () { start(); });
   $('back-home').addEventListener('click', home);
   $('flip').addEventListener('click', flip);
   $('fc').addEventListener('click', function () { if (run && !run.typing) flip(); });

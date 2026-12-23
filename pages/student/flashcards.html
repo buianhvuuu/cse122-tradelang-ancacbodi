@@ -77,37 +77,66 @@
       <!-- Trạng thái 4: Thành công. Có 3 màn con: chọn bộ thẻ / đang học / tổng kết -->
       <div data-state="success" hidden>
 
-        <!-- a) Chọn bộ thẻ -->
-        <section class="card" id="setup" aria-label="Chọn bộ thẻ">
-          <form class="filters" id="setup-form">
-            <div class="field"><label for="tp">Chủ đề</label><select id="tp" name="topic"></select></div>
-            <div class="field"><label for="lv">Level</label><select id="lv" name="level"></select></div>
-            <div class="field">
-              <label for="md">Học</label>
-              <select id="md" name="mode">
-                <option value="due">Đến hạn và thẻ mới</option>
-                <option value="weak">Thẻ chưa vững</option>
-                <option value="all">Tất cả thẻ</option>
-              </select>
+        <!-- a) Màn mở đầu: việc hôm nay trước, tùy chọn để sau -->
+        <div class="stack" id="setup">
+          <section class="card today" aria-labelledby="go-title">
+            <div class="today-main fc-today">
+              <div class="t-text">
+                <strong id="go-title"></strong>
+                <span class="muted" id="setup-tip"></span>
+              </div>
+              <button type="button" class="btn primary" id="go">Bắt đầu ôn</button>
             </div>
-            <div class="field">
-              <label for="ty">Cách học</label>
-              <select id="ty" name="type">
-                <option value="type">Gõ từ tiếng Anh</option>
-                <option value="flip">Lật thẻ, tự chấm</option>
-              </select>
-            </div>
-          </form>
-          <p class="hint">Chỉ gồm thuật ngữ ở level đã mở khóa (<span id="pool-n">0</span> thẻ).</p>
-          <div class="grid g4 mt">
-            <article class="card stat"><h2 class="label">Thẻ mới</h2><p class="value" id="c-new">0</p><p class="sub">chưa học lần nào</p></article>
-            <article class="card stat"><h2 class="label">Đến hạn</h3><p class="value is-danger" id="c-due">0</p><p class="sub">cần ôn bây giờ</p></article>
-            <article class="card stat"><h2 class="label">Đang học</h3><p class="value is-warning" id="c-learning">0</p><p class="sub">chưa đến hạn ôn</p></article>
-            <article class="card stat"><h2 class="label">Vững</h3><p class="value is-success" id="c-mature">0</p><p class="sub">nhớ từ 21 ngày</p></article>
+            <!-- Tùy chọn: đóng sẵn, dòng tóm tắt cho biết đang chọn gì -->
+            <details class="fc-opts" id="opts">
+              <summary><span class="ico i-cog" aria-hidden="true"></span><span>Tùy chọn</span><span class="muted" id="opts-now"></span></summary>
+              <form class="filters" id="setup-form">
+                <div class="field"><label for="tp">Chủ đề</label><select id="tp" name="topic"></select></div>
+                <div class="field"><label for="lv">Level</label><select id="lv" name="level"></select></div>
+                <div class="field">
+                  <label for="md">Học</label>
+                  <select id="md" name="mode">
+                    <option value="due">Đến hạn và thẻ mới</option>
+                    <option value="weak">Thẻ chưa vững</option>
+                    <option value="all">Tất cả thẻ</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ty">Cách học</label>
+                  <select id="ty" name="type">
+                    <option value="type">Gõ từ tiếng Anh</option>
+                    <option value="flip">Lật thẻ, tự chấm</option>
+                  </select>
+                </div>
+                <div class="field"><label for="pd">Thẻ mới mỗi ngày</label><select id="pd" name="perDay"></select></div>
+              </form>
+              <p class="hint">Chỉ gồm thuật ngữ ở level đã mở khóa (<span id="pool-n">0</span> thẻ).</p>
+            </details>
+          </section>
+
+          <section class="card strip" aria-label="Bộ thẻ của bạn">
+            <div class="stat"><h2 class="label">Mới</h2><p class="value" id="c-new">0</p><p class="sub">chưa học lần nào</p></div>
+            <div class="stat"><h2 class="label">Đến hạn</h2><p class="value" id="c-due">0</p><p class="sub">cần ôn bây giờ</p></div>
+            <div class="stat"><h2 class="label">Đang học</h2><p class="value" id="c-learning">0</p><p class="sub">chưa đến hạn ôn</p></div>
+            <div class="stat"><h2 class="label">Vững</h2><p class="value" id="c-mature">0</p><p class="sub">nhớ từ 21 ngày</p></div>
+          </section>
+
+          <div class="grid g2">
+            <section class="card" aria-labelledby="plan-title">
+              <h2 class="h3" id="plan-title">Lịch ôn 7 ngày tới</h2>
+              <p class="muted small m0" id="plan-sum"></p>
+              <ol class="plan" id="plan"></ol>
+            </section>
+            <section class="card" aria-labelledby="hard-title">
+              <div class="row between">
+                <h2 class="h3" id="hard-title">Từ khó</h2>
+                <button type="button" class="btn sm" id="hard-go" hidden></button>
+              </div>
+              <p class="muted small m0" id="hard-note"></p>
+              <ul class="plain-list hard-list" id="hard-list"></ul>
+            </section>
           </div>
-          <div class="row mt gap-12"><button type="button" class="btn primary" id="go">Bắt đầu học</button></div>
-          <p class="muted mt-s" id="setup-tip" hidden></p>
-        </section>
+        </div>
 
         <!-- b) Đang học -->
         <section class="fc-wrap" id="study" hidden aria-label="Đang học thẻ">
@@ -149,7 +178,7 @@
 
           <div class="fc-rate one" id="flip-row"><button type="button" class="btn primary" id="flip">Lật thẻ</button></div>
           <div id="rate-box" hidden>
-            <p class="hint fc-ask">Bạn nhớ từ này đến mức nào?</p>
+            <p class="hint fc-ask" id="fc-ask"></p>
             <div class="fc-rate">
             <button type="button" class="fc-btn again" data-g="0" title="Không nhớ ra"><span class="fc-t">Quên</span><span class="fc-i" data-ivl></span><kbd aria-hidden="true">1</kbd></button>
             <button type="button" class="fc-btn hard" data-g="1" title="Nhớ không đủ"><span class="fc-t">Nhớ một phần</span><span class="fc-i" data-ivl></span><kbd aria-hidden="true">2</kbd></button>
@@ -174,6 +203,15 @@
           </div>
         </section>
       </div>
+
+      <!-- Mẫu 1 ngày trong lịch ôn -->
+      <template id="tpl-day">
+        <li><b data-f="n"></b><i aria-hidden="true"></i><span data-f="day"></span></li>
+      </template>
+      <!-- Mẫu 1 từ khó -->
+      <template id="tpl-hard">
+        <li><button type="button" class="say" data-say aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button><span><strong data-f="en"></strong> <span class="muted" data-f="vi"></span></span><span class="muted small" data-f="miss"></span></li>
+      </template>
     </main>
   </div>
 

@@ -261,6 +261,7 @@
       var t = p.terms[id] || [0, 0, 0];
       p.terms[id] = [t[0] + (right[id] ? 1 : 0), t[1] + (right[id] ? 0 : 1), right[id] ? 1 : 0];
       drop(p.unknown, id);
+      if (!right[id]) TL.fc.fail(uid, id);
     });
     TL.markSeen(uid);
   };
@@ -456,7 +457,8 @@
 
   // ---------- Flashcard: lặp lại ngắt quãng (4 mức đánh giá, hiện thời gian ôn lại kế tiếp) ----------
   // Mỗi thẻ (1 thuật ngữ / 1 sinh viên) lưu: ivl = khoảng cách ôn kế tiếp (phút), due = mốc đến hạn (ms),
-  // ease = hệ số giãn cách, reps = số lần nhớ liên tiếp (0 = đang học lại), lapses = số lần quên.
+  // ease = hệ số giãn cách, reps = số lần nhớ liên tiếp (0 = đang học lại), lapses = số lần quên sau khi đã nhớ,
+  // miss = tổng số lần quên (cả lúc mới học và khi sai trong bài kiểm tra), first = ngày học thẻ này lần đầu.
   var MIN_DAY = 1440, MATURE_DAYS = 21;
   TL.fc = {
     GRADES: [
@@ -466,10 +468,49 @@
       { key: 'easy', label: 'Nhớ dễ dàng', hint: 'Nhớ ngay' }
     ],
     store: function (uid) { var p = TL.progress(uid); if (!p.cards) p.cards = {}; return p.cards; },
+    // Cách học sinh viên chọn: số thẻ mới mỗi ngày, gõ từ hay lật thẻ
+    PER_DAY: [5, 10, 20, 30],
+    settings: function (uid) { var p = TL.progress(uid); if (!p.fcSet) p.fcSet = { perDay: 10, type: 'type' }; return p.fcSet; },
+    // Hôm nay còn được học thêm bao nhiêu thẻ mới (tính theo ngày, không theo lượt)
+    newLeft: function (uid) {
+      var cards = TL.fc.store(uid), today = TL.today();
+      var done = Object.keys(cards).filter(function (id) { return cards[id].first === today; }).length;
+      return Math.max(0, TL.fc.settings(uid).perDay - done);
+    },
+    // Mốc đến hạn thật: thẻ hẹn theo ngày thì đến hạn từ 0 giờ ngày đó, để tối học hôm nay sáng mai vẫn ôn được
+    dueAt: function (card) {
+      if (card.ivl < MIN_DAY) return card.due;
+      var d = new Date(card.due); d.setHours(0, 0, 0, 0);
+      return d.getTime();
+    },
+    // Ôn sớm: thẻ đang nhớ mà chưa đến hạn. Nhớ được thì giữ nguyên lịch, vì chưa kịp quên nên chưa chứng minh được gì
+    isEarly: function (card, now) { return !!card && card.reps > 0 && TL.fc.dueAt(card) > (now || Date.now()); },
+    // Từ khó: quên từ 3 lần. Nhớ đúng hạn 3 lần liên tiếp thì ra khỏi nhóm
+    missOf: function (card) { return card.miss || card.lapses || 0; }, // thẻ lưu từ bản cũ chỉ có lapses
+    isHard: function (card) { return !!card && TL.fc.missOf(card) >= 3 && card.reps < 3; },
+    // Sai trong bài kiểm tra: đưa thẻ vào lượt ôn hôm nay (chưa có thẻ thì tạo, không tính vào thẻ mới trong ngày)
+    fail: function (uid, termId, now) {
+      var cards = TL.fc.store(uid);
+      cards[termId] = TL.fc.next(cards[termId], 0, now);
+      cards[termId].due = now || Date.now();
+    },
+    // Số thẻ phải ôn trong 7 ngày, bắt đầu từ hôm nay (hôm nay gồm cả thẻ quá hạn)
+    forecast: function (uid, terms, now) {
+      var cards = TL.fc.store(uid), start = new Date(now || Date.now()), days = [0, 0, 0, 0, 0, 0, 0];
+      start.setHours(0, 0, 0, 0);
+      terms.forEach(function (t) {
+        if (!cards[t.id]) return;
+        var i = Math.max(0, Math.floor((TL.fc.dueAt(cards[t.id]) - start) / 86400000));
+        if (i < 7) days[i]++;
+      });
+      return days;
+    },
     // Tính trạng thái thẻ sau khi chấm (không ghi đè thẻ cũ): trả về thẻ mới
     next: function (card, grade, now) {
       var c = card ? JSON.parse(JSON.stringify(card)) : { ease: 2.5, ivl: 0, reps: 0, lapses: 0, relearn: 0 };
       var days = function (d) { return Math.max(1, Math.round(d)) * MIN_DAY; };
+      if (grade === 0) c.miss = TL.fc.missOf(c) + 1;
+      if (grade > 0 && TL.fc.isEarly(card, now)) { c.last = now || Date.now(); return c; }
       if (c.reps === 0) {                       // thẻ mới hoặc đang học lại
         var back = c.relearn || MIN_DAY;        // sau khi quên, quay lại với khoảng cách đã rút ngắn
         if (grade === 0) { c.ivl = 1; }
@@ -485,7 +526,8 @@
         } else if (grade === 2) {
           c.ivl = days(base * c.ease / MIN_DAY); c.reps++;
         } else {
-          c.ivl = days(base * c.ease * 1.3 / MIN_DAY); c.reps++; c.ease = Math.min(3, c.ease + 0.15);
+          c.ivl = Math.max(days(base * c.ease * 1.3 / MIN_DAY), days(base * c.ease / MIN_DAY) + MIN_DAY); // luôn xa hơn "Nhớ nhưng khó"
+          c.reps++; c.ease = Math.min(3, c.ease + 0.15);
         }
       }
       c.due = (now || Date.now()) + c.ivl * 60000;
@@ -493,11 +535,11 @@
       return c;
     },
     // Khoảng cách (phút) của cả 4 nút, để hiện cạnh từng nút
-    preview: function (card, now) { return [0, 1, 2, 3].map(function (g) { return TL.fc.next(card, g, now).ivl; }); },
+    preview: function (card, now) { now = now || Date.now(); return [0, 1, 2, 3].map(function (g) { return Math.round((TL.fc.next(card, g, now).due - now) / 60000); }); },
     fmt: function (min) {
       if (min < 1) return '<1 phút';
       if (min < 60) return Math.round(min) + ' phút';
-      if (min < MIN_DAY) return Math.round(min / 60) + ' giờ';
+      if (min < MIN_DAY - 30) return Math.round(min / 60) + ' giờ';
       var d = Math.round(min / MIN_DAY);
       if (d < 30) return d + ' ngày';
       if (d < 365) return Math.round(d / 30) + ' tháng';
@@ -506,15 +548,23 @@
     // Phân loại: new | due | learning | mature
     state: function (card, now) {
       if (!card) return 'new';
-      if (card.due <= (now || Date.now())) return 'due';
+      if (TL.fc.dueAt(card) <= (now || Date.now())) return 'due';
       return card.ivl >= MATURE_DAYS * MIN_DAY ? 'mature' : 'learning';
     },
     answer: function (uid, termId, grade, now) {
-      var cards = TL.fc.store(uid);
+      var cards = TL.fc.store(uid), isNew = !cards[termId];
       cards[termId] = TL.fc.next(cards[termId], grade, now);
+      if (isNew) cards[termId].first = TL.today();
       TL.save();
       return cards[termId];
     }
+  };
+  // Mức nhớ của 1 từ, dùng làm nhãn ở trang Thuật ngữ: [chữ, màu nhãn]
+  TL.memoryOf = function (uid, termId, known) {
+    var p = TL.progress(uid), card = (p.cards || {})[termId], st = TL.fc.state(card);
+    if (st === 'due') return ['Cần ôn', 'warn'];
+    if (known) return st === 'mature' ? ['Vững', 'ok'] : ['Đã thuộc', 'ok'];
+    return card || p.terms[termId] ? ['Đang học', 'info'] : ['Mới', ''];
   };
   // Số thẻ đến hạn ôn, chỉ tính từ còn trong glossary và level đang mở
   TL.dueCards = function (uid) {

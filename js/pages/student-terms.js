@@ -14,7 +14,8 @@
       if (!isOpen(t)) return false;
       if (state.topic && t.topic !== state.topic) return false;
       if (state.level && t.level !== Number(state.level)) return false;
-      if (state.known && (known.indexOf(t.id) >= 0) !== (state.known === '1')) return false;
+      if (state.known === 'due') { if (TL.memoryOf(user.id, t.id)[0] !== 'Cần ôn') return false; }
+      else if (state.known && (known.indexOf(t.id) >= 0) !== (state.known === '1')) return false;
       return !q || TL.matches(t.en, q) || TL.matches(t.vi, q);
     });
   }
@@ -24,7 +25,8 @@
     state.page = Math.min(state.page, Math.max(1, Math.ceil(total / SIZE))); // đang ở trang cuối mà danh sách ngắn lại
     var rows = list.slice((state.page - 1) * SIZE, state.page * SIZE).map(function (t) {
       var li = TL.fromTemplate('tpl-term', { en: t.en, ipa: TL.ipa(t.en), pos: t.pos, vi: t.vi, ex: t.ex, topic: TL.topic(t.topic).short + ' · L' + t.level });
-      li.querySelector('[data-known]').hidden = known.indexOf(t.id) < 0;
+      var mem = TL.memoryOf(user.id, t.id, known.indexOf(t.id) >= 0);
+      TL.setBadge(li.querySelector('.badge'), mem[0], mem[1]);
       li.querySelector('[data-term]').dataset.term = t.id;
       li.querySelector('[data-say]').dataset.say = t.en;
       return li;
@@ -62,6 +64,11 @@
     document.getElementById('dt-ex').textContent = t.ex;
     document.getElementById('dt-topic').textContent = TL.topic(t.topic).name + ' · Level ' + t.level;
     var known = TL.knownTermIds(user.id).indexOf(t.id) >= 0;
+    var mem = TL.memoryOf(user.id, t.id, known), card = TL.fc.store(user.id)[t.id];
+    TL.setBadge(document.getElementById('dt-mem'), mem[0], mem[1]);
+    document.getElementById('dt-next').textContent = !card ? 'Chưa học bằng flashcard'
+      : TL.fc.state(card) === 'due' ? 'Flashcard đang đến hạn ôn'
+      : 'Flashcard ôn lại sau ' + TL.fc.fmt(Math.max(1, (TL.fc.dueAt(card) - Date.now()) / 60000));
     document.getElementById('dt-known').textContent = known ? 'Bỏ đánh dấu đã thuộc' : 'Đánh dấu đã thuộc';
   }
 

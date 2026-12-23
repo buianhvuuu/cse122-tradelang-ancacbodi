@@ -68,4 +68,10 @@ Bộ dữ liệu có 72 thuật ngữ, 25 bài học (24 đã xuất bản, 1 b�
 Bấm vào chữ nền vàng trong bài học để mở popup nghĩa + phiên âm IPA. Bảng IPA mặc định nằm ở `TL.IPA` (js/data.js); giảng viên có thể ghi đè bằng ô "Phiên âm IPA" ở màn Glossary.
 
 ## Flashcard (sinh viên)
-Menu "Flashcard": chọn chủ đề / level / kiểu học (cần ôn, chưa vững, tất cả). Mặc định là gõ từ tiếng Anh theo nghĩa tiếng Việt rồi nhấn Enter để kiểm tra (có thể đổi sang kiểu lật thẻ ở mục "Cách học"), sau đó chọn 1 trong 4 mức nhớ (Quên, Nhớ một phần, Nhớ nhưng khó, Nhớ dễ dàng); mỗi nút hiện sẵn thời gian sẽ ôn lại thẻ. Phím tắt: Space lật thẻ, 1-4 chấm điểm. Thuật toán lặp lại ngắt quãng nằm ở `TL.fc` (js/store.js), tiến độ thẻ lưu trong localStorage (progress.cards).
+Mở menu "Flashcard" là thấy ngay số thẻ cần ôn hôm nay; chủ đề, level, kiểu học và số thẻ mới mỗi ngày (mặc định 10) nằm trong "Tùy chọn".
+- Thẻ hẹn theo ngày đến hạn từ 0 giờ ngày đó. Ôn sớm mà nhớ thì lịch giữ nguyên.
+- Từ khó: quên từ 3 lần, luyện riêng được; nhớ đúng hạn 3 lần liên tiếp thì ra khỏi nhóm.
+- Trả lời sai trong bài kiểm tra thì từ đó vào lượt ôn hôm nay.
+- Trang Thuật ngữ gắn nhãn mức nhớ: Mới, Đang học, Cần ôn, Đã thuộc, Vững (hẹn ôn từ 21 ngày).
+
+Mặc định là gõ từ tiếng Anh theo nghĩa tiếng Việt rồi nhấn Enter để kiểm tra (có thể đổi sang kiểu lật thẻ ở mục "Cách học"), sau đó chọn 1 trong 4 mức nhớ (Quên, Nhớ một phần, Nhớ nhưng khó, Nhớ dễ dàng); mỗi nút hiện sẵn thời gian sẽ ôn lại thẻ. Phím tắt: Space lật thẻ, 1-4 chấm điểm. Thuật toán lặp lại ngắt quãng nằm ở `TL.fc` (js/store.js), tiến độ thẻ lưu trong localStorage (progress.cards), cách học ở progress.fcSet.

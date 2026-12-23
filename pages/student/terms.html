@@ -96,6 +96,7 @@
               <label class="chip-opt"><input type="radio" name="known" value="" checked><span>Tất cả</span></label>
               <label class="chip-opt"><input type="radio" name="known" value="0"><span>Chưa thuộc</span></label>
               <label class="chip-opt"><input type="radio" name="known" value="1"><span>Đã thuộc</span></label>
+              <label class="chip-opt"><input type="radio" name="known" value="due"><span>Cần ôn</span></label>
             </fieldset>
           </div>
         </form>
@@ -124,6 +125,7 @@
         <p><strong id="dt-vi"></strong></p>
         <p class="muted"><em id="dt-ex"></em></p>
         <p><span class="badge info" id="dt-topic"></span></p>
+        <p class="small muted"><span class="badge" id="dt-mem"></span> <span id="dt-next"></span></p>
         <div class="modal-actions">
           <button type="button" class="btn" data-close>Đóng</button>
           <button type="button" class="btn primary" id="dt-known">Đánh dấu đã thuộc</button>
@@ -137,7 +139,7 @@
             <div>
               <strong class="term-title" data-f="en"></strong> <button type="button" class="say" data-say aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button> <span class="ipa" data-f="ipa"></span>
               <span class="muted"><span data-f="pos"></span> <span data-f="vi"></span></span>
-              <span class="badge ok" data-known hidden>Đã thuộc</span>
+              <span class="badge"></span>
             </div>
             <div class="row">
               <span class="badge info" data-f="topic"></span>
