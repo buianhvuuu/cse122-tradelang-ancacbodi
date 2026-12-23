@@ -212,11 +212,40 @@
     ['quote', 2, 'Thư báo giá', 1], ['quote', 2, 'Điều khoản báo giá', 1],
     ['quote', 3, 'So sánh báo giá', 1], ['quote', 3, 'Báo giá cho đơn hàng lớn', 1],
     ['nego', 1, 'Điều khoản giao hàng', 1], ['nego', 1, 'Thương lượng giá', 1],
-    ['nego', 2, 'Xác nhận đơn đặt hàng', 0], ['nego', 2, 'Chốt thời gian giao', 1],
+    ['nego', 2, 'Xác nhận đơn đặt hàng', 1], ['nego', 2, 'Chốt thời gian giao', 1],
     ['nego', 3, 'Điều khoản phạt', 1], ['nego', 3, 'Sửa đổi hợp đồng', 1],
-    ['pay', 1, 'Thư tín dụng (L/C)', 1], ['pay', 1, 'Hóa đơn và chứng từ', 0],
-    ['pay', 2, 'Nhắc thanh toán', 0], ['pay', 2, 'Đặt cọc và thanh toán còn lại', 1],
-    ['pay', 3, 'Chứng từ vận tải', 1], ['pay', 3, 'Tỷ giá và phí quốc tế', 1]
+    ['pay', 1, 'Thư tín dụng (L/C)', 1], ['pay', 1, 'Hóa đơn và chứng từ', 1],
+    ['pay', 2, 'Nhắc thanh toán', 1], ['pay', 2, 'Đặt cọc và thanh toán còn lại', 1],
+    ['pay', 3, 'Chứng từ vận tải', 1], ['pay', 3, 'Tỷ giá và phí quốc tế', 1],
+    ['pay', 2, 'Khiếu nại về thanh toán', 0] // bản nháp chưa soạn, để thử luồng soạn bài của giảng viên
+  ];
+
+  // Văn bản mẫu, cùng thứ tự với LESSONS. Mỗi bài có đủ các thuật ngữ của bài đó.
+  var TEXTS = [
+    'Lan: Good morning. My name is Lan, and I work for ABC Trading.\nTom: Good morning, Lan. What a warm greeting! I am Tom from Pacific Foods.\nLan: Let me introduce my manager, Mr. Nam. He is in charge of exports.\nTom: Nice to meet you both. Here is my business card.\nLan: Thank you. Please call me if you need anything during your visit.',
+    'Visitor: Hello. I have an appointment with Mr. Smith at nine.\nStaff: Welcome. Please sign your name here at the reception.\nVisitor: Of course. Is Mr. Smith in the office now?\nStaff: He is in a short meeting. His colleague, Ms. Hoa, will meet you first.\nVisitor: Great. I would like to give her my card as well.\nStaff: She is coming now. Please have a seat.',
+    'Dear Ms. Tanaka,\nIt was a pleasure to meet you at the trade fair last week. I am the sales representative of ABC Trading in Hai Phong.\nWe would like to invite you to our office next Tuesday. I have attached the agenda for the meeting. We will show you our new products and visit the factory in the afternoon.\nPlease tell me if you want to add another topic.',
+    'Hi team,\nOur meeting with Pacific Foods is on Thursday at ten. Everyone in the sales team should attend.\nBefore the meeting, please read the price list and prepare two questions. Mai will take notes. After the meeting, I will follow up with the customer by email.\nThank you for your help.\nBest regards,\nNam',
+    'Dear Mr. Lee,\nI am sorry, but I cannot come to our meeting this Friday. Could we reschedule it to Monday at two?\nAn old acquaintance of mine, Ms. Park, will also be in the city on Monday. She buys coffee for three large hotels. After our meeting, there is a networking dinner at the Grand Hotel, and I would be happy to introduce you to her.\nPlease let me know if Monday works for you.',
+    'A delegation from Japan will visit our factory next month. There will be six people, and two of them are directors.\nPlease use formal language when you speak to our guests. Say "Good morning, Mr. Sato", not "Hi, Sato". As a courtesy, we will send a car to the airport and give each guest a small gift.\nThe tour starts at nine and ends with lunch.',
+    'Dear Sir or Madam,\nWe are a food company in Vietnam, and we saw your products at the Tokyo trade fair. This is our first inquiry.\nWe are interested in your green tea. Could you send us your latest price list? We would also like a quotation for 500 boxes, including delivery to Hai Phong.\nPlease reply before Friday, as we plan to order this month.',
+    'Seller: ABC Trading, how can I help you?\nBuyer: Hello. I am calling about Model A. What is the unit price?\nSeller: It is twelve dollars. What quantity do you need?\nBuyer: About 500 units. Is there a lower price for a large order?\nSeller: Yes, we can talk about that. Would you like to see a sample first?\nBuyer: Yes, please. You can send it to our office in Da Nang.',
+    'QUOTATION No. 025/2026\nTo: Mr. Nam, ABC Trading Co.\nItem: Model A, 500 units\nSpecification: steel, 2 kg, blue or black\nUnit price: USD 12, FOB Hai Phong\nLead time: 20 days after order\nValidity: until 30 December 2026\nPayment: irrevocable letter of credit (L/C) at sight\n\nThis offer includes packing. Please contact us if you have any questions about the price or the product.',
+    'Dear Mr. Nam,\nThank you for your questions about our price. Here are our terms.\nThe minimum order is one hundred units. If you order five hundred units or more, the price is five percent lower. The lead time is twenty days after we receive your order.\nAll prices are FOB Hai Phong. This means that we pay the costs until the goods are on the ship. After that, the buyer pays for the sea freight and insurance.',
+    'We received three prices for the new project. Company A quoted eleven dollars on a CIF basis, so insurance and freight are included. Company B quoted ten dollars, but we must pay for the freight.\nCompany C sent the best tender. The price is a little higher, but the quality is very good, and they give a discount for a bulk order.\nI suggest that we choose Company C and ask for faster delivery.',
+    'Dear Ms. Hoa,\nThank you for your interest in 5,000 units of Model B. We are pleased to send you a firm offer. The price will not change before 15 January.\nWe believe this is a competitive price for this quality. You will find an itemized list below with the cost of the product, the packing and the delivery.\nIf you accept the offer, please sign it and send it back to us by email.',
+    'Buyer: We like your product, but the price is too high for us.\nSeller: We can give you a five percent discount if you order today.\nBuyer: Could you also deliver the goods to our warehouse?\nSeller: Yes, if the order is over 500 units.\nBuyer: Then we have a deal. When can we sign the contract?\nSeller: I will send it to you this afternoon. Please read every page before you sign.',
+    'A good meeting starts before you sit down at the table. First, decide the lowest price that you can accept. Then think about what the other side needs.\nWhen you negotiate, listen more than you speak. If you cannot agree on the price, talk about delivery or payment first. You can say: "We can accept your price on one condition: you pay within ten days."\nAlways write down the final numbers.',
+    'Dear Mr. Lee,\nThank you for your order of 500 units. We checked your price, and we would like to send you a counteroffer of USD 11.50 per unit.\nIf you accept it, the delivery date will be 20 December. The shipment will leave Hai Phong on 5 December, and we will send you the documents on the same day.\nPlease confirm by email before Friday so that we can start production.',
+    'Buyer: We need the goods before the New Year. Is that possible?\nSupplier: Yes, if we receive your purchase order this week.\nBuyer: I can send it tomorrow. What are your delivery terms?\nSupplier: FOB Hai Phong. Our goods will be ready in twenty days.\nBuyer: Our last supplier was two weeks late, so please tell us early if there is a problem.\nSupplier: Of course. We will send you a report every Monday.',
+    'Clause 8: Late delivery\nThe seller must deliver the goods on the agreed date. If the goods are late, the seller will pay a penalty of one percent of the order value for each week.\nIf the goods are more than four weeks late, this is a breach of contract, and the buyer can cancel the order.\nThis clause does not apply when there is a storm, a flood or another event that nobody can control.',
+    'Dear Ms. Park,\nWe have read the contract, and we would like to amend two points.\nFirst, the deadline for the first delivery is too early. We need one more week to test the product. Second, we would like to pay thirty percent now, not fifty percent.\nWe know that the payment is important to you. As a compromise, we can pay forty percent now and the rest on delivery. Please tell us what you think.',
+    'Seller: Did you receive our invoice yesterday?\nBuyer: Yes, we did. The total is 6,000 dollars, right?\nSeller: That is correct. How would you like to make the payment?\nBuyer: By bank transfer. Is that all right?\nSeller: Yes. For orders over 20,000 dollars, we ask for an L/C, but a transfer is fine for this one. Please write the invoice number in the message.\nBuyer: No problem. We will send the money this afternoon.',
+    'Always check three things before you pay. First, read the amount and compare it with your order. Second, look for the due date. If you pay after that day, you may have to pay more. Third, make sure that the name of the bank is correct.\nAfter you pay, ask the seller for a receipt and keep it with your other papers. You will need it if there is a question about the order later.',
+    'Dear Mr. Nam,\nThank you for your order. Our payment term is thirty days from the invoice date.\nFor a first order, we ask for a deposit of thirty percent. This is 1,800 dollars. The balance of 4,200 dollars is payable before we ship the goods.\nWe will start production when we receive the first payment. Please send us an email after you make the transfer so that we can check it with our bank.',
+    'Dear Ms. Hoa,\nThis is a friendly reminder about invoice number 108. The due date was last Friday, and the payment is now five days overdue.\nIf you have already sent the remittance, please ignore this message and send us a copy of the bank document. If there is a problem, please call us. We can find a solution together.\nThank you for your quick reply.',
+    'Our customer in Korea will pay by letter of credit. Their bank promises to pay us when we show the correct documents.\nThe most important document is the bill of lading. It shows that the goods are on the ship. The names, the dates and the numbers must be the same on every page. One small mistake can stop the payment.\nThe contract is in US dollars, so please also check the exchange rate before we ship.',
+    'When you buy goods from another country, the price of the product is only one part of the cost. You may also pay customs duty when the goods arrive.\nThe way you pay also has a cost. A wire transfer is fast, but the bank takes a fee each time. With documentary collection, the banks send the documents and collect the money for the seller. It is cheaper than an L/C, but it is less safe.\nAsk your bank for the fees before you sign.'
   ];
 
   // ---------- Hội thoại mẫu: 'S' = người bán, 'B' = người mua ----------
@@ -390,14 +419,15 @@
       var a = {
         id: 'a-' + m[0] + '-' + m[1], topic: m[0], type: m[1], level: m[2],
         title: topicShort[m[0]] + ' – ' + (m[1] === 'vocab' ? 'Từ vựng' : 'Hội thoại'),
-        due: m[5], published: true, classSubmitted: m[3], pending: m[4], updated: '2026-11-24', questions: []
+        due: m[5], published: true, updated: '2026-11-24', questions: []
       };
+      a.seed = { submitted: m[3], pending: m[4] }; // chỉ dùng để sinh bài nộp mẫu, xóa sau khi sinh xong
       var pool = terms.filter(function (t) { return t.topic === m[0] && t.level === m[2]; });
       var t1 = pool[0], t2 = pool[1], t3 = pool[2];
       if (a.id === 'a-quote-vocab') {
         a.questions = [
-          { id: 'q1', kind: 'mcq', text: 'Chọn nghĩa đúng của "quotation"', options: ['hóa đơn', 'báo giá', 'lô hàng'], answer: 1, points: 2 },
-          { id: 'q2', kind: 'fill', text: 'Điền từ: "Please send us a ___ for 500 units."', answer: 'quotation', points: 3 },
+          { id: 'q1', kind: 'mcq', text: 'Chọn nghĩa đúng của "quotation"', options: ['hóa đơn', 'báo giá', 'lô hàng'], answer: 1, points: 2, term: 'quotation' },
+          { id: 'q2', kind: 'fill', text: 'Điền từ: "Please send us a ___ for 500 units."', answer: 'quotation', points: 3, term: 'quotation' },
           { id: 'q3', kind: 'manual', text: 'Sắp xếp câu thành hội thoại hỏi giá hoàn chỉnh.',
             items: ['Sure. The price is $5 per unit.', 'Good morning.', 'Could you send us a quotation for 500 units?'],
             hint: 'Nhập thứ tự câu, ví dụ: 2 – 1 – 3…', points: 5 }
@@ -405,15 +435,15 @@
       } else if (m[1] === 'vocab') {
         a.questions = [
           { id: 'q1', kind: 'mcq', text: 'Chọn nghĩa đúng của "' + t1.en + '"',
-            options: [t1.vi, terms[(terms.indexOf(t1) + 7) % terms.length].vi, terms[(terms.indexOf(t1) + 13) % terms.length].vi], answer: 0, points: 2 },
-          { id: 'q2', kind: 'fill', text: 'Điền từ: "' + t2.ex.replace(new RegExp(t2.en, 'i'), '___') + '"', answer: t2.en, points: 3 },
+            options: [t1.vi, terms[(terms.indexOf(t1) + 7) % terms.length].vi, terms[(terms.indexOf(t1) + 13) % terms.length].vi], answer: 0, points: 2, term: t1.id },
+          { id: 'q2', kind: 'fill', text: 'Điền từ: "' + t2.ex.replace(new RegExp(t2.en, 'i'), '___') + '"', answer: t2.en, points: 3, term: t2.id },
           { id: 'q3', kind: 'manual', text: 'Viết một câu tiếng Anh có dùng từ "' + t3.en + '".', hint: 'Giảng viên chấm tay câu này.', points: 5 }
         ];
       } else {
         a.questions = [
           { id: 'q1', kind: 'mcq', text: 'Chọn câu trả lời lịch sự nhất khi nhận được lời chào "Good morning."',
             options: ['Good morning. How can I help you?', 'I do not know your name.', 'The invoice is on the table.'], answer: 0, points: 2 },
-          { id: 'q2', kind: 'fill', text: 'Điền từ: "' + t2.ex.replace(new RegExp(t2.en, 'i'), '___') + '"', answer: t2.en, points: 3 },
+          { id: 'q2', kind: 'fill', text: 'Điền từ: "' + t2.ex.replace(new RegExp(t2.en, 'i'), '___') + '"', answer: t2.en, points: 3, term: t2.id },
           { id: 'q3', kind: 'manual', text: 'Viết 2 câu trả lời của người mua trong chủ đề "' + a.title.split(' – ')[0] + '".', hint: 'Giảng viên chấm tay câu này.', points: 5 }
         ];
       }
@@ -421,8 +451,49 @@
     });
   }
 
+  // ---------- Sức học của từng sinh viên (0..1), dùng để sinh điểm mẫu cho hợp lý ----------
+  function buildAbility(users) {
+    var r = rng(505), map = {};
+    users.forEach(function (u) {
+      if (u.role !== 'student') return;
+      var x = r();
+      map[u.id] = x < 0.1 ? 0.3 + r() * 0.2 : x < 0.4 ? 0.55 + r() * 0.15 : 0.72 + r() * 0.2;
+    });
+    // Bốn sinh viên yếu có tên trong mockup trang Phân tích lớp
+    map['u-tuan'] = 0.31; map['u-trang'] = 0.35; map['u-huy'] = 0.38; map['u-phuong'] = 0.42;
+    return map;
+  }
+
   // ---------- Bài nộp của cả lớp ----------
-  function buildSubmissions(users, assignments) {
+  // Bài làm mẫu khớp với điểm: câu 1 (2đ), câu 2 (3đ) máy chấm, câu 3 (5đ) giảng viên chấm
+  function sampleAnswers(a, score, r) {
+    var auto = [5, 2, 3, 0].filter(function (x) { return score - x >= 0 && score - x <= 5; })[0];
+    var q1 = a.questions[0], q2 = a.questions[1], q3 = a.questions[2], good = score - auto >= 3;
+    var out = {}, wrongWords = ['order', 'price', 'letter', ''];
+    out[q1.id] = auto === 5 || auto === 2 ? q1.answer : (q1.answer + 1) % q1.options.length;
+    out[q2.id] = auto === 5 || auto === 3 ? q2.answer : wrongWords[Math.floor(r() * wrongWords.length)];
+    if (q3.items) out[q3.id] = good ? '2 – 3 – 1' : '1 – 2 – 3';
+    else if (a.type === 'dialog') out[q3.id] = good ? SAMPLE_LINES[a.topic][0] : SAMPLE_LINES[a.topic][1];
+    else {
+      var w = /"([^"]+)"/.exec(q3.text)[1];
+      out[q3.id] = good ? SAMPLE_SENTENCES[a.topic].replace('*', w) : 'I ' + w + ' very good.';
+    }
+    return { answers: out, auto: auto };
+  }
+  // [câu trả lời tốt, câu trả lời yếu] cho câu tự luận của đề hội thoại
+  var SAMPLE_LINES = {
+    greet: ['Nice to meet you. I am Minh from Pacific Foods. Here is my business card.', 'Hello. Me is Minh.'],
+    quote: ['Could you send us a quotation for 500 units? We need it by Friday.', 'How much? I buy 500.'],
+    nego: ['Your price is a little high. Can you offer a discount for 500 units?', 'Price very high. No buy.'],
+    pay: ['We will pay by bank transfer this afternoon. Please send us a receipt.', 'I pay money tomorrow maybe.']
+  };
+  // Dấu * thay bằng thuật ngữ của câu hỏi
+  var SAMPLE_SENTENCES = {
+    greet: 'We talked about the word "*" at the meeting this morning.', quote: 'Please check the * before you order.',
+    nego: 'Both sides are happy with the *.', pay: 'Please send us the * by bank transfer today.'
+  };
+
+  function buildSubmissions(users, assignments, ability) {
     var r = rng(77);
     var students = users.filter(function (u) { return u.role === 'student' && u.status !== 'locked'; });
     var byId = {};
@@ -440,86 +511,84 @@
       ['a-greet-dialog', 'u-an', iso(20, 19, 0), 9, 'Hội thoại tự nhiên, rất tốt.'],
       ['a-quote-dialog', 'u-an', iso(22, 21, 30), null]
     ];
-    var scorePool = [6, 7, 8, 8, 9, 10, 7, 8, 9, 6, 8];
     var out = [], n = 0;
+    function add(a, u, at, score, feedback) {
+      var likely = Math.max(1, Math.min(10, Math.round((ability[u.id] || 0.8) * 10 + (r() * 3 - 1.5))));
+      var work = sampleAnswers(a, score === null ? likely : score === undefined ? likely : score, r);
+      out.push({
+        id: 's-' + (++n), assignmentId: a.id, userId: u.id, studentName: u.name, at: at,
+        score: score === undefined ? likely : score, feedback: feedback || '', answers: work.answers, auto: work.auto
+      });
+    }
     assignments.forEach(function (a) {
       var list = fixed.filter(function (f) { return f[0] === a.id; });
-      var pendingFixed = list.filter(function (f) { return f[3] === null; }).length;
-      var used = {};
-      list.forEach(function (f) {
-        used[f[1]] = 1;
-        var qs = a.questions;
-        var s = { id: 's-' + (++n), assignmentId: a.id, userId: f[1], studentName: byId[f[1]].name, at: f[2], score: f[3], feedback: f[4] || '', answers: null, auto: null };
-        out.push(s);
-      });
-      var remain = a.classSubmitted - list.length;
-      var pendingLeft = a.pending - pendingFixed;
-      var pool = students.filter(function (u) { return !used[u.id] && u.id !== 'u-an'; });
-      for (var i = 0; i < remain; i++) {
-        var u = pool[(i * 7 + a.level * 3 + a.topic.length) % pool.length];
-        // tránh trùng người: dò tiếp nếu đã dùng
-        var guard = 0;
-        while (used[u.id] && guard++ < pool.length) { u = pool[(pool.indexOf(u) + 1) % pool.length]; }
-        used[u.id] = 1;
+      var pendingLeft = a.seed.pending - list.filter(function (f) { return f[3] === null; }).length;
+      var used = { 'u-an': 1 }; // An chỉ có đúng các bài ở trên
+      list.forEach(function (f) { used[f[1]] = 1; add(a, byId[f[1]], f[2], f[3], f[4]); });
+      for (var i = 0; i < a.seed.submitted - list.length; i++) {
+        var at = (i * 7 + a.level * 3 + a.topic.length) % students.length;
+        while (used[students[at].id]) at = (at + 1) % students.length; // người này nộp rồi thì lấy người kế tiếp
+        used[students[at].id] = 1;
         var isPending = i < pendingLeft;
         var day = isPending ? 22 + Math.floor(r() * 2) : 8 + Math.floor(r() * 14);
-        out.push({
-          id: 's-' + (++n), assignmentId: a.id, userId: u.id, studentName: u.name,
-          at: iso(day, 7 + Math.floor(r() * 15), Math.floor(r() * 12) * 5),
-          score: isPending ? null : scorePool[Math.floor(r() * scorePool.length)], feedback: '', answers: null, auto: null
-        });
+        add(a, students[at], iso(day, 7 + Math.floor(r() * 15), Math.floor(r() * 12) * 5), isPending ? null : undefined);
       }
     });
     return out;
   }
 
-  // ---------- Tiến độ học của sinh viên mẫu ----------
-  function buildProgress(lessons) {
-    var learned = [];
-    lessons.forEach(function (l) {
-      if (l.topic === 'greet') learned.push(l.id);
-      if (l.topic === 'quote' && (l.level === 1 || (l.level === 2 && l.order === 1))) learned.push(l.id);
-      if (l.topic === 'nego' && l.level === 1 && l.order === 1) learned.push(l.id);
+  // ---------- Tiến độ học ----------
+  // terms[id] = [số lần đúng, số lần sai, lần gần nhất đúng (1) hay sai (0)]; talk[id] = [đúng, sai]; seen = ngày học gần nhất
+  function buildProgress(lessons, terms, dialogs, users, assignments, submissions, ability) {
+    var r = rng(909), all = {}, reach = {}, last = {}, byId = {};
+    var HARD = { 'lead-time': 0.45, counteroffer: 0.45, acquaintance: 0.4, negotiate: 0.35, specification: 0.35, quotation: 0.2 };
+    terms.forEach(function (t) { HARD[t.id] = (HARD[t.id] || 0) + r() * 0.2; }); // từ nào cũng khó dễ khác nhau
+    assignments.forEach(function (a) { byId[a.id] = a; });
+    // Đã nộp bài Level n thì phải qua được các level trước đó
+    submissions.forEach(function (s) {
+      var a = byId[s.assignmentId], m = reach[s.userId] = reach[s.userId] || {};
+      m[a.topic] = Math.max(m[a.topic] || 0, a.level);
+      if (!last[s.userId] || s.at > last[s.userId]) last[s.userId] = s.at;
     });
-    return {
-      'u-an': {
-        learned: learned,
-        quiz: { 'greet-1': 90, 'greet-2': 80, 'greet-3': 60, 'quote-1': 70 },
-        dialogs: ['d-1'], known: [], work: {}
-      }
-    };
-  }
-
-  // ---------- Dữ liệu thống kê "Phân tích lớp" (mẫu cố định) ----------
-  function buildAnalytics(users) {
-    var students = users.filter(function (u) { return u.role === 'student'; });
-    var help = [
-      ['u-tuan', 31, 4, '3 ngày trước'], ['u-trang', 35, 3, '5 ngày trước'],
-      ['u-huy', 38, 3, '2 ngày trước'], ['u-phuong', 42, 2, 'Hôm qua']
-    ].map(function (h) { return { userId: h[0], mastery: h[1], missing: h[2], last: h[3] }; });
-    var extra = students.filter(function (u) { return !/u-(tuan|trang|huy|phuong|an)$/.test(u.id); }).slice(3, 16);
-    extra.forEach(function (u, i) {
-      help.push({ userId: u.id, mastery: 44 + i, missing: 1 + (i % 3), last: (2 + (i % 6)) + ' ngày trước' });
+    users.forEach(function (u) {
+      if (u.role !== 'student' || u.status === 'locked' || !reach[u.id]) return;
+      var p = { learned: [], quiz: {}, dialogs: [], known: [], work: {}, terms: {}, talk: {}, seen: last[u.id].slice(0, 10) };
+      Object.keys(reach[u.id]).forEach(function (topic) {
+        for (var lv = 1; lv <= reach[u.id][topic]; lv++) {
+          var pool = terms.filter(function (t) { return t.topic === topic && t.level === lv; }), ok = 0;
+          pool.forEach(function (t) {
+            var right = r() < ability[u.id] + 0.15 - HARD[t.id];
+            if (lv < reach[u.id][topic] && !right && ok < 3) right = true; // level đã qua thì phải đạt từ 50%
+            if (right) ok++;
+            p.terms[t.id] = right ? [1, 0, 1] : [0, 1, 0];
+          });
+          p.quiz[topic + '-' + lv] = Math.round(ok / pool.length * 100);
+        }
+      });
+      lessons.forEach(function (l) { if (l.published && l.level <= (reach[u.id][l.topic] || 0)) p.learned.push(l.id); });
+      dialogs.forEach(function (d) {
+        if (d.level > (reach[u.id][d.topic] || 0) || r() < 0.5) return;
+        var turns = d.turns.filter(function (t) { return t.r === 'B'; }).length, bad = 0;
+        for (var i = 0; i < turns; i++) if (r() > ability[u.id] + 0.1 - d.level * (d.topic === 'greet' ? 0.05 : 0.12)) bad++;
+        p.dialogs.push(d.id);
+        p.talk[d.id] = [turns, bad];
+      });
+      all[u.id] = p;
     });
-    return {
-      avgMastery: 65, delta: 4, solidPct: 70, hardCount: 9,
-      byTopic: [
-        { label: 'Chào hỏi · L3', v: 85 }, { label: 'Hỏi giá · L2', v: 74 },
-        { label: 'Đàm phán · L1', v: 58 }, { label: 'Thanh toán · L1', v: 41 }
-      ],
-      hardTerms: [
-        { en: 'letter of credit', v: 62 }, { en: 'counteroffer', v: 55 }, { en: 'lead time', v: 49 },
-        { en: 'payment term', v: 44 }, { en: 'purchase order', v: 38 }
-      ],
-      help: help,
-      dialogErrors: [
-        { label: 'Hỏi giá – nhầm quotation / invoice', v: 46 }, { label: 'Đàm phán – dùng sai counteroffer', v: 41 },
-        { label: 'Thanh toán – thiếu điều khoản L/C', v: 37 }, { label: 'Chào hỏi – sai cách xưng hô', v: 18 }
-      ],
-      classProgress: [
-        { topic: 'greet', done: 112 }, { topic: 'quote', done: 96 }, { topic: 'nego', done: 64 }, { topic: 'pay', done: 24 }
-      ]
-    };
+    // Sinh viên mẫu "Nguyễn Văn An": số liệu cố định theo mockup
+    var an = all['u-an'];
+    an.quiz = { 'greet-1': 90, 'greet-2': 80, 'greet-3': 60, 'quote-1': 70 };
+    an.learned = lessons.filter(function (l) {
+      return l.topic === 'greet' || (l.topic === 'quote' && (l.level === 1 || (l.level === 2 && l.order === 1))) ||
+        (l.topic === 'nego' && l.level === 1 && l.order === 1);
+    }).map(function (l) { return l.id; });
+    an.dialogs = ['d-1']; an.talk = { 'd-1': [4, 1] }; an.terms = {};
+    terms.forEach(function (t) {
+      if (an.quiz[t.topic + '-' + t.level] === undefined) return;
+      var wrong = ['regards', 'acquaintance', 'courtesy', 'inquiry'].indexOf(t.id) >= 0;
+      an.terms[t.id] = wrong ? [0, 1, 0] : [1, 0, 1];
+    });
+    return all;
   }
 
   // ---------- Dời ngày của dữ liệu mẫu ----------
@@ -569,10 +638,11 @@
         id: 'l-' + (i + 1), title: l[2], topic: l[0], level: l[1], order: order, published: !!l[3],
         termIds: termIds, text: text, notes: notes, updated: '2026-11-' + pad(10 + (i % 15))
       };
+      if (TEXTS[i]) lesson.text = TEXTS[i];
+      if (!lesson.published) { lesson.text = 'Nhập văn bản mẫu cho bài học này.'; lesson.termIds = []; lesson.notes = []; }
       // Bài mẫu trong mockup: Thư báo giá
       if (l[2] === 'Thư báo giá') {
-        lesson.termIds = ['quotation', 'fob', 'lead-time', 'letter-of-credit'];
-        lesson.text = 'QUOTATION No. 025/2026\nTo: Mr. Nam, ABC Trading Co.\nItem: Model A, 500 units\nUnit price: USD 12, FOB Hai Phong\nLead time: 20 days after order\nValidity: until 30 December 2026\nPayment: irrevocable L/C at sight';
+        lesson.termIds = ['quotation', 'offer', 'validity', 'specification', 'fob', 'lead-time', 'letter-of-credit'];
         lesson.notes = [
           { term: 'FOB', note: 'Giao lên tàu: người bán chịu phí đến khi hàng lên tàu' },
           { term: 'Lead time', note: 'Thời gian giao hàng tính từ ngày đặt hàng' },
@@ -594,20 +664,24 @@
 
     var users = buildUsers();
     var assignments = buildAssignments(terms);
-    var submissions = buildSubmissions(users, assignments);
+    var ability = buildAbility(users);
+    var submissions = buildSubmissions(users, assignments, ability);
+    var progress = buildProgress(lessons, terms, dialogs, users, assignments, submissions, ability);
+    assignments.forEach(function (a) { delete a.seed; });
 
     var days = daysFromSeed();
     shiftDates(assignments, ['due', 'updated'], days);
     shiftDates(submissions, ['at'], days);
     shiftDates(users, ['created'], days);
     shiftDates(lessons, ['updated'], days);
+    shiftDates(Object.keys(progress).map(function (id) { return progress[id]; }), ['seen'], days);
 
     return {
       v: 1,
       settings: { name: 'TradeLang', email: 'hotro@tradelang.com', allowRegister: true, teacherNeedsApproval: true, passScore: 50 },
       topics: topics, terms: terms, lessons: lessons, dialogs: dialogs,
       assignments: assignments, submissions: submissions, users: users,
-      progress: buildProgress(lessons), analytics: buildAnalytics(users),
+      progress: progress, logs: [],
       front: { student: FRONT_STUDENT, teacher: FRONT_TEACHER },
       session: null
     };

@@ -70,14 +70,14 @@
       if (!n.term) return;
       var key = TL.esc(n.term).toLowerCase();
       map[key] = { term: n.term, note: n.note };
-      parts.push(TL.esc(n.term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      parts.push(TL.esc(n.term));
     });
     if (parts.length) {
       parts.sort(function (a, b) { return b.length - a.length; });
-      html = html.replace(new RegExp('(' + parts.join('|') + ')', 'gi'), function (m) {
+      html = html.replace(TL.wordRe(parts, 'gi'), function (all, before, m) {
         var n = map[m.toLowerCase()] || { term: m, note: '' };
         var t = TL.termByEn(n.term);
-        return '<mark class="term" role="button" tabindex="0" aria-expanded="false" data-word="' + TL.esc(n.term) + '" data-ipa="' + TL.esc(TL.ipa(n.term)) +
+        return before + '<mark class="term" role="button" tabindex="0" aria-expanded="false" data-word="' + TL.esc(n.term) + '" data-ipa="' + TL.esc(TL.ipa(n.term)) +
           '" data-pos="' + TL.esc(t ? t.pos : '') + '" data-note="' + TL.esc(n.note || (t ? t.vi : '')) + '">' + m + '</mark>';
       });
     }

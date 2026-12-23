@@ -138,7 +138,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.sm { padding: 5px 10px; min-height: 32px; font-size: 13px; }
 .btn.block { width: 100%; }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
-.link { background: none; border: 0; padding: 0; color: var(--color-primary); font-weight: 600; cursor: pointer; text-decoration: none; font-size: inherit; }
+.link { background: none; border: 0; padding: 0; color: var(--color-primary); font-weight: 600; cursor: pointer; text-decoration: none; font-size: inherit; text-align: left; }
 .link:hover { text-decoration: underline; }
 .link.bad { color: var(--color-danger); }
 
@@ -540,3 +540,19 @@ label.opt:focus-within { outline: 2px solid var(--color-primary); outline-offset
 .stat h3.label { font-weight: 400; margin: 0; }
 .stat p.value, .stat p.sub { margin: 0; }
 p.fc-tip { margin: 0; }
+
+/* ---------- Xem lại câu sai, danh sách chưa nộp, chọn nhiều người, nhật ký ---------- */
+.review { width: min(620px, 100%); text-align: left; margin-top: 16px; }
+.review-item { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid var(--color-border); }
+.is-wrong { color: var(--color-danger); }
+.is-right { color: var(--color-success); }
+.missing > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.missing-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 16px; padding: 10px 0; }
+.missing-list .badge { align-self: flex-start; }
+.bulk { padding: 12px 20px; background: var(--primary-soft); border-bottom: 1px solid var(--color-border); }
+.pick-all { display: flex; align-items: center; gap: 8px; padding: 10px 20px; font-size: 14px; cursor: pointer; }
+.pick-all input, [data-pick] { width: 18px; height: 18px; accent-color: var(--color-primary); }
+.page-size { display: flex; align-items: center; gap: 8px; }
+.page-size select { width: auto; }
+.log-row { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--color-border); font-size: 14px; }
+.log-row:last-child { border-bottom: 0; }
