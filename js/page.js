@@ -47,6 +47,31 @@
   }
 
   // ---------- 2. Thanh trên + menu ----------
+  // Số việc đang chờ, hiện cạnh mục menu: <span class="nav-n" data-badge="...">
+  var BADGES = {
+    todo: function (u) { // bài tập sinh viên còn phải nộp
+      return TL.todoWork(u.id).length;
+    },
+    cards: function (u) { // flashcard đến hạn ôn
+      return TL.dueCards(u.id);
+    },
+    grade: function () { return TL.pendingCount(); },
+    approve: function () { return TL.db.users.filter(function (x) { return x.status === 'pending'; }).length; }
+  };
+  function drawBadges() {
+    if (!TL.me || TL.loadError) return;
+    document.querySelectorAll('[data-badge]').forEach(function (el) {
+      var n = BADGES[el.dataset.badge](TL.me);
+      el.hidden = !n;
+      el.textContent = n > 99 ? '99+' : n;
+      el.setAttribute('aria-label', n + ' việc đang chờ');
+      el.setAttribute('role', 'img');
+    });
+  }
+  // Lưu dữ liệu xong (chấm bài, duyệt người...) thì số trên menu đổi theo ngay
+  var save = TL.save;
+  TL.save = function () { save(); drawBadges(); };
+
   function bindLayout(user, root) {
     if (user.name) {
       document.querySelectorAll('[data-user-name]').forEach(function (el) { el.textContent = user.name; });
@@ -105,7 +130,9 @@
     var area = document.body.dataset.area || 'guest', root = document.body.dataset.root || '';
     var user = checkLogin(area, root);
     if (!user) return;
+    TL.me = user;
     bindLayout(user, root);
+    drawBadges();
 
     function run() {
       var forced = TL.forcedState();
@@ -150,12 +177,25 @@
     box.replaceChildren.apply(box, nodes);
   };
 
-  // Đặt độ dài thanh tiến độ <div class="bar"><i></i></div> theo phần trăm
-  TL.setBar = function (bar, pct, kind) {
+  // Đặt độ dài thanh tiến độ <div class="bar"><i></i></div> theo phần trăm.
+  // label: tên thanh cho trình đọc màn hình (bỏ qua nếu HTML đã có aria-label)
+  TL.setBar = function (bar, pct, kind, label) {
+    if (label) bar.setAttribute('aria-label', label);
     pct = Math.max(0, Math.min(100, Math.round(pct)));
     bar.className = 'bar' + (kind ? ' ' + kind : '');
     bar.setAttribute('aria-valuenow', pct);
     bar.querySelector('i').className = 'pct-' + pct;
+  };
+
+  // ---------- Bộ lọc nhớ trên địa chỉ trang ----------
+  // Lọc xong địa chỉ thành terms.html?topic=quote&level=2, nên tải lại trang, bấm Quay lại
+  // hay gửi link cho bạn đều ra đúng kết quả đó. Giá trị rỗng thì bỏ khỏi địa chỉ.
+  TL.query = function (name) { return new URLSearchParams(location.search).get(name) || ''; };
+  TL.setQuery = function (values) {
+    var p = new URLSearchParams(location.search);
+    Object.keys(values).forEach(function (k) { if (values[k]) p.set(k, values[k]); else p.delete(k); });
+    var s = p.toString();
+    try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '')); } catch (e) { /* vài trình duyệt chặn khi mở bằng file:// */ }
   };
 
   // Đang nhập dở mà đóng tab / sang trang khác: trình duyệt hỏi lại trước khi mất dữ liệu.

@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tổng quan · TradeLang</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
 </head>
 <body data-area="student" data-root="../">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
     <span class="role-tag">SINH VIÊN</span>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
         <div class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></div>
@@ -25,15 +27,15 @@
     <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
-        <a href="overview.html" class="on" aria-current="page">Tổng quan</a>
-        <a href="lessons.html">Bài học</a>
-        <a href="terms.html">Thuật ngữ</a>
-        <a href="flashcards.html">Flashcard</a>
-        <a href="dialog.html">Hội thoại</a>
-        <a href="quiz.html">Kiểm tra từ vựng</a>
-        <a href="assignments.html">Bài tập</a>
+        <a href="overview.html" class="on" aria-current="page"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="lessons.html"><span class="ico i-lesson" aria-hidden="true"></span>Bài học</a>
+        <a href="terms.html"><span class="ico i-term" aria-hidden="true"></span>Thuật ngữ</a>
+        <a href="flashcards.html"><span class="ico i-card" aria-hidden="true"></span>Flashcard <span class="nav-n" data-badge="cards" hidden></span></a>
+        <a href="dialog.html"><span class="ico i-chat" aria-hidden="true"></span>Hội thoại</a>
+        <a href="quiz.html"><span class="ico i-quiz" aria-hidden="true"></span>Kiểm tra từ vựng</a>
+        <a href="assignments.html"><span class="ico i-work" aria-hidden="true"></span>Bài tập <span class="nav-n" data-badge="todo" hidden></span></a>
       </nav>
-      <button type="button" class="logout" data-act="logout">↪ Đăng xuất</button>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
@@ -55,7 +57,7 @@
 
       <!-- Trạng thái 2: Rỗng -->
       <section class="card state" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">□</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
         <h2>Chưa có chủ đề nào</h2>
         <p class="muted">Giảng viên chưa mở chủ đề học nào. Bạn quay lại sau nhé.</p>
         
@@ -63,7 +65,7 @@
 
       <!-- Trạng thái 3: Lỗi -->
       <section class="card state bad" data-state="error" role="alert" hidden>
-        <div class="state-icon" aria-hidden="true">!</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
         <h2>Không tải được dữ liệu</h2>
         <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
         <button type="button" class="btn primary" data-retry>Thử lại</button>
@@ -71,18 +73,31 @@
 
       <!-- Trạng thái 4: Thành công -->
       <div data-state="success" hidden>
-        <section class="grid g4" aria-label="Số liệu của bạn">
-          <article class="card stat"><h2 class="label">Chủ đề đã hoàn thành</h2><p class="value" id="st-topics">—</p></article>
-          <article class="card stat"><h2 class="label">Điểm trung bình</h2><p class="value" id="st-avg">—</p></article>
-          <article class="card stat"><h2 class="label">Bài tập đã nộp</h2><p class="value" id="st-submitted">—</p></article>
-          <article class="card stat"><h2 class="label">Từ vựng đã thuộc</h2><p class="value" id="st-known">—</p></article>
+        <!-- Hôm nay: việc nên làm ngay đứng đầu trang, số liệu để xuống dưới -->
+        <section class="card today" aria-labelledby="h-today">
+          <h2 id="h-today">Hôm nay</h2>
+          <div class="today-main">
+            <div class="t-text">
+              <strong id="next-title"></strong>
+              <span class="muted" id="next-sub"></span>
+            </div>
+            <a class="btn primary" id="continue" href="quiz.html">Làm bài kiểm tra</a>
+          </div>
+          <ul class="today-list" id="today-list"></ul>
+        </section>
+
+        <section class="card strip mt" aria-label="Số liệu của bạn">
+          <div class="stat"><h2 class="label">Chủ đề đã hoàn thành</h2><p class="value" id="st-topics">—</p></div>
+          <div class="stat"><h2 class="label">Điểm trung bình</h2><p class="value" id="st-avg">—</p></div>
+          <div class="stat"><h2 class="label">Bài tập đã nộp</h2><p class="value" id="st-submitted">—</p></div>
+          <div class="stat"><h2 class="label">Từ vựng đã thuộc</h2><p class="value" id="st-known">—</p></div>
         </section>
 
         <div class="split mt">
           <section class="card" aria-labelledby="h-progress">
             <div class="card-head">
-              <h2 id="h-progress">Tiếp tục học</h2>
-              <a class="btn primary" id="continue" href="quiz.html">Làm bài kiểm tra</a>
+              <h2 id="h-progress">Tiến độ theo chủ đề</h2>
+              <a class="link" href="lessons.html">Xem lộ trình</a>
             </div>
             <ul class="plain-list" id="topic-progress"></ul>
             <p class="hint mt-s">Mỗi chủ đề có 3 level: Cơ bản → Trung cấp → Nâng cao. Đạt từ <span data-pass>70</span>% bài kiểm tra của level để mở level tiếp theo.</p>
@@ -98,6 +113,11 @@
           </section>
         </div>
       </div>
+
+      <!-- Mẫu 1 việc trong mục Hôm nay -->
+      <template id="tpl-today">
+        <li><a><span class="ico" aria-hidden="true"></span><span data-f="text"></span><span class="go" data-f="cta"></span></a></li>
+      </template>
 
       <!-- Mẫu 1 dòng tiến độ chủ đề -->
       <template id="tpl-topic">
@@ -124,6 +144,7 @@
   <script src="../../js/store.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
+  <script src="../../js/search.js"></script>
   <script src="../../js/pages/student-overview.js"></script>
 </body>
 </html>

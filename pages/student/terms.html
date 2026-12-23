@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thuật ngữ · TradeLang</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
 </head>
 <body data-area="student" data-root="../">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
     <span class="role-tag">SINH VIÊN</span>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
         <div class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></div>
@@ -25,15 +27,15 @@
     <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
-        <a href="overview.html">Tổng quan</a>
-        <a href="lessons.html">Bài học</a>
-        <a href="terms.html" class="on" aria-current="page">Thuật ngữ</a>
-        <a href="flashcards.html">Flashcard</a>
-        <a href="dialog.html">Hội thoại</a>
-        <a href="quiz.html">Kiểm tra từ vựng</a>
-        <a href="assignments.html">Bài tập</a>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="lessons.html"><span class="ico i-lesson" aria-hidden="true"></span>Bài học</a>
+        <a href="terms.html" class="on" aria-current="page"><span class="ico i-term" aria-hidden="true"></span>Thuật ngữ</a>
+        <a href="flashcards.html"><span class="ico i-card" aria-hidden="true"></span>Flashcard <span class="nav-n" data-badge="cards" hidden></span></a>
+        <a href="dialog.html"><span class="ico i-chat" aria-hidden="true"></span>Hội thoại</a>
+        <a href="quiz.html"><span class="ico i-quiz" aria-hidden="true"></span>Kiểm tra từ vựng</a>
+        <a href="assignments.html"><span class="ico i-work" aria-hidden="true"></span>Bài tập <span class="nav-n" data-badge="todo" hidden></span></a>
       </nav>
-      <button type="button" class="logout" data-act="logout">↪ Đăng xuất</button>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
@@ -55,7 +57,7 @@
 
       <!-- Trạng thái 2: Rỗng -->
       <section class="card state" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">□</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
         <h2>Chưa có thuật ngữ nào</h2>
         <p class="muted">Level bạn đang mở chưa có thuật ngữ. Học bài và làm kiểm tra để mở thêm.</p>
         <a class="btn primary" href="lessons.html">Đến trang bài học</a>
@@ -63,7 +65,7 @@
 
       <!-- Trạng thái 3: Lỗi -->
       <section class="card state bad" data-state="error" role="alert" hidden>
-        <div class="state-icon" aria-hidden="true">!</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
         <h2>Không tải được dữ liệu</h2>
         <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
         <button type="button" class="btn primary" data-retry>Thử lại</button>
@@ -80,11 +82,27 @@
             <label for="tp">Chủ đề</label>
             <select id="tp" name="topic"></select>
           </div>
-          <div class="field">
-            <label for="lv">Level</label>
-            <select id="lv" name="level"></select>
+          <!-- Radio thật vẽ thành chip, giống trang Glossary của giảng viên -->
+          <div class="filter-chips">
+            <fieldset class="chip-group">
+              <legend class="label-s">Level</legend>
+              <label class="chip-opt"><input type="radio" name="level" value="" checked><span>Tất cả</span></label>
+              <label class="chip-opt"><input type="radio" name="level" value="1"><span>L1 · Cơ bản</span></label>
+              <label class="chip-opt"><input type="radio" name="level" value="2"><span>L2 · Trung cấp</span></label>
+              <label class="chip-opt"><input type="radio" name="level" value="3"><span>L3 · Nâng cao</span></label>
+            </fieldset>
+            <fieldset class="chip-group">
+              <legend class="label-s">Mức nhớ</legend>
+              <label class="chip-opt"><input type="radio" name="known" value="" checked><span>Tất cả</span></label>
+              <label class="chip-opt"><input type="radio" name="known" value="0"><span>Chưa thuộc</span></label>
+              <label class="chip-opt"><input type="radio" name="known" value="1"><span>Đã thuộc</span></label>
+            </fieldset>
           </div>
         </form>
+        <div class="result-bar">
+          <p class="m0" id="count" aria-live="polite"></p>
+          <button type="button" class="link" data-clear hidden>Xóa bộ lọc</button>
+        </div>
 
         <ul class="plain-list stack tight" id="term-list"></ul>
         <div id="pager"></div>
@@ -92,17 +110,17 @@
 
         <!-- Lọc không ra kết quả -->
         <div class="state" id="no-result" hidden>
-          <div class="state-icon" aria-hidden="true">⌕</div>
+          <div class="state-icon" aria-hidden="true"><span class="ico i-search"></span></div>
           <h2 class="h3">Không tìm thấy thuật ngữ nào</h2>
           <p class="muted">Thử đổi từ khóa hoặc bộ lọc.</p>
-          <button type="button" class="btn" id="clear">Xóa bộ lọc</button>
+          <button type="button" class="btn" data-clear>Xóa bộ lọc</button>
         </div>
       </section>
 
       <!-- Hộp thoại chi tiết thuật ngữ -->
       <dialog class="modal small" id="dlg-term" aria-labelledby="dt-en">
         <h2><span id="dt-en"></span> <span class="muted fw-normal" id="dt-pos"></span></h2>
-        <p class="m0"><span class="ipa" id="dt-ipa"></span></p>
+        <p class="m0"><span class="ipa" id="dt-ipa"></span> <button type="button" class="say" data-say id="dt-say" aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button></p>
         <p><strong id="dt-vi"></strong></p>
         <p class="muted"><em id="dt-ex"></em></p>
         <p><span class="badge info" id="dt-topic"></span></p>
@@ -117,7 +135,7 @@
         <li class="card card-tight">
           <div class="row between">
             <div>
-              <strong class="term-title" data-f="en"></strong> <span class="ipa" data-f="ipa"></span>
+              <strong class="term-title" data-f="en"></strong> <button type="button" class="say" data-say aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button> <span class="ipa" data-f="ipa"></span>
               <span class="muted"><span data-f="pos"></span> <span data-f="vi"></span></span>
               <span class="badge ok" data-known hidden>Đã thuộc</span>
             </div>
@@ -136,6 +154,7 @@
   <script src="../../js/store.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
+  <script src="../../js/search.js"></script>
   <script src="../../js/pages/student-terms.js"></script>
 </body>
 </html>

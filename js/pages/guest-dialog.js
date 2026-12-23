@@ -8,7 +8,7 @@
       var d = sample();
       var topic = TL.topic(d.topic);
       document.getElementById('dlg-topic').textContent = topic ? topic.name : '';
-      document.getElementById('dlg-title').textContent = d.title || '';
+      document.getElementById('dlg-title').textContent = d.name;
       var rows = d.turns.slice(0, 4).map(function (t) {
         var buyer = t.r === 'B';
         var li = TL.fromTemplate('tpl-turn', { who: buyer ? 'Người mua' : 'Người bán', en: t.en, vi: t.vi });

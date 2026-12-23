@@ -9,7 +9,7 @@ Mở file `index.html` ở thư mục gốc của repo bằng Chrome (bấm đú
 | Giảng viên | trong.nd@example.com |
 | Quản trị viên | admin@tradelang.com |
 
-Ở trang đăng nhập có sẵn 3 nút điền nhanh các tài khoản trên.
+Ở trang đăng nhập có sẵn 3 nút ứng với 3 tài khoản trên, bấm một lần là vào luôn.
 
 ## Dữ liệu lưu ở đâu?
 Toàn bộ dữ liệu (người dùng, bài học, điểm...) lưu trong `localStorage` của trình duyệt, không có server.
@@ -34,14 +34,27 @@ pages/student/   overview, lessons, lesson, terms, dialog, quiz, assignments, as
 pages/teacher/   overview, glossary (3 tab), theory, assignments, analytics
 pages/admin/     overview, users, settings
 css/style.css       màu, font và giao diện chung (không viết CSS inline trong HTML/JS)
-css/responsive.css  phần responsive (tablet, mobile), nạp sau style.css
+css/theme.css       phông chữ, biểu tượng, chuyển động, ô tìm nhanh; nạp sau style.css
+css/responsive.css  phần responsive (tablet, mobile), nạp cuối cùng
+fonts/              phông Be Vietnam Pro (giấy phép OFL), để sẵn nên không cần mạng
 js/data.js     dữ liệu mẫu ban đầu
 js/store.js    đọc/ghi localStorage + các hàm tính (mở level, điểm, tiến độ)
 js/report.js   tính số liệu cả lớp cho trang Tổng quan và Phân tích lớp của giảng viên
 js/ui.js       hàm dùng chung (hộp xác nhận, thông báo, phân trang, phiên âm)
 js/page.js     kiểm tra đăng nhập, menu, 4 trạng thái (mọi trang đều dùng)
+js/search.js   ô tìm nhanh Ctrl + K (các trang cần đăng nhập)
 js/pages/*.js  mỗi trang một file, tên khớp tên trang
 ```
+
+## Tìm kiếm, bộ lọc, phím tắt
+- `Ctrl + K` (Mac: `Cmd + K`) mở ô tìm nhanh ở mọi trang sau đăng nhập. Gõ không dấu cũng ra. Sinh viên chỉ thấy nội dung ở level đã mở.
+- Bộ lọc ở Thuật ngữ, Glossary và Người dùng nằm trên địa chỉ trang (vd `terms.html?topic=quote&known=0`), nên tải lại hay bấm Quay lại vẫn giữ.
+- Kiểm tra từ vựng: phím 1-4 để chọn, Enter để kiểm tra và sang câu. Hội thoại: phím 1-3 và Enter.
+- Nút loa đọc từ bằng giọng có sẵn của trình duyệt. Máy không có giọng tiếng Anh thì hiện thông báo.
+
+## Thêm biểu tượng, chuyển động
+- Biểu tượng: `<span class="ico i-home" aria-hidden="true"></span>`, danh sách `.i-...` ở `css/theme.css`. Màu ăn theo màu chữ.
+- Chuyển động: dùng biến `--t-fast`, `--t-mid`, `--ease-out`; chỉ đổi `transform`, `opacity`, màu; đặt trong khối `prefers-reduced-motion: no-preference`.
 
 ## Luồng chính nên thử
 - Sinh viên: Tổng quan -> Bài học -> đọc bài (bấm vào chữ vàng) -> Kiểm tra từ vựng (đạt từ 50% thì mở level sau) -> Hội thoại -> Bài tập (tự lưu nháp, nộp).

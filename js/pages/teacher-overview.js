@@ -26,7 +26,7 @@ TL.page({
         topic: c.topic.name,
         pct: c.assignments ? c.done + ' / ' + students + ' · ' + pct + '%' : 'Chưa giao bài tập'
       });
-      TL.setBar(li.querySelector('.bar'), pct, pct < 30 ? 'warn' : '');
+      TL.setBar(li.querySelector('.bar'), pct, pct < 30 ? 'warn' : '', 'Tỉ lệ đạt ' + c.topic.name);
       return li;
     });
     TL.fillList(document.getElementById('progress-list'), rows);

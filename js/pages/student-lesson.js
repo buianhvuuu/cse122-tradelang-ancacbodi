@@ -27,7 +27,9 @@
       document.getElementById('sample').innerHTML = TL.annotate(l.text, TL.notesOf(l));
 
       var terms = l.termIds.map(TL.term).filter(Boolean).map(function (t) {
-        return TL.fromTemplate('tpl-term', { en: t.en, ipa: TL.ipa(t.en), pos: t.pos, vi: t.vi, ex: t.ex });
+        var li = TL.fromTemplate('tpl-term', { en: t.en, ipa: TL.ipa(t.en), pos: t.pos, vi: t.vi, ex: t.ex });
+        li.querySelector('[data-say]').dataset.say = t.en;
+        return li;
       });
       document.getElementById('term-count').textContent = l.termIds.length;
       TL.fillList(document.getElementById('term-list'), terms);

@@ -24,7 +24,7 @@
         var buttons = DEMOS.map(function (d) {
           var u = TL.user(d[0]);
           if (!u) return null;
-          var btn = TL.fromTemplate('tpl-demo', { role: d[1], name: u.name, email: u.email });
+          var btn = TL.fromTemplate('tpl-demo', { role: d[1], name: u.name });
           btn.dataset.demo = u.id;
           return btn;
         }).filter(Boolean);
@@ -33,21 +33,21 @@
       }
     });
 
+    function login(email, pass) {
+      var r = TL.login(email, pass);
+      if (!r.ok) { showError(loginForm, r.error); return; } // sai mật khẩu, bị khóa, chờ duyệt
+      goAfter(r.user);
+    }
     loginForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      var r = TL.login(loginForm.elements.email.value, loginForm.elements.pass.value);
-      if (!r.ok) { showError(loginForm, r.error); return; }
-      goAfter(r.user);
+      login(loginForm.elements.email.value, loginForm.elements.pass.value);
     });
-    // Bấm 1 tài khoản mẫu: điền sẵn email + mật khẩu (gắn 1 lần cho cả danh sách)
+    // Bấm 1 tài khoản mẫu: đăng nhập luôn vào đúng vai (gắn 1 lần cho cả danh sách)
     document.getElementById('demo-list').addEventListener('click', function (e) {
       var btn = e.target.closest('[data-demo]');
       if (!btn) return;
       var u = TL.user(btn.dataset.demo);
-      loginForm.elements.email.value = u.email;
-      loginForm.elements.pass.value = u.pass;
-      showError(loginForm, '');
-      loginForm.querySelector('button[type=submit]').focus();
+      login(u.email, u.pass);
     });
     document.getElementById('reset').addEventListener('click', function () {
       TL.confirm({ title: 'Đặt lại dữ liệu mẫu?', message: 'Mọi thay đổi bạn đã làm trên trình duyệt này (tài khoản, bài tập, điểm...) sẽ bị xóa.', ok: 'Đặt lại', danger: true }).then(function (yes) {

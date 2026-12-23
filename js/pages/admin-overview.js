@@ -43,7 +43,7 @@
       // 3. Phân bổ vai trò: mỗi vai trò một dòng có thanh phần trăm
       TL.fillList(document.getElementById('dist-list'), [['Sinh viên', stu], ['Giảng viên', tea], ['Quản trị viên', adm]].map(function (r) {
         var li = TL.fromTemplate('tpl-dist', { role: r[0], count: r[1] });
-        TL.setBar(li.querySelector('.bar'), r[1] / users.length * 100);
+        TL.setBar(li.querySelector('.bar'), r[1] / users.length * 100, '', r[0]);
         return li;
       }));
       document.getElementById('dist-total').textContent = users.length;

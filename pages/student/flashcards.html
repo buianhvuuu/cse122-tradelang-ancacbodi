@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Flashcard · TradeLang</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
 </head>
 <body data-area="student" data-root="../">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
     <span class="role-tag">SINH VIÊN</span>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
         <div class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></div>
@@ -25,15 +27,15 @@
     <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
-        <a href="overview.html">Tổng quan</a>
-        <a href="lessons.html">Bài học</a>
-        <a href="terms.html">Thuật ngữ</a>
-        <a href="flashcards.html" class="on" aria-current="page">Flashcard</a>
-        <a href="dialog.html">Hội thoại</a>
-        <a href="quiz.html">Kiểm tra từ vựng</a>
-        <a href="assignments.html">Bài tập</a>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="lessons.html"><span class="ico i-lesson" aria-hidden="true"></span>Bài học</a>
+        <a href="terms.html"><span class="ico i-term" aria-hidden="true"></span>Thuật ngữ</a>
+        <a href="flashcards.html" class="on" aria-current="page"><span class="ico i-card" aria-hidden="true"></span>Flashcard <span class="nav-n" data-badge="cards" hidden></span></a>
+        <a href="dialog.html"><span class="ico i-chat" aria-hidden="true"></span>Hội thoại</a>
+        <a href="quiz.html"><span class="ico i-quiz" aria-hidden="true"></span>Kiểm tra từ vựng</a>
+        <a href="assignments.html"><span class="ico i-work" aria-hidden="true"></span>Bài tập <span class="nav-n" data-badge="todo" hidden></span></a>
       </nav>
-      <button type="button" class="logout" data-act="logout">↪ Đăng xuất</button>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
@@ -58,7 +60,7 @@
 
       <!-- Trạng thái 2: Rỗng -->
       <section class="card state" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">□</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
         <h2>Chưa có thẻ nào để học</h2>
         <p class="muted">Level bạn đang mở chưa có thuật ngữ. Học bài và làm kiểm tra để mở thêm.</p>
         <a class="btn primary" href="lessons.html">Đến trang bài học</a>
@@ -66,7 +68,7 @@
 
       <!-- Trạng thái 3: Lỗi -->
       <section class="card state bad" data-state="error" role="alert" hidden>
-        <div class="state-icon" aria-hidden="true">!</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
         <h2>Không tải được dữ liệu</h2>
         <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
         <button type="button" class="btn primary" data-retry>Thử lại</button>
@@ -83,25 +85,25 @@
             <div class="field">
               <label for="md">Học</label>
               <select id="md" name="mode">
-                <option value="due">Cần ôn (đến hạn + thẻ mới)</option>
-                <option value="weak">Chưa vững (chưa nhớ lâu)</option>
-                <option value="all">Tất cả thẻ trong bộ</option>
+                <option value="due">Đến hạn và thẻ mới</option>
+                <option value="weak">Thẻ chưa vững</option>
+                <option value="all">Tất cả thẻ</option>
               </select>
             </div>
             <div class="field">
               <label for="ty">Cách học</label>
               <select id="ty" name="type">
-                <option value="type">Gõ từ tiếng Anh rồi Enter (như RemNote)</option>
-                <option value="flip">Lật thẻ rồi tự chấm</option>
+                <option value="type">Gõ từ tiếng Anh</option>
+                <option value="flip">Lật thẻ, tự chấm</option>
               </select>
             </div>
           </form>
           <p class="hint">Chỉ gồm thuật ngữ ở level đã mở khóa (<span id="pool-n">0</span> thẻ).</p>
           <div class="grid g4 mt">
-            <article class="card stat"><h3 class="label">Thẻ mới</h3><p class="value" id="c-new">0</p><p class="sub">chưa học lần nào</p></article>
-            <article class="card stat"><h3 class="label">Đến hạn</h3><p class="value is-danger" id="c-due">0</p><p class="sub">cần ôn bây giờ</p></article>
-            <article class="card stat"><h3 class="label">Đang học</h3><p class="value is-warning" id="c-learning">0</p><p class="sub">chưa đến hạn ôn</p></article>
-            <article class="card stat"><h3 class="label">Vững</h3><p class="value is-success" id="c-mature">0</p><p class="sub">nhớ từ 21 ngày</p></article>
+            <article class="card stat"><h2 class="label">Thẻ mới</h2><p class="value" id="c-new">0</p><p class="sub">chưa học lần nào</p></article>
+            <article class="card stat"><h2 class="label">Đến hạn</h3><p class="value is-danger" id="c-due">0</p><p class="sub">cần ôn bây giờ</p></article>
+            <article class="card stat"><h2 class="label">Đang học</h3><p class="value is-warning" id="c-learning">0</p><p class="sub">chưa đến hạn ôn</p></article>
+            <article class="card stat"><h2 class="label">Vững</h3><p class="value is-success" id="c-mature">0</p><p class="sub">nhớ từ 21 ngày</p></article>
           </div>
           <div class="row mt gap-12"><button type="button" class="btn primary" id="go">Bắt đầu học</button></div>
           <p class="muted mt-s" id="setup-tip" hidden></p>
@@ -136,6 +138,7 @@
               <!-- Mặt sau (đáp án) -->
               <div class="fc-face fc-back" id="back">
                 <p class="fc-verdict m0" id="verdict" hidden></p>
+                <button type="button" class="say" data-say aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button>
                 <p class="fc-word m0" id="back-en"><span data-x="en"></span> <span class="ipa" id="back-ipa-inline" data-x="ipa"></span></p>
                 <p class="fc-ipa m0" id="back-ipa"><span class="ipa" data-x="ipa"></span></p>
                 <p class="fc-vi m0" data-x="vi"></p>
@@ -159,10 +162,10 @@
         <!-- c) Tổng kết -->
         <section class="card" id="summary" hidden aria-live="polite">
           <div class="grid g4" id="sum-grid">
-            <article class="card stat"><h3 class="label">Quên</h3><p class="value" data-sum="0">0</p></article>
-            <article class="card stat"><h3 class="label">Nhớ một phần</h3><p class="value" data-sum="1">0</p></article>
-            <article class="card stat"><h3 class="label">Nhớ nhưng khó</h3><p class="value" data-sum="2">0</p></article>
-            <article class="card stat"><h3 class="label">Nhớ dễ dàng</h3><p class="value" data-sum="3">0</p></article>
+            <article class="card stat"><h2 class="label">Quên</h2><p class="value" data-sum="0">0</p></article>
+            <article class="card stat"><h2 class="label">Nhớ một phần</h2><p class="value" data-sum="1">0</p></article>
+            <article class="card stat"><h2 class="label">Nhớ nhưng khó</h2><p class="value" data-sum="2">0</p></article>
+            <article class="card stat"><h2 class="label">Nhớ dễ dàng</h2><p class="value" data-sum="3">0</p></article>
           </div>
           <p class="mt" id="sum-text"></p>
           <div class="row mt gap-12">
@@ -178,6 +181,7 @@
   <script src="../../js/store.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
+  <script src="../../js/search.js"></script>
   <script src="../../js/pages/student-flashcards.js"></script>
 </body>
 </html>

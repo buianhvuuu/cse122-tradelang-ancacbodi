@@ -38,7 +38,7 @@ Tài khoản mẫu (mật khẩu `123456`):
 | Giảng viên | trong.nd@example.com |
 | Quản trị viên | admin@tradelang.com |
 
-Trang Đăng nhập có sẵn nút điền nhanh 3 tài khoản này. Chi tiết cấu trúc thư mục và các luồng thử nằm trong [docs/README.md](docs/README.md).
+Trang Đăng nhập có sẵn 3 nút, bấm một lần là vào luôn đúng vai. Chi tiết cấu trúc thư mục và các luồng thử nằm trong [docs/README.md](docs/README.md).
 
 ## Nhánh làm việc
 - `main`: bản ổn định, dùng để nộp và deploy.

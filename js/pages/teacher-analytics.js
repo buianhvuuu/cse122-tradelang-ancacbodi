@@ -15,7 +15,7 @@
   function drawBars(listId, items, kindFn) {
     TL.fillList($(listId), items.map(function (x) {
       var li = TL.fromTemplate('tpl-hbar', { label: x.label || TL.cap(x.en), value: x.v === null ? '—' : x.v + '%' });
-      TL.setBar(li.querySelector('.bar'), x.v || 0, x.v === null ? '' : kindFn(x.v));
+      TL.setBar(li.querySelector('.bar'), x.v || 0, x.v === null ? '' : kindFn(x.v), x.label || x.en);
       return li;
     }));
   }
@@ -76,6 +76,9 @@
       $('hard-none').hidden = rep.worstTerms.length > 0;
       $('dialog-none').hidden = rep.dialogErrors.length > 0;
       drawHelpTable();
+      var sv = TL.query('student'); // từ ô tìm nhanh: mở luôn bài làm của sinh viên đó
+      TL.setQuery({ student: '' });
+      if (rep.people.some(function (p) { return p.user.id === sv; })) setTimeout(function () { openStudent(sv); }, 0);
     }
   });
 

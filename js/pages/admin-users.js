@@ -6,7 +6,7 @@
   var SIZE = 10;                                            // số người dùng mỗi trang (đổi được ở cuối bảng)
   var picked = {};                                          // id các dòng đang được chọn
   var KINDS = { active: 'ok', pending: 'warn', locked: 'bad' };
-  var S = { q: '', role: '', status: '', page: 1 };         // trạng thái bộ lọc hiện tại
+  var S = { q: '', role: '', status: '', sort: '-created', page: 1 };         // trạng thái bộ lọc hiện tại
   var me = {};                                              // quản trị viên đang dùng trang (gán khi render)
   var editing = null;                                       // người dùng đang sửa (null = thêm mới)
   var locking = [];                                         // những người sắp bị khóa
@@ -18,8 +18,16 @@
       return (!S.role || u.role === S.role) &&
              (!S.status || u.status === S.status) &&
              (!q || TL.matches(u.name + ' ' + u.email, q));
-    }).sort(function (a, b) { return a.created < b.created ? 1 : a.created > b.created ? -1 : 0; });
+    }).sort(compare);
   }
+  // S.sort = 'name' hoặc 'created', có dấu trừ phía trước là giảm dần
+  function compare(a, b) {
+    var down = S.sort.charAt(0) === '-', key = S.sort.replace('-', '');
+    var r = key === 'name' ? firstName(a).localeCompare(firstName(b), 'vi') || a.name.localeCompare(b.name, 'vi')
+      : a.created < b.created ? -1 : a.created > b.created ? 1 : 0;
+    return down ? -r : r;
+  }
+  function firstName(u) { return u.name.trim().split(/\s+/).pop(); } // danh sách lớp Việt Nam xếp theo tên, không theo họ
 
   // ---------- Một dòng bảng từ <template id="tpl-user"> ----------
   function makeRow(u) {
@@ -109,6 +117,12 @@
   function render() {
     var list = filtered(), total = list.length;
     drawLogs();
+    TL.setQuery({ q: S.q.trim(), role: S.role, status: S.status, sort: S.sort === '-created' ? '' : S.sort, page: S.page > 1 ? S.page : '' });
+    document.getElementById('clear-top').hidden = !(S.q.trim() || S.role || S.status);
+    document.querySelectorAll('[data-col]').forEach(function (th) {
+      if (S.sort.replace('-', '') !== th.dataset.col) th.removeAttribute('aria-sort');
+      else th.setAttribute('aria-sort', S.sort.charAt(0) === '-' ? 'descending' : 'ascending');
+    });
     if (!total) {                                      // lọc không ra ai: trạng thái Rỗng
       var allDone = S.status === 'pending' && !S.q && !S.role;
       document.getElementById('empty-title').textContent = allDone ? 'Không còn tài khoản nào chờ duyệt' : 'Không tìm thấy người dùng nào';
@@ -226,10 +240,21 @@
     render();
   });
   filters.addEventListener('submit', function (e) { e.preventDefault(); });
-  document.getElementById('btn-clear').addEventListener('click', function () {
-    if (TL.forcedState()) history.replaceState(null, '', location.pathname);
-    filters.reset(); S.q = S.role = S.status = ''; S.page = 1; picked = {};
-    render();
+  ['btn-clear', 'clear-top'].forEach(function (id) {
+    document.getElementById(id).addEventListener('click', function () {
+      if (TL.forcedState()) history.replaceState(null, '', location.pathname);
+      filters.reset(); S.q = S.role = S.status = ''; S.page = 1; picked = {};
+      render();
+      filters.elements.q.focus();
+    });
+  });
+  document.querySelectorAll('[data-sort]').forEach(function (b) {
+    b.addEventListener('click', function () { // bấm lần đầu: tên A-Z, ngày mới nhất; bấm lại thì đảo chiều
+      var k = b.dataset.sort, first = k === 'name' ? 'name' : '-created';
+      S.sort = S.sort === first ? (k === 'name' ? '-name' : 'created') : first;
+      S.page = 1;
+      render();
+    });
   });
   document.getElementById('btn-add').addEventListener('click', function () { openUserDialog(null); });
 
@@ -265,15 +290,29 @@
   });
 
   // ---------- Chạy 4 trạng thái ----------
+  // Bộ lọc nhớ trên địa chỉ trang. Trang Tổng quan cũng dùng cách này: ?status=pending
+  function readUrl() {
+    var f = filters.elements;
+    ['q', 'role', 'status'].forEach(function (k) { f[k].value = TL.query(k); });
+    if (!f.role.value) f.role.value = '';       // giá trị lạ: về "Tất cả"
+    if (!f.status.value) f.status.value = '';
+    S.q = f.q.value; S.role = f.role.value; S.status = f.status.value;
+    if (/^-?(name|created)$/.test(TL.query('sort'))) S.sort = TL.query('sort');
+    S.page = Math.max(1, parseInt(TL.query('page'), 10) || 1);
+  }
+
   TL.page({
-    isEmpty: function () { return !filtered().length; },
+    isEmpty: function (user) {
+      me = user;
+      readUrl();
+      if (filtered().length) return false;
+      render(); // không ai khớp bộ lọc trên địa chỉ trang: điền chữ cho khối Rỗng
+      return true;
+    },
     render: function (user) {
       me = user;
-      // Từ Tổng quan bấm vào "chờ duyệt" / "bị khóa": mở sẵn bộ lọc (?status=pending)
-      var st = new URLSearchParams(location.search).get('status');
-      if (['active', 'pending', 'locked'].indexOf(st) >= 0) { filters.elements.status.value = st; S.status = st; }
       render();
-      if (/[?&]new=1/.test(location.search)) openUserDialog(null);  // từ Tổng quan bấm "+ Thêm người dùng"
+      if (TL.query('new') === '1') { TL.setQuery({ new: '' }); openUserDialog(null); }  // từ Tổng quan bấm "+ Thêm người dùng"
     }
   });
 })();

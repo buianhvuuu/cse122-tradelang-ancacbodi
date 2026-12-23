@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Xem thử thuật ngữ · TradeLang</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-area="guest" data-root="">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
     <a class="brand" href="index.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
     <span class="role-tag">KHÁCH</span>
     <div class="topbar-right">
@@ -28,11 +29,11 @@
     <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
-        <a href="index.html">Trang chủ</a>
-        <a href="guest-terms.html" class="on" aria-current="page">Xem thử thuật ngữ</a>
-        <a href="guest-dialog.html">Xem thử hội thoại</a>
+        <a href="index.html"><span class="ico i-home" aria-hidden="true"></span>Trang chủ</a>
+        <a href="guest-terms.html" class="on" aria-current="page"><span class="ico i-term" aria-hidden="true"></span>Xem thử thuật ngữ</a>
+        <a href="guest-dialog.html"><span class="ico i-chat" aria-hidden="true"></span>Xem thử hội thoại</a>
       </nav>
-      <button type="button" class="logout" data-act="logout" data-user-only hidden>↪ Đăng xuất</button>
+      <button type="button" class="logout" data-act="logout" data-user-only hidden><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
@@ -54,7 +55,7 @@
 
       <!-- Trạng thái 2: Rỗng -->
       <section class="card state" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">□</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
         <h2>Chưa có thuật ngữ mẫu</h2>
         <p class="muted">Giảng viên chưa thêm thuật ngữ nào. Bạn quay lại sau nhé.</p>
         
@@ -62,7 +63,7 @@
 
       <!-- Trạng thái 3: Lỗi -->
       <section class="card state bad" data-state="error" role="alert" hidden>
-        <div class="state-icon" aria-hidden="true">!</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
         <h2>Không tải được dữ liệu</h2>
         <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
         <button type="button" class="btn primary" data-retry>Thử lại</button>
@@ -72,9 +73,9 @@
       <div data-state="success" hidden>
         <section class="grid g3" id="term-list" aria-label="Thuật ngữ mẫu"></section>
         <div class="grid g3 mt" data-guest-only>
-          <p class="lock-card"><span aria-hidden="true">▣</span> Đăng nhập để xem thuật ngữ này</p>
-          <p class="lock-card"><span aria-hidden="true">▣</span> Đăng nhập để xem thuật ngữ này</p>
-          <p class="lock-card"><span aria-hidden="true">▣</span> Đăng nhập để xem thuật ngữ này</p>
+          <p class="lock-card"><span class="ico i-lock" aria-hidden="true"></span> Đăng nhập để xem thuật ngữ này</p>
+          <p class="lock-card"><span class="ico i-lock" aria-hidden="true"></span> Đăng nhập để xem thuật ngữ này</p>
+          <p class="lock-card"><span class="ico i-lock" aria-hidden="true"></span> Đăng nhập để xem thuật ngữ này</p>
         </div>
 
       <!-- Lời mời đăng ký (chỉ hiện khi chưa đăng nhập) -->
@@ -96,7 +97,7 @@
       <template id="tpl-term">
         <article class="card term-card">
           <h2 class="en" data-f="en"></h2>
-          <div><span class="ipa" data-f="ipa"></span></div>
+          <div><span class="ipa" data-f="ipa"></span> <button type="button" class="say" data-say aria-label="Nghe phát âm"><span class="ico i-sound" aria-hidden="true"></span></button></div>
           <p data-f="vi"></p>
           <p class="ex" data-f="ex"></p>
         </article>

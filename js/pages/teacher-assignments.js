@@ -380,7 +380,7 @@
       // ?grade=<id bài nộp>: từ Tổng quan mở thẳng bài đó. ?pending=1: mở đề có nhiều bài chờ chấm nhất
       var params = new URLSearchParams(location.search);
       var sub = db.submissions.filter(function (s) { return s.id === params.get('grade'); })[0];
-      var start = TL.assignment('a-quote-vocab') || db.assignments[0];
+      var start = TL.assignment(params.get('id')) || TL.assignment('a-quote-vocab') || db.assignments[0]; // ?id=: từ ô tìm nhanh
       if (sub && TL.assignment(sub.assignmentId)) start = TL.assignment(sub.assignmentId);
       else if (params.get('pending') === '1') {
         S.onlyPending = true;
