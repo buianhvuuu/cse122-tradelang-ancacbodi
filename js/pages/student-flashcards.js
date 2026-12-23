@@ -99,6 +99,7 @@
     TL.setBar($('fc-bar'), done / run.total * 100);
 
     fill('en', t.en); fill('ipa', ipa); fill('pos', t.pos); fill('vi', t.vi); fill('ex', t.ex);
+    $('back').querySelector('[data-say]').dataset.say = t.en;
     var card = $('fc');
     card.classList.toggle('flipped', run.flipped);
     card.classList.toggle('typing', run.typing);

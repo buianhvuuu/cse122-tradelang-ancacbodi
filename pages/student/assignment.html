@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bài tập · TradeLang</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
 </head>
 <body data-area="student" data-root="../">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
-    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar">☰</button>
+    <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
     <span class="role-tag">SINH VIÊN</span>
+    <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
         <div class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></div>
@@ -25,15 +27,15 @@
     <!-- Menu trái: trang đang mở có class "on" và aria-current="page" -->
     <aside class="sidebar" id="sidebar" aria-label="Menu chính">
       <nav>
-        <a href="overview.html">Tổng quan</a>
-        <a href="lessons.html">Bài học</a>
-        <a href="terms.html">Thuật ngữ</a>
-        <a href="flashcards.html">Flashcard</a>
-        <a href="dialog.html">Hội thoại</a>
-        <a href="quiz.html">Kiểm tra từ vựng</a>
-        <a href="assignments.html" class="on" aria-current="page">Bài tập</a>
+        <a href="overview.html"><span class="ico i-home" aria-hidden="true"></span>Tổng quan</a>
+        <a href="lessons.html"><span class="ico i-lesson" aria-hidden="true"></span>Bài học</a>
+        <a href="terms.html"><span class="ico i-term" aria-hidden="true"></span>Thuật ngữ</a>
+        <a href="flashcards.html"><span class="ico i-card" aria-hidden="true"></span>Flashcard <span class="nav-n" data-badge="cards" hidden></span></a>
+        <a href="dialog.html"><span class="ico i-chat" aria-hidden="true"></span>Hội thoại</a>
+        <a href="quiz.html"><span class="ico i-quiz" aria-hidden="true"></span>Kiểm tra từ vựng</a>
+        <a href="assignments.html" class="on" aria-current="page"><span class="ico i-work" aria-hidden="true"></span>Bài tập <span class="nav-n" data-badge="todo" hidden></span></a>
       </nav>
-      <button type="button" class="logout" data-act="logout">↪ Đăng xuất</button>
+      <button type="button" class="logout" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>
     </aside>
     <div class="scrim" data-act="menu"></div>
 
@@ -49,7 +51,7 @@
 
       <!-- Trạng thái 2: Rỗng -->
       <section class="card state" data-state="empty" hidden>
-        <div class="state-icon" aria-hidden="true">□</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-empty"></span></div>
         <h2>Không tìm thấy bài tập</h2>
         <p class="muted">Bài tập không tồn tại hoặc giảng viên chưa giao.</p>
         <a class="btn primary" href="assignments.html">Về danh sách bài tập</a>
@@ -57,7 +59,7 @@
 
       <!-- Trạng thái 3: Lỗi -->
       <section class="card state bad" data-state="error" role="alert" hidden>
-        <div class="state-icon" aria-hidden="true">!</div>
+        <div class="state-icon" aria-hidden="true"><span class="ico i-alert"></span></div>
         <h2>Không tải được dữ liệu</h2>
         <p class="muted">Đã có lỗi khi đọc dữ liệu. Kiểm tra kết nối rồi bấm Thử lại.</p>
         <button type="button" class="btn primary" data-retry>Thử lại</button>
@@ -66,7 +68,7 @@
       <!-- Trạng thái 4: Thành công -->
       <div data-state="success" hidden>
         <section class="card state" id="locked" hidden>
-          <div class="state-icon" aria-hidden="true">▣</div>
+          <div class="state-icon" aria-hidden="true"><span class="ico i-lock"></span></div>
           <h2>Level này đang khóa</h2>
           <p class="muted" id="locked-text"></p>
           <a class="btn primary" href="assignments.html">Về danh sách bài tập</a>
@@ -158,6 +160,7 @@
   <script src="../../js/store.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
+  <script src="../../js/search.js"></script>
   <script src="../../js/pages/student-assignment.js"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 (function () {
   var user, d, p, usable = [];
   var seed = 0; // đổi mỗi lần luyện để câu nhiễu và thứ tự không lặp lại
+  var fresh = 0; // số câu đã hiện ở lần vẽ trước
   var step, shown, chosen; // step: lượt đang chờ trả lời; shown: các lượt đã hiện
 
   // Thứ tự: theo chủ đề rồi level, giống trang Bài học
@@ -28,7 +29,7 @@
     while (step < d.turns.length && d.turns[step].r === 'S') { shown.push(step); step++; }
   }
   function start() {
-    step = 0; shown = []; chosen = -1; seed = TL.newSeed();
+    step = 0; fresh = 0; shown = []; chosen = -1; seed = TL.newSeed();
     advance();
     document.getElementById('msg').textContent = '';
     document.getElementById('hint-box').hidden = true;
@@ -41,8 +42,11 @@
       var t = d.turns[i], me = t.r === 'B';
       var li = TL.fromTemplate('tpl-turn', { who: me ? 'Người mua (bạn)' : 'Người bán', en: t.en, vi: t.vi });
       if (me) li.classList.add('me');
+      if (i >= fresh) li.classList.add('new'); // câu vừa hiện thì trượt nhẹ vào
+      li.querySelector('[data-say]').dataset.say = t.en;
       return li;
     }));
+    fresh = shown.length;
     document.getElementById('answer').hidden = done;
     document.getElementById('finished').hidden = !done;
     if (!done) {
@@ -88,13 +92,22 @@
   });
   document.getElementById('opts').addEventListener('click', function (e) {
     var o = e.target.closest('.opt');
-    if (!o) return;
+    if (o) choose(o);
+  });
+  function choose(o) {
     chosen = Number(o.dataset.i);
     document.querySelectorAll('#opts .opt').forEach(function (b) {
       b.classList.toggle('sel', b === o);
       b.setAttribute('aria-pressed', b === o);
     });
     document.getElementById('send').disabled = false;
+  }
+  // Phím 1-3 để chọn câu, Enter để gửi
+  document.addEventListener('keydown', function (e) {
+    if (!d || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open], .modal-back')) return;
+    if (e.target.closest('select, input, textarea') || document.getElementById('answer').hidden) return;
+    var o = /^[1-3]$/.test(e.key) && document.querySelectorAll('#opts .opt')[e.key - 1];
+    if (o) { e.preventDefault(); choose(o); document.getElementById('send').focus({ preventScroll: true }); }
   });
   document.getElementById('hint').addEventListener('click', function () {
     var box = document.getElementById('hint-box');

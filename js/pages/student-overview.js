@@ -22,25 +22,43 @@
       var rows = TL.db.topics.map(function (t) {
         var pct = TL.topicPercent(user.id, t.id);
         var li = TL.fromTemplate('tpl-topic', { name: t.name, info: topicInfo(user.id, t, pct), pct: pct + '%' });
-        TL.setBar(li.querySelector('.bar'), pct, pct === 100 ? 'ok' : '');
+        TL.setBar(li.querySelector('.bar'), pct, pct === 100 ? 'ok' : '', 'Tiến độ ' + t.name);
         return li;
       });
       TL.fillList(document.getElementById('topic-progress'), rows);
 
-      // Nút "Tiếp tục": bài học kế tiếp, học hết rồi thì đi làm kiểm tra
+      // Hôm nay, việc chính: bài học kế tiếp, học hết rồi thì đi làm kiểm tra
       var next = TL.nextLesson(user.id), cont = document.getElementById('continue');
+      document.getElementById('next-title').textContent = next ? next.title : 'Bạn đã học hết bài đang mở';
+      document.getElementById('next-sub').textContent = next
+        ? 'Bài học tiếp theo · ' + TL.topic(next.topic).name + ' · Level ' + next.level
+        : 'Làm bài kiểm tra để mở level mới';
       if (next) {
         cont.href = 'lesson.html?id=' + encodeURIComponent(next.id);
-        cont.textContent = 'Tiếp tục: ' + TL.topic(next.topic).short + ' · Level ' + next.level;
+        cont.textContent = 'Học tiếp';
       }
 
-      // Tối đa 4 bài còn phải làm (đã mở level, chưa nộp), hạn gần nhất lên đầu
-      var list = TL.db.assignments.filter(function (a) {
-        var ws = TL.workStatus(user.id, a);
-        return a.published && a.level <= TL.unlockedLevel(user.id, a.topic) && (ws === 'todo' || ws === 'draft');
-      })
-        .sort(function (a, b) { return a.due < b.due ? -1 : 1; }).slice(0, 4);
-      var items = list.map(function (a) {
+      // Hôm nay, việc phụ: thẻ đến hạn ôn và bài tập trễ hoặc còn tối đa 7 ngày
+      var work = TL.todoWork(user.id), due = TL.dueCards(user.id), extra = [];
+      if (due) extra.push({ icon: 'card', text: due + ' flashcard đến hạn ôn', cta: 'Ôn ngay', href: 'flashcards.html' });
+      if (work.length) {
+        var left = Math.round((Date.parse(work[0].due) - Date.parse(TL.today())) / 86400000);
+        if (left <= 7) extra.push({
+          icon: 'work', cta: 'Làm bài', href: 'assignment.html?id=' + encodeURIComponent(work[0].id),
+          text: work[0].title + (left < 0 ? ' đã quá hạn ' + -left + ' ngày' : left === 0 ? ' hết hạn hôm nay' : ' còn ' + left + ' ngày')
+        });
+      }
+      var today = document.getElementById('today-list');
+      today.hidden = !extra.length;
+      TL.fillList(today, extra.map(function (x) {
+        var li = TL.fromTemplate('tpl-today', x);
+        li.querySelector('a').href = x.href;
+        li.querySelector('.ico').classList.add('i-' + x.icon);
+        return li;
+      }));
+
+      // Tối đa 4 bài còn phải làm
+      var items = work.slice(0, 4).map(function (a) {
         var w = a.due < TL.today() ? ['Quá hạn', 'bad'] : WORK[TL.workStatus(user.id, a)];
         var li = TL.fromTemplate('tpl-todo', { title: a.title, due: TL.fmtDate(a.due) });
         li.querySelector('a').href = 'assignment.html?id=' + encodeURIComponent(a.id);
