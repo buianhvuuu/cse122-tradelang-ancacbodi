@@ -81,7 +81,8 @@
     // Dòng kết quả: "72 thuật ngữ" hoặc "5 / 72 thuật ngữ khớp bộ lọc" + nút Xóa bộ lọc
     var active = !!(S.q.trim() || S.topic || S.level), total = listOf(S.tab).length;
     $('f-count').textContent = active ? list.length + ' / ' + total + ' ' + UNIT[S.tab] + ' khớp bộ lọc' : total + ' ' + UNIT[S.tab];
-    $('f-clear').hidden = !active;
+    $('f-clear').hidden = !active || !list.length; // không có kết quả thì đã có nút ở khối bên dưới
+    TL.setQuery({ tab: S.tab === 'terms' ? '' : S.tab, q: S.q.trim(), topic: S.topic, level: S.level, page: S.page > 1 ? S.page : '' });
   }
 
   // ---------- Biểu mẫu bên phải ----------
@@ -247,14 +248,24 @@
   // ---------- Xóa (luôn hỏi xác nhận) ----------
   function remove(id) {
     var o = find(id), name = o.en || o.title || o.name;
-    TL.confirm({ title: 'Xóa "' + name + '"?', message: 'Thao tác này không hoàn tác được.', ok: 'Xóa', danger: true }).then(function (yes) {
+    TL.confirm({ title: 'Xóa "' + name + '"?', message: S.tab === 'terms' ? 'Từ này cũng được gỡ khỏi các bài học đang dùng nó.' : 'Sinh viên sẽ không thấy mục này nữa.', ok: 'Xóa', danger: true }).then(function (yes) {
       if (!yes) return;
-      var list = listOf(S.tab);
-      list.splice(list.indexOf(o), 1);
+      var list = listOf(S.tab), at = list.indexOf(o), used = []; // used: từ nằm ở bài nào, vị trí mấy, để hoàn tác
+      if (S.tab === 'terms') db.lessons.forEach(function (l) { if (l.termIds.indexOf(id) >= 0) used.push([l.id, l.termIds.indexOf(id)]); });
+      list.splice(at, 1);
       // Xóa thuật ngữ thì bỏ luôn thuật ngữ đó khỏi các bài học
       if (S.tab === 'terms') db.lessons.forEach(function (l) { l.termIds = l.termIds.filter(function (t) { return t !== id; }); });
       if (S.ed && S.ed.id === id) { S.ed = null; dirty = false; }
-      TL.save(); TL.toast('Đã xóa', 'ok');
+      TL.save();
+      var tab = S.tab;
+      TL.toast('Đã xóa "' + name + '"', '', { label: 'Hoàn tác', run: function () {
+        list.splice(at, 0, o);
+        used.forEach(function (u) { var l = TL.lesson(u[0]); if (l) l.termIds.splice(u[1], 0, id); });
+        TL.save();
+        TL.showState('success');
+        if (S.tab === tab) reveal(id);
+        drawAll();
+      } });
       if (!db.terms.length) { TL.showState('empty'); return; }
       drawAll();
     });
@@ -263,7 +274,6 @@
   function switchTab(tab) {
     S = { tab: tab, q: '', topic: '', level: '', page: 1, ed: null };
     $('filters').reset();
-    history.replaceState(null, '', '?tab=' + tab); // giữ tab khi tải lại trang
     drawAll();
   }
 
@@ -347,11 +357,23 @@
     isEmpty: function () { return TL.db.terms.length === 0; },
     render: function () {
       db = TL.db;
-      var tab = new URLSearchParams(location.search).get('tab');
+      var tab = TL.query('tab'), edit = TL.query('edit');
       if (['terms', 'lessons', 'dialogs'].indexOf(tab) >= 0) S.tab = tab;
       // Đổ danh sách chủ đề vào bộ lọc và các ô "Chủ đề" của biểu mẫu
       $('f-topic').innerHTML = TL.topicOptions('', true);
       document.querySelectorAll('[data-topic-select]').forEach(function (sel) { sel.innerHTML = TL.topicOptions(''); });
+      // Bộ lọc nhớ trên địa chỉ trang; giá trị lạ thì bỏ qua
+      S.q = $('f-q').value = TL.query('q');
+      S.topic = TL.topic(TL.query('topic')) ? TL.query('topic') : '';
+      S.level = /^[1-3]$/.test(TL.query('level')) ? TL.query('level') : '';
+      S.page = Math.max(1, parseInt(TL.query('page'), 10) || 1);
+      $('f-topic').value = S.topic;
+      document.querySelector('[name="f-level"][value="' + S.level + '"]').checked = true;
+      TL.setQuery({ edit: '' });
+      if (edit && find(edit)) { // từ ô tìm nhanh: mở đúng mục đó để sửa
+        reveal(edit);
+        setTimeout(function () { drawTabs(); startEdit(edit); }, 0);
+      }
       drawAll();
     }
   });
