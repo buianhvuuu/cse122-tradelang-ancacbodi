@@ -30,6 +30,8 @@
         }).filter(Boolean);
         TL.fillList(document.getElementById('demo-list'), buttons);
         document.getElementById('support-email').textContent = TL.db.settings.email;
+        var blocked = TL.blockedUser(); // vừa bị đưa về đây vì tài khoản bị khóa: nói lý do một lần
+        if (blocked) { showError(loginForm, TL.blockReason(blocked)); TL.logout(); }
       }
     });
 
