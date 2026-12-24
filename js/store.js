@@ -140,6 +140,22 @@
     var u = id ? TL.user(id) : null;
     return u && u.status === 'active' ? u : null; // bị khóa giữa chừng thì coi như đã đăng xuất
   };
+  // Tài khoản tab này đang dùng nhưng đã bị khóa (hoặc chuyển về chờ duyệt); không có thì trả về null
+  TL.blockedUser = function () {
+    var tab = getTab(), id = tab === null ? TL.db.session : tab, u = id ? TL.user(id) : null;
+    return u && u.status !== 'active' ? u : null;
+  };
+  TL.pinSession = function (id) { setTab(id); }; // giữ đúng tài khoản cho tab này, dù tab khác vừa đăng nhập người khác
+  // Vì sao không vào được, để người dùng biết phải làm gì
+  TL.blockReason = function (u) {
+    if (u.status === 'locked') return 'Tài khoản này đang bị khóa.' + (u.lockReason ? ' Lý do: ' + u.lockReason + '.' : '') + ' Liên hệ ' + TL.db.settings.email + ' để được mở lại.';
+    return 'Tài khoản đang chờ quản trị viên duyệt. Bạn sẽ đăng nhập được sau khi được duyệt.';
+  };
+  // Bỏ những người này ra thì còn quản trị viên nào đang hoạt động không
+  TL.adminLeftWithout = function (users) {
+    var ids = users.map(function (u) { return u.id; });
+    return TL.db.users.some(function (u) { return u.role === 'admin' && u.status === 'active' && ids.indexOf(u.id) < 0; });
+  };
   TL.home = function (role) {
     return { student: 'student/overview.html', teacher: 'teacher/overview.html', admin: 'admin/overview.html' }[role] || 'index.html';
   };
@@ -148,8 +164,7 @@
     var u = null;
     TL.db.users.forEach(function (x) { if (x.email.toLowerCase() === email) u = x; });
     if (!u || u.pass !== pass) return { ok: false, error: 'Email hoặc mật khẩu chưa đúng.' };
-    if (u.status === 'locked') return { ok: false, error: 'Tài khoản này đang bị khóa.' + (u.lockReason ? ' Lý do: ' + u.lockReason + '.' : '') + ' Liên hệ ' + TL.db.settings.email + ' để được mở lại.' };
-    if (u.status === 'pending') return { ok: false, error: 'Tài khoản đang chờ quản trị viên duyệt. Bạn sẽ đăng nhập được sau khi được duyệt.' };
+    if (u.status !== 'active') return { ok: false, error: TL.blockReason(u) };
     setTab(u.id);
     TL.db.session = u.id;
     TL.save();

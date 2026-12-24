@@ -174,8 +174,12 @@
       .then(function (yes) { if (yes) saveUser(name, email); else dlg.showModal(); }); // hủy thì quay lại biểu mẫu, chữ đã nhập còn nguyên
   });
 
+  var LAST_ADMIN = 'Đây là quản trị viên cuối cùng đang hoạt động. Cấp quyền quản trị viên cho người khác trước.';
   function saveUser(name, email) {
     var f = form.elements, u = editing, role = f.role.value, status = f.status.value, done = [];
+    if (u && u.role === 'admin' && u.status === 'active' && (role !== 'admin' || status !== 'active') && !TL.adminLeftWithout([u])) {
+      return TL.dialogError(document.getElementById('dlg-user'), LAST_ADMIN);
+    }
     if (!u) {
       u = { id: TL.nextId('u-'), name: name, email: email, role: role, status: status, created: TL.today(), pass: f.pass.value };
       TL.db.users.unshift(u);
@@ -229,6 +233,7 @@
     e.preventDefault();
     var dlg = document.getElementById('dlg-lock'), reason = document.getElementById('lock-reason').value.trim().replace(/\.+$/, '');
     if (!reason) return TL.dialogError(dlg, 'Nhập lý do để người bị khóa biết vì sao.');
+    if (!TL.adminLeftWithout(locking)) return TL.dialogError(dlg, LAST_ADMIN); // khóa hết thì không ai mở lại được
     dlg.close();
     apply(locking, 'lock', reason);
   });

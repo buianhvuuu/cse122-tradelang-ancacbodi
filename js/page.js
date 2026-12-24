@@ -28,10 +28,29 @@
   }
 
   // ---------- 1. Kiểm tra đăng nhập ----------
+  var forcedOut = false;
+  window.addEventListener('beforeunload', function (e) { // bị buộc rời trang thì không hỏi "bài chưa lưu"
+    if (forcedOut) e.stopImmediatePropagation();
+  });
+  // Đang mở trang mà bị khóa hoặc đổi vai trò (quản trị viên thao tác ở tab khác) thì rời trang ngay.
+  // Chưa có server nên chỉ biết được thay đổi trong cùng trình duyệt.
+  function watchAccount(id, area, root) {
+    window.addEventListener('storage', function () {
+      var u = TL.user(id);
+      if (forcedOut || (u && u.status === 'active' && u.role === area)) return;
+      forcedOut = true;
+      TL.pinSession(id);
+      location.replace(root + (u && u.status === 'active' ? TL.home(u.role) : 'login.html'));
+    });
+  }
   function checkLogin(area, root) {
     var user = TL.session();
     if (area === 'guest') return user || {};      // trang Khách ai cũng xem được
-    if (user && user.role === area) return user;
+    if (user && user.role === area) { watchAccount(user.id, area, root); return user; }
+    if (TL.blockedUser()) {                       // bị khóa: về Đăng nhập xem lý do, không mượn tài khoản mẫu
+      location.replace(root + 'login.html');
+      return null;
+    }
     if (user) {
       location.replace(root + TL.home(user.role)); // đăng nhập vai trò khác: về trang của vai trò đó
       return null;
