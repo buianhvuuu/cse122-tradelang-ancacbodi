@@ -14,6 +14,8 @@
   }
   function showError(form, msg) { form.querySelector('[data-err]').textContent = msg; }
 
+  TL.drawFullShip(document.getElementById('ship')); // con tàu phía sau form, chỉ để trang trí
+
   // ---------- Đăng nhập ----------
   if (loginForm) {
     var DEMOS = [['u-an', 'Sinh viên'], ['u-trong', 'Giảng viên'], ['u-admin', 'Quản trị viên']];

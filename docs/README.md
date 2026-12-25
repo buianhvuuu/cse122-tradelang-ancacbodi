@@ -41,7 +41,9 @@ pages/admin/     overview, users, settings
 css/style.css       màu, font và giao diện chung (không viết CSS inline trong HTML/JS)
 css/theme.css       phông chữ, biểu tượng, chuyển động, ô tìm nhanh; nạp sau style.css
 css/responsive.css  phần responsive (tablet, mobile), nạp cuối cùng
-fonts/              phông Be Vietnam Pro (giấy phép OFL), để sẵn nên không cần mạng
+css/port.css        bộ mặt của web: cảng tàu, quy ước màu, chuyển động (nạp sau cùng)
+js/scene.js         vẽ con tàu trang trí (trang chủ, đăng nhập, đăng ký, tổng quan sinh viên)
+fonts/              phông Archivo (giấy phép OFL), để sẵn nên không cần mạng
 js/data.js     dữ liệu mẫu ban đầu
 js/guides.js   nội dung các bài học 5 bước
 js/replies.js  câu trả lời sai trong trang Hội thoại và lý do sai

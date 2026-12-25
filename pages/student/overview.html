@@ -7,13 +7,15 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <!-- Chờ đọc xong trang rồi mới vẽ, để chuyển trang không bị nháy khung trống -->
+  <link rel="expect" href="#page-end" blocking="render">
 </head>
 <body data-area="student" data-root="../">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
     <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
-    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
-    <span class="role-tag">SINH VIÊN</span>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
     <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
@@ -40,7 +42,6 @@
     <div class="scrim" data-act="menu"></div>
 
     <main class="content" id="main">
-      <nav class="crumb" aria-label="Đường dẫn">Sinh viên &nbsp;/&nbsp; Tổng quan</nav>
       <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
       <div class="page-head">
         <div>
@@ -73,17 +74,48 @@
 
       <!-- Trạng thái 4: Thành công -->
       <div data-state="success" hidden>
-        <!-- Hôm nay: việc nên làm ngay đứng đầu trang, số liệu để xuống dưới -->
-        <section class="card today" aria-labelledby="h-today">
-          <h2 id="h-today">Hôm nay</h2>
-          <div class="today-main">
-            <div class="t-text">
-              <strong id="next-title"></strong>
-              <span class="muted" id="next-sub"></span>
+        <!-- Việc cần làm ngay: một bài, một nút (TL.showNext trong js/ui.js) -->
+        <section class="port berth" aria-labelledby="next-title">
+          <div class="next-card">
+            <div>
+              <h2 id="next-title"></h2>
+              <p class="muted" id="next-sub"></p>
             </div>
-            <a class="btn primary" id="continue" href="quiz.html">Làm bài kiểm tra</a>
+            <a class="btn primary" id="continue" href="lessons.html">Học tiếp</a>
           </div>
-          <ul class="today-list" id="today-list"></ul>
+          <!-- Cảng và tàu chỉ để trang trí, không mang dữ liệu -->
+          <svg class="port-far" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="currentColor" d="M0 200v-34h90v-22h120v30h70V60h-92v-9h92l34-37h8v37h140v9H330v114h96v-26h150v26h64v-14h130v14h50V84h-76v-8h76l28-30h7v30h116v8H868v90h110v-20h170v20h60V52h-98v-9h98l36-39h8v39h150v9h-140v122h178v26z"/></svg>
+          <div class="sea" aria-hidden="true"></div>
+          <div class="ship-slot" id="ship" aria-hidden="true"></div>
+          <div class="sea front" aria-hidden="true"></div>
+        </section>
+
+        <div class="split mt">
+          <!-- Các bài của chủ đề đang học, bấm thẳng vào bài để mở -->
+          <section class="card" aria-labelledby="h-topic">
+            <div class="card-head">
+              <h2 id="h-topic"></h2>
+              <span class="muted" id="topic-count"></span>
+            </div>
+            <div class="levels" id="levels"></div>
+          </section>
+
+          <section class="card" aria-labelledby="h-todo">
+            <div class="card-head">
+              <h2 id="h-todo">Cần làm</h2>
+              <a class="link" href="assignments.html">Xem mọi bài tập</a>
+            </div>
+            <ul class="plain-list" id="todo-list"></ul>
+            <p class="muted" id="todo-empty" hidden>Không có bài tập hay thẻ ôn nào đang chờ.</p>
+          </section>
+        </div>
+
+        <section class="card mt" id="others" aria-labelledby="h-progress">
+          <div class="card-head">
+            <h2 id="h-progress">Các chủ đề khác</h2>
+            <a class="link" id="all-topics" href="lessons.html">Xem tất cả chủ đề</a>
+          </div>
+          <ul class="plain-list" id="topic-progress"></ul>
         </section>
 
         <section class="card strip mt" aria-label="Số liệu của bạn">
@@ -92,47 +124,40 @@
           <div class="stat"><h2 class="label">Bài tập đã nộp</h2><p class="value" id="st-submitted">—</p></div>
           <div class="stat"><h2 class="label">Từ vựng đã thuộc</h2><p class="value" id="st-known">—</p></div>
         </section>
-
-        <div class="split mt">
-          <section class="card" aria-labelledby="h-progress">
-            <div class="card-head">
-              <h2 id="h-progress">Tiến độ theo chủ đề</h2>
-              <a class="link" href="lessons.html">Xem lộ trình</a>
-            </div>
-            <ul class="plain-list" id="topic-progress"></ul>
-            <p class="hint mt-s">Mỗi chủ đề có 3 level: Cơ bản → Trung cấp → Nâng cao. Học hết bài của level rồi đạt từ <span data-pass>70</span>% bài kiểm tra để mở level tiếp theo.</p>
-          </section>
-
-          <section class="card" aria-labelledby="h-todo">
-            <div class="card-head">
-              <h2 id="h-todo">Bài tập cần làm</h2>
-              <a class="link" href="assignments.html">Xem tất cả</a>
-            </div>
-            <ul class="plain-list" id="todo-list"></ul>
-            <p class="muted" id="todo-empty" hidden>Chưa có bài tập nào cần làm lúc này.</p>
-          </section>
-        </div>
       </div>
 
-      <!-- Mẫu 1 việc trong mục Hôm nay -->
-      <template id="tpl-today">
-        <li><a><span class="ico" aria-hidden="true"></span><span data-f="text"></span><span class="go" data-f="cta"></span></a></li>
+      <!-- Mẫu 1 level đã mở: bấm tên level để mở hoặc đóng -->
+      <template id="tpl-level">
+        <details class="level">
+          <summary><strong data-f="name"></strong> <span class="muted" data-f="info"></span></summary>
+          <ul class="plain-list" data-lessons></ul>
+        </details>
+      </template>
+
+      <!-- Mẫu 1 level đang khóa -->
+      <template id="tpl-locked">
+        <p class="level-locked"><span class="ico i-lock" aria-hidden="true"></span><span><strong data-f="name"></strong> <span class="muted" data-f="info"></span></span></p>
+      </template>
+
+      <!-- Mẫu 1 bài học hoặc bài kiểm tra trong level -->
+      <template id="tpl-step">
+        <li><a class="step"><span class="dot" aria-hidden="true"><span class="ico i-check"></span></span><span data-f="title"></span><span class="step-state" data-f="state"></span></a></li>
       </template>
 
       <!-- Mẫu 1 dòng tiến độ chủ đề -->
       <template id="tpl-topic">
-        <li class="prow">
+        <li><a class="prow card-link">
           <span class="name"><span data-f="name"></span> <span class="muted">· <span data-f="info"></span></span></span>
           <span class="pct" data-f="pct"></span>
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-        </li>
+        </a></li>
       </template>
 
-      <!-- Mẫu 1 bài tập sắp tới -->
+      <!-- Mẫu 1 việc cần làm -->
       <template id="tpl-todo">
         <li>
           <a class="prow auto card-link" href="assignment.html">
-            <span><strong>Bài tập: <span data-f="title"></span></strong><br><span class="small muted">Hạn nộp <time data-f="due"></time></span></span>
+            <span><strong data-f="title"></strong><br><span class="small muted" data-f="sub"></span></span>
             <span class="pct"><span class="badge" data-f="status"></span></span>
           </a>
         </li>
@@ -144,7 +169,9 @@
   <script src="../../js/store.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
+  <script src="../../js/scene.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/pages/student-overview.js"></script>
+  <template id="page-end"></template>
 </body>
 </html>

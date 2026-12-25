@@ -1,13 +1,42 @@
 /* Sinh viên: Tổng quan. Khung trang ở pages/student/overview.html */
 (function () {
-  function topicInfo(uid, t, pct) {
-    var lv = TL.unlockedLevel(uid, t.id);
-    if (TL.topicDone(uid, t.id)) return 'Đã hoàn thành';
-    if (TL.levelPassed(uid, t.id, 3)) return 'Qua 3/3 level, còn ' + (TL.lessonsOf(t.id).length - TL.learnedIn(uid, t.id).length) + ' bài chưa học';
-    if (pct === 0 && !TL.learnedIn(uid, t.id).length && lv === 1) return 'Chưa bắt đầu';
-    return 'Đang học Level ' + lv + ' – ' + TL.levelName(lv);
-  }
   var WORK = { todo: ['Chưa nộp', 'warn'], draft: ['Bản nháp', 'warn'] };
+
+  function todoRow(title, sub, badge, href) {
+    var li = TL.fromTemplate('tpl-todo', { title: title, sub: sub });
+    li.querySelector('a').href = href;
+    TL.setBadge(li.querySelector('.badge'), badge[0], badge[1]);
+    return li;
+  }
+
+  // kind: 'done' đã xong | 'now' nên làm ngay | '' chưa làm
+  function step(title, state, kind, href) {
+    var li = TL.fromTemplate('tpl-step', { title: title, state: state }), a = li.querySelector('a');
+    a.href = href;
+    if (kind) a.classList.add(kind);
+    return li;
+  }
+
+  function levelNode(uid, focus, lv) {
+    var name = 'Level ' + lv + ' – ' + TL.levelName(lv);
+    if (TL.levelStatus(uid, focus.topic, lv) === 'locked') {
+      return TL.fromTemplate('tpl-locked', { name: name, info: 'Mở khi học hết bài và đạt ' + TL.passScore() + '% bài kiểm tra Level ' + (lv - 1) });
+    }
+    var learned = TL.progress(uid).learned, lessons = TL.lessonsOf(focus.topic, lv), n = 0;
+    var rows = lessons.map(function (l) {
+      var done = learned.indexOf(l.id) >= 0, now = !!focus.lesson && focus.lesson.id === l.id;
+      if (done) n += 1;
+      return step(l.title, done ? 'Đã học' : now ? 'Học bài này' : 'Chưa học', done ? 'done' : now ? 'now' : '', 'lesson.html?id=' + encodeURIComponent(l.id));
+    });
+    var best = TL.progress(uid).quiz[TL.quizKey(focus.topic, lv)], passed = TL.levelPassed(uid, focus.topic, lv);
+    var ready = !passed && n === lessons.length;
+    rows.push(step('Bài kiểm tra Level ' + lv, best === undefined ? (passed ? 'Đã đạt' : ready ? 'Làm bài này' : 'Học hết bài trước') : 'Điểm cao nhất ' + best + '%',
+      passed ? 'done' : ready ? 'now' : '', 'quiz.html?topic=' + encodeURIComponent(focus.topic) + '&level=' + lv));
+    var node = TL.fromTemplate('tpl-level', { name: name, info: 'Đã học ' + n + '/' + lessons.length + ' bài' });
+    node.open = lv === focus.level;
+    TL.fillList(node.querySelector('[data-lessons]'), rows);
+    return node;
+  }
 
   TL.page({
     isEmpty: function () { return TL.db.topics.length === 0; },
@@ -25,54 +54,42 @@
         document.getElementById('hello-sub').textContent = 'Bắt đầu từ bài đầu tiên bên dưới. Mỗi bài có 3 từ mới; học hết bài của một level thì làm bài kiểm tra để mở level sau.';
       }
 
-      // Tiến độ từng chủ đề
-      var rows = TL.db.topics.map(function (t) {
+      // Tàu chạy vào một lần mỗi phiên, các lần mở sau thì đậu sẵn
+      var ship = document.getElementById('ship');
+      TL.drawFullShip(ship);
+      try {
+        if (!sessionStorage.getItem('tl.docked')) ship.classList.add('sail');
+        sessionStorage.setItem('tl.docked', '1');
+      } catch (e) { /* trình duyệt chặn bộ nhớ thì tàu đậu sẵn */ }
+      var focus = TL.showNext(user.id), topic = TL.topic(focus.topic);
+
+      // Bài của chủ đề đang học. Chỉ mở sẵn level đang học để người mới không phải nhìn cả danh sách
+      document.getElementById('h-topic').textContent = topic.name;
+      document.getElementById('topic-count').textContent = 'Đã học ' + TL.learnedIn(user.id, topic.id).length + '/' + TL.lessonsOf(topic.id).length + ' bài';
+      TL.fillList(document.getElementById('levels'), [1, 2, 3].map(function (lv) { return levelNode(user.id, focus, lv); }));
+
+      // Chủ đề khác: học dở lên đầu, rồi chưa học, rồi đã xong. Chỉ hiện 5, còn lại xem ở trang Bài học
+      function rank(t) { return TL.topicDone(user.id, t.id) ? 2 : TL.topicPercent(user.id, t.id) > 0 ? 0 : 1; }
+      var sorted = TL.db.topics.filter(function (t) { return t !== topic; }).sort(function (a, b) { return rank(a) - rank(b); });
+      TL.fillList(document.getElementById('topic-progress'), sorted.slice(0, 5).map(function (t) {
         var pct = TL.topicPercent(user.id, t.id);
-        var li = TL.fromTemplate('tpl-topic', { name: t.name, info: topicInfo(user.id, t, pct), pct: pct + '%' });
+        var li = TL.fromTemplate('tpl-topic', { name: t.name, info: TL.topicInfo(user.id, t), pct: pct + '%' });
+        li.querySelector('a').href = 'lessons.html?topic=' + encodeURIComponent(t.id);
         TL.setBar(li.querySelector('.bar'), pct, pct === 100 ? 'ok' : '', 'Tiến độ ' + t.name);
         return li;
-      });
-      TL.fillList(document.getElementById('topic-progress'), rows);
-
-      // Hôm nay, việc chính: bài học kế tiếp, học hết rồi thì đi làm kiểm tra
-      var next = TL.nextLesson(user.id), cont = document.getElementById('continue');
-      document.getElementById('next-title').textContent = next ? next.title : 'Bạn đã học hết bài đang mở';
-      document.getElementById('next-sub').textContent = next
-        ? 'Bài học tiếp theo · ' + TL.topic(next.topic).name + ' · Level ' + next.level
-        : 'Làm bài kiểm tra để mở level mới';
-      if (next) {
-        cont.href = 'lesson.html?id=' + encodeURIComponent(next.id);
-        cont.textContent = 'Học tiếp';
-      }
-
-      // Hôm nay, việc phụ: thẻ đến hạn ôn và bài tập trễ hoặc còn tối đa 7 ngày
-      var work = TL.todoWork(user.id), due = TL.dueCards(user.id), extra = [];
-      if (due) extra.push({ icon: 'card', text: due + ' flashcard đến hạn ôn', cta: 'Ôn ngay', href: 'flashcards.html' });
-      if (work.length) {
-        var left = Math.round((Date.parse(work[0].due) - Date.parse(TL.today())) / 86400000);
-        if (left <= 7) extra.push({
-          icon: 'work', cta: 'Làm bài', href: 'assignment.html?id=' + encodeURIComponent(work[0].id),
-          text: work[0].title + (left < 0 ? ' đã quá hạn ' + -left + ' ngày' : left === 0 ? ' hết hạn hôm nay' : ' còn ' + left + ' ngày')
-        });
-      }
-      var today = document.getElementById('today-list');
-      today.hidden = !extra.length;
-      TL.fillList(today, extra.map(function (x) {
-        var li = TL.fromTemplate('tpl-today', x);
-        li.querySelector('a').href = x.href;
-        li.querySelector('.ico').classList.add('i-' + x.icon);
-        return li;
       }));
+      document.getElementById('others').hidden = !sorted.length;
+      if (sorted.length > 5) document.getElementById('all-topics').textContent = 'Xem cả ' + TL.db.topics.length + ' chủ đề';
 
-      // Tối đa 4 bài còn phải làm
-      var items = work.slice(0, 4).map(function (a) {
-        var w = a.due < TL.today() ? ['Quá hạn', 'bad'] : WORK[TL.workStatus(user.id, a)];
-        var li = TL.fromTemplate('tpl-todo', { title: a.title, due: TL.fmtDate(a.due) });
-        li.querySelector('a').href = 'assignment.html?id=' + encodeURIComponent(a.id);
-        li.querySelector('time').dateTime = a.due;
-        TL.setBadge(li.querySelector('.badge'), w[0], w[1]);
-        return li;
+      // Cần làm: thẻ đến hạn ôn, rồi tối đa 4 bài tập gần hạn nhất
+      var due = TL.dueCards(user.id);
+      var items = TL.todoWork(user.id).slice(0, 4).map(function (a) {
+        var days = Math.round((Date.parse(a.due) - Date.parse(TL.today())) / 86400000);
+        var w = days < 0 ? ['Quá hạn', 'bad'] : WORK[TL.workStatus(user.id, a)];
+        var left = days < 0 ? 'quá ' + -days + ' ngày' : days === 0 ? 'hết hạn hôm nay' : 'còn ' + days + ' ngày';
+        return todoRow(a.title, 'Hạn nộp ' + TL.fmtDate(a.due) + ', ' + left, w, 'assignment.html?id=' + encodeURIComponent(a.id));
       });
+      if (due) items.unshift(todoRow('Ôn ' + due + ' flashcard', 'Các từ đến hạn ôn hôm nay', ['Đến hạn', 'warn'], 'flashcards.html'));
       TL.fillList(document.getElementById('todo-list'), items);
       document.getElementById('todo-empty').hidden = items.length > 0;
     }

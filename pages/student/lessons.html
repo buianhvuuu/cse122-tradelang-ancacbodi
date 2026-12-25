@@ -7,13 +7,15 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <!-- Chờ đọc xong trang rồi mới vẽ, để chuyển trang không bị nháy khung trống -->
+  <link rel="expect" href="#page-end" blocking="render">
 </head>
 <body data-area="student" data-root="../">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
     <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
-    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
-    <span class="role-tag">SINH VIÊN</span>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
     <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
@@ -40,12 +42,11 @@
     <div class="scrim" data-act="menu"></div>
 
     <main class="content" id="main">
-      <nav class="crumb" aria-label="Đường dẫn">Sinh viên &nbsp;/&nbsp; Bài học</nav>
       <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
       <div class="page-head">
         <div>
           <h1>Bài học theo chủ đề</h1>
-          <p class="muted">Mỗi chủ đề có 3 level, mỗi level 2 bài. Học hết bài của level rồi đạt bài kiểm tra từ <span data-pass>70</span>% thì mở level tiếp theo.</p>
+          <p class="muted">Học hết bài của một level rồi đạt <span data-pass>70</span>% bài kiểm tra thì mở level tiếp theo.</p>
         </div>
       </div>
 
@@ -73,42 +74,40 @@
 
       <!-- Trạng thái 4: Thành công -->
       <div data-state="success" hidden>
-        <section class="grid g4" aria-label="Tiến độ">
-          <article class="card stat"><h2 class="label">Bài đã học</h2><p class="value" id="st-learned">—</p></article>
-          <article class="card stat"><h2 class="label">Level đã mở</h2><p class="value" id="st-levels">—</p></article>
-          <article class="card stat"><h2 class="label">Chủ đề hoàn thành</h2><p class="value" id="st-topics">—</p></article>
-          <article class="card stat"><h2 class="label">Từ vựng đã thuộc</h2><p class="value" id="st-known">—</p></article>
+        <!-- Việc cần làm ngay: một bài, một nút (TL.showNext trong js/ui.js) -->
+        <section class="card next-card" aria-labelledby="next-title">
+          <div>
+            <h2 id="next-title"></h2>
+            <p class="muted" id="next-sub"></p>
+          </div>
+          <a class="btn primary" id="continue" href="lessons.html">Học tiếp</a>
         </section>
 
-        <div class="split mt">
-          <section class="stack tight" aria-labelledby="h-tree">
-            <h2 id="h-tree">Lộ trình theo chủ đề</h2>
-            <div class="stack tight" id="topic-tree"></div>
-            <p class="hint">Level khóa sẽ mở khi học hết bài và đạt từ <span data-pass>70</span>% bài kiểm tra của level trước. Bấm vào một chủ đề để xem 2 bài của từng level.</p>
-          </section>
+        <section class="stack tight mt" aria-labelledby="h-tree">
+          <h2 id="h-tree">Tất cả chủ đề</h2>
+          <!-- Chỉ hiện khi có nhiều chủ đề (js/pages/student-lessons.js) -->
+          <div class="field" id="topic-find-box" hidden>
+            <label for="topic-find">Tìm chủ đề</label>
+            <input id="topic-find" type="search" placeholder="Ví dụ: thanh toán">
+          </div>
+          <div class="stack tight" id="topic-tree"></div>
+          <p class="muted" id="topic-none" role="status" hidden>Không có chủ đề nào khớp.</p>
+        </section>
 
-          <section class="card" aria-labelledby="next-title">
-            <div class="card-head">
-              <div>
-                <h2 id="next-title">Học tiếp</h2>
-                <p class="muted" id="next-sub"></p>
-              </div>
-            </div>
-            <ul class="plain-list" id="next-list"></ul>
-            <a class="prow auto card-link" id="next-quiz" href="quiz.html">
-              <span><strong>Kiểm tra Level <span data-f="level"></span></strong><br><span class="small muted" id="next-quiz-info"></span></span>
-              <span class="pct"><span class="badge" id="next-quiz-best">Chưa làm</span></span>
-            </a>
-          </section>
-        </div>
+        <section class="card strip mt" aria-label="Tiến độ">
+          <div class="stat"><h2 class="label">Bài đã học</h2><p class="value" id="st-learned">—</p></div>
+          <div class="stat"><h2 class="label">Level đã mở</h2><p class="value" id="st-levels">—</p></div>
+          <div class="stat"><h2 class="label">Chủ đề hoàn thành</h2><p class="value" id="st-topics">—</p></div>
+          <div class="stat"><h2 class="label">Từ vựng đã thuộc</h2><p class="value" id="st-known">—</p></div>
+        </section>
       </div>
 
       <!-- Mẫu 1 chủ đề (thẻ <details> bấm để mở/đóng) -->
       <template id="tpl-topic">
         <details class="tree-topic card">
           <summary>
-            <span><span data-f="name"></span> <span class="muted small"> · <span data-chips></span></span></span>
-            <span class="muted"><span data-f="done"></span> bài</span>
+            <span><span data-f="name"></span> <span class="muted small topic-info" data-f="info"></span></span>
+            <span class="muted">Đã học <span data-f="done"></span> bài</span>
           </summary>
           <div data-levels></div>
         </details>
@@ -149,5 +148,6 @@
   <script src="../../js/page.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/pages/student-lessons.js"></script>
+  <template id="page-end"></template>
 </body>
 </html>

@@ -268,4 +268,41 @@
       '<button class="pg" data-page="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>Sau ›</button></div></div>';
   };
 
+
+  // Thẻ "việc cần làm ngay" ở Tổng quan và Bài học: bài học kế tiếp, hết bài thì bài kiểm tra, xong cả thì ôn thẻ.
+  // Trả về chủ đề và level đang học để trang mở sẵn đúng chỗ.
+  TL.showNext = function (uid) {
+    var next = TL.nextLesson(uid), title, sub, cta, href, focus;
+    var left = TL.db.topics.filter(function (t) { return !TL.levelPassed(uid, t.id, 3); })[0];
+    if (next) {
+      focus = { topic: next.topic, level: next.level, lesson: next };
+      title = next.title; cta = TL.progress(uid).learned.length ? 'Học tiếp' : 'Bắt đầu học';
+      sub = 'Bài tiếp theo của bạn, chủ đề ' + TL.topic(next.topic).name;
+      href = 'lesson.html?id=' + encodeURIComponent(next.id);
+    } else if (left) {
+      focus = { topic: left.id, level: TL.unlockedLevel(uid, left.id) };
+      title = 'Bài kiểm tra Level ' + focus.level; cta = 'Làm bài kiểm tra';
+      sub = 'Bạn đã học hết bài đang mở, chủ đề ' + left.name;
+      href = 'quiz.html?topic=' + encodeURIComponent(left.id) + '&level=' + focus.level;
+    } else {
+      focus = { topic: TL.db.topics[0].id, level: 3 };
+      title = 'Ôn lại từ vựng'; cta = 'Ôn flashcard'; href = 'flashcards.html';
+      sub = 'Bạn đã hoàn thành tất cả chủ đề';
+    }
+    document.getElementById('next-title').textContent = title;
+    document.getElementById('next-sub').textContent = sub;
+    var a = document.getElementById('continue');
+    a.textContent = cta;
+    a.href = href;
+    return focus;
+  };
+
+  // Một câu cho biết sinh viên đang ở đâu trong chủ đề
+  TL.topicInfo = function (uid, t) {
+    var lv = TL.unlockedLevel(uid, t.id);
+    if (TL.topicDone(uid, t.id)) return 'Đã hoàn thành';
+    if (TL.levelPassed(uid, t.id, 3)) return 'Qua 3/3 level, còn ' + (TL.lessonsOf(t.id).length - TL.learnedIn(uid, t.id).length) + ' bài chưa học';
+    if (!TL.learnedIn(uid, t.id).length && lv === 1) return 'Chưa bắt đầu';
+    return 'Đang học Level ' + lv + ' – ' + TL.levelName(lv);
+  };
 })();
