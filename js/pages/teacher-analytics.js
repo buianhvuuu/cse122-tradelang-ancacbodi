@@ -25,7 +25,7 @@
   function drawHelpTable() {
     var list = showAll ? rep.help : rep.help.slice(0, 4);
     TL.fillList($('help-body'), list.map(function (h) {
-      var tr = TL.fromTemplate('tpl-help', { name: h.user.name, mastery: pctText(h.avg), missing: h.missing + ' bài' + (h.overdue ? ' (' + h.overdue + ' quá hạn)' : ''), last: TL.agoText(h.last) });
+      var tr = TL.fromTemplate('tpl-help', { name: h.user.name, quiz: pctText(h.quizAvg), work: pctText(h.workAvg), why: h.why.join(' · '), last: TL.agoText(h.last) });
       tr.querySelector('[data-student]').dataset.student = h.user.id;
       return tr;
     }));
@@ -40,12 +40,21 @@
   function openStudent(id) {
     var x = rep.people.filter(function (p) { return p.user.id === id; })[0];
     $('h-dlg-student').textContent = x.user.name;
-    $('ds-sub').textContent = x.user.email + ' · trung bình ' + pctText(x.avg) + ' · học lần cuối: ' + TL.agoText(x.last).toLowerCase();
+    $('ds-sub').textContent = x.user.email + ' · học lần cuối: ' + TL.agoText(x.last).toLowerCase();
+    // Điểm từ đâu ra: đã học mấy bài, làm kiểm tra mấy lượt, lượt đầu được bao nhiêu
+    $('ds-learned').textContent = x.learned + ' / ' + TL.db.lessons.filter(function (l) { return l.published; }).length;
+    $('ds-quiz').textContent = pctText(x.quizAvg);
+    $('ds-first').textContent = pctText(x.firstAvg);
+    $('ds-tries').textContent = x.tries + (x.quit ? ' (bỏ dở ' + x.quit + ')' : '');
+    $('ds-work').textContent = pctText(x.workAvg);
+    $('ds-why').hidden = !x.why.length;
+    $('ds-why').textContent = 'Cần để ý: ' + x.why.join(' · ');
     TL.fillList($('ds-list'), TL.db.assignments.filter(function (a) { return a.published || x.work[a.id]; }).map(function (a) {
-      var s = x.work[a.id], late = !s && a.due < TL.today();
+      var s = x.work[a.id], late = !s && a.due < TL.today() && a.due >= x.user.created;
+      var shut = !s && a.level > TL.unlockedLevel(id, a.topic); // chưa qua level nên chưa mở được đề
       var li = TL.fromTemplate('tpl-work', { title: a.title });
       TL.setBadge(li.querySelector('.badge'),
-        !s ? (late ? 'Quá hạn' : 'Chưa nộp') : TL.isPending(s) ? 'Chờ chấm' : s.score + '/' + TL.totalPoints(a),
+        !s ? (late ? 'Quá hạn' : 'Chưa nộp') + (shut ? ' · chưa mở level' : '') : TL.isPending(s) ? 'Chờ chấm' : s.score + '/' + TL.totalPoints(a),
         !s ? (late ? 'bad' : '') : TL.isPending(s) ? 'warn' : s.score / TL.totalPoints(a) * 100 < TL.passScore() ? 'bad' : 'ok');
       var link = li.querySelector('a');
       if (s) { link.href = 'assignments.html?grade=' + encodeURIComponent(s.id); link.textContent = TL.isPending(s) ? 'Chấm' : 'Xem bài'; }

@@ -7,13 +7,15 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <!-- Chờ đọc xong trang rồi mới vẽ, để chuyển trang không bị nháy khung trống -->
+  <link rel="expect" href="#page-end" blocking="render">
 </head>
 <body data-area="admin" data-root="../">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
     <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
-    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
-    <span class="role-tag">QUẢN TRỊ VIÊN</span>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
     <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
@@ -36,7 +38,6 @@
     <div class="scrim" data-act="menu"></div>
 
     <main class="content" id="main">
-      <nav class="crumb" aria-label="Đường dẫn">Quản trị viên &nbsp;/&nbsp; Tổng quan</nav>
       <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
 
       <header class="page-head">
@@ -85,47 +86,27 @@
           <p class="todo-item m0"><span class="todo-dot" aria-hidden="true"></span><span class="todo-text"><span id="pending-n">0</span> tài khoản đang chờ duyệt</span><a class="link" href="users.html?status=pending">Duyệt ngay</a></p>
         </section>
 
-        <section class="grid g4" aria-label="Số liệu chính">
-          <article class="card stat stat-ico">
-            <span class="stat-icon tone-blue" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
-            </span>
-            <div>
-              <h2 class="label">Tổng người dùng</h2>
-              <p class="value" id="st-total">0</p>
-              <p class="sub">Tất cả vai trò</p>
-            </div>
-          </article>
-          <article class="card stat stat-ico">
-            <span class="stat-icon tone-green" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>
-            </span>
-            <div>
-              <h2 class="label">Sinh viên</h2>
-              <p class="value tone-primary" id="st-students">0</p>
-              <p class="sub">Tổng số sinh viên</p>
-            </div>
-          </article>
-          <article class="card stat stat-ico">
-            <span class="stat-icon tone-purple" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 20c0-4 3-7 7-7s7 3 7 7"/></svg>
-            </span>
-            <div>
-              <h2 class="label">Giảng viên</h2>
-              <p class="value tone-primary" id="st-teachers">0</p>
-              <p class="sub">Tổng số giảng viên</p>
-            </div>
-          </article>
-          <article class="card stat stat-ico">
-            <span class="stat-icon tone-red" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-            </span>
-            <div>
-              <h2 class="label">Tài khoản bị khóa</h2>
-              <p class="value tone-danger" id="st-locked">0</p>
-              <p class="sub"><a class="link" href="users.html?status=locked">Xem danh sách</a></p>
-            </div>
-          </article>
+        <section class="card strip" aria-label="Số liệu chính">
+          <div class="stat">
+            <h2 class="label">Tổng người dùng</h2>
+            <p class="value" id="st-total">0</p>
+            <p class="sub">Tất cả vai trò</p>
+          </div>
+          <div class="stat">
+            <h2 class="label">Sinh viên</h2>
+            <p class="value tone-primary" id="st-students">0</p>
+            <p class="sub">Tổng số sinh viên</p>
+          </div>
+          <div class="stat">
+            <h2 class="label">Giảng viên</h2>
+            <p class="value tone-primary" id="st-teachers">0</p>
+            <p class="sub">Tổng số giảng viên</p>
+          </div>
+          <div class="stat">
+            <h2 class="label">Tài khoản bị khóa</h2>
+            <p class="value tone-danger" id="st-locked">0</p>
+            <p class="sub"><a class="link" href="users.html?status=locked">Xem danh sách</a></p>
+          </div>
         </section>
 
         <div class="split mt">
@@ -178,5 +159,6 @@
   <script src="../../js/page.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/pages/admin-overview.js"></script>
+  <template id="page-end"></template>
 </body>
 </html>

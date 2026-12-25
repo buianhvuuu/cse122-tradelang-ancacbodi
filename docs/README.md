@@ -17,12 +17,16 @@ Thêm / sửa / xóa đều giữ lại sau khi tải lại trang. Ngày trong d
 Mật khẩu để dạng chữ thường trong localStorage vì đây chỉ là bản demo giao diện, không dùng cho hệ thống thật.
 
 Mở nhiều tab: mỗi tab giữ tài khoản riêng (giảng viên một tab, sinh viên một tab) và khi lưu sẽ gộp với thay đổi của tab kia, không ghi đè mất. Tab đang mở không tự vẽ lại, tải lại trang để thấy dữ liệu mới.
-Trình duyệt đã mở bản cũ: bấm "Đặt lại dữ liệu mẫu" để có bài đọc mới, bài làm mẫu và số liệu Phân tích đầy đủ.
+Trình duyệt đã mở bản cũ: bài đọc tự đổi sang bản mới; bấm "Đặt lại dữ liệu mẫu" để có thêm bài làm mẫu và số liệu Phân tích đầy đủ.
 
 ## Cách tính một số con số
-- Từ đã thuộc: tự đánh dấu, hoặc lần kiểm tra gần nhất trả lời đúng, hoặc flashcard đã nhớ. Chỉ đọc bài thì chưa tính.
+- Từ đã thuộc: tự đánh dấu, hoặc trả lời đúng từ 2 lần và lần gần nhất đúng, hoặc flashcard đã nhớ. Chỉ đọc bài thì chưa tính.
+- Bài học chỉ tính là đã học khi trả lời đúng hết phần "Kiểm tra nhanh" cuối bài.
+- Kiểm tra level: phải học hết bài của level đó mới được làm. Mỗi từ hỏi 1 lần, từ Level 2 thêm 4 từ của level cũ. Nộp rồi mới biết đúng sai; chưa đạt thì ôn lại từ sai mới được làm lại. Thoát giữa chừng vẫn tính 1 lượt.
+- Chủ đề hoàn thành khi qua cả 3 level và học hết bài.
+- Sinh viên cần hỗ trợ (Phân tích lớp): bài tập hoặc kiểm tra dưới 60%, quá hạn từ 2 bài, nghỉ từ 14 ngày, có điểm nhưng chưa học bài nào, làm lại một bài kiểm tra hoặc bỏ dở từ 4 lượt.
+- Giới hạn: đáp án và điểm nằm trong trình duyệt nên người biết mở DevTools vẫn xem, sửa được. Muốn chặn thật phải chấm ở máy chủ.
 - Đổi điểm đạt ở Cấu hình: level sinh viên đã mở giữ nguyên, mức mới áp dụng cho bài kiểm tra sau đó.
-- Sinh viên cần hỗ trợ: trung bình bài kiểm tra và bài tập dưới 60%, hoặc quá hạn từ 2 bài.
 - Từ nắm chắc / hay sai: từ 80% lượt trả lời đúng / từ 40% lượt sai, chỉ xét từ có ít nhất 3 lượt trả lời.
 
 ## Cấu trúc thư mục
@@ -31,13 +35,19 @@ index.html                 trang chuyển sang pages/index.html (để mở demo
 pages/index.html, pages/guest-terms.html, pages/guest-dialog.html   Khách
 pages/login.html, pages/register.html                                Đăng nhập, đăng ký
 pages/student/   overview, lessons, lesson, terms, dialog, quiz, assignments, assignment, flashcards
+                (lesson: bài có trong js/guides.js học theo 5 bước, bài khác đọc văn bản mẫu)
 pages/teacher/   overview, glossary (3 tab), theory, assignments, analytics
 pages/admin/     overview, users, settings
 css/style.css       màu, font và giao diện chung (không viết CSS inline trong HTML/JS)
 css/theme.css       phông chữ, biểu tượng, chuyển động, ô tìm nhanh; nạp sau style.css
 css/responsive.css  phần responsive (tablet, mobile), nạp cuối cùng
-fonts/              phông Be Vietnam Pro (giấy phép OFL), để sẵn nên không cần mạng
+css/port.css        bộ mặt của web: cảng tàu, quy ước màu, chuyển động (nạp sau cùng)
+js/scene.js         vẽ con tàu trang trí (trang chủ, đăng nhập, đăng ký, tổng quan sinh viên)
+fonts/              phông Archivo (giấy phép OFL), để sẵn nên không cần mạng
 js/data.js     dữ liệu mẫu ban đầu
+js/guides.js   nội dung các bài học 5 bước
+js/replies.js  câu trả lời sai trong trang Hội thoại và lý do sai
+js/grade.js    chấm câu tự viết trong bài 5 bước: dò ý, bắt lỗi chính tả
 js/store.js    đọc/ghi localStorage + các hàm tính (mở level, điểm, tiến độ)
 js/report.js   tính số liệu cả lớp cho trang Tổng quan và Phân tích lớp của giảng viên
 js/ui.js       hàm dùng chung (hộp xác nhận, thông báo, phân trang, phiên âm)
@@ -50,6 +60,7 @@ js/pages/*.js  mỗi trang một file, tên khớp tên trang
 - `Ctrl + K` (Mac: `Cmd + K`) mở ô tìm nhanh ở mọi trang sau đăng nhập. Gõ không dấu cũng ra. Sinh viên chỉ thấy nội dung ở level đã mở.
 - Bộ lọc ở Thuật ngữ, Glossary và Người dùng nằm trên địa chỉ trang (vd `terms.html?topic=quote&known=0`), nên tải lại hay bấm Quay lại vẫn giữ.
 - Kiểm tra từ vựng: phím 1-4 để chọn, Enter để kiểm tra và sang câu. Hội thoại: phím 1-3 và Enter.
+- Bài 5 bước cho nghe cả cuộc nói chuyện trước, trả lời xong ý chính mới hiện chữ. Trên máy không đọc được thì hiện chữ luôn.
 - Nút loa đọc từ bằng giọng có sẵn của trình duyệt. Máy không có giọng tiếng Anh thì hiện thông báo.
 
 ## Thêm biểu tượng, chuyển động
@@ -57,7 +68,7 @@ js/pages/*.js  mỗi trang một file, tên khớp tên trang
 - Chuyển động: dùng biến `--t-fast`, `--t-mid`, `--ease-out`; chỉ đổi `transform`, `opacity`, màu; đặt trong khối `prefers-reduced-motion: no-preference`.
 
 ## Luồng chính nên thử
-- Sinh viên: Tổng quan -> Bài học -> đọc bài (bấm vào chữ vàng) -> Kiểm tra từ vựng (đạt từ 50% thì mở level sau) -> Hội thoại -> Bài tập (tự lưu nháp, nộp).
+- Sinh viên: Tổng quan -> Bài học -> đọc bài (bấm vào chữ vàng) -> trả lời Kiểm tra nhanh -> Kiểm tra từ vựng (đạt từ 70% thì mở level sau) -> Hội thoại -> Bài tập (tự lưu nháp, nộp).
 - Giảng viên: Glossary & hội thoại (thêm / sửa / xóa) -> Quản lý lý thuyết (chú thích thuật ngữ) -> Soạn & chấm bài tập (sinh viên vừa nộp sẽ hiện trong danh sách chấm; lưu điểm xong tự mở bài chờ kế tiếp).
 - Tài khoản bị khóa hoặc đổi vai trò khi đang mở trang thì bị đưa ra ngay, trang Đăng nhập báo lý do. Web chưa có server nên chỉ có tác dụng trong cùng trình duyệt. Không khóa hay hạ quyền được quản trị viên cuối cùng đang hoạt động.
 - Quản trị viên: Người dùng (tìm, lọc, chọn nhiều người để duyệt hoặc khóa, đặt lại mật khẩu, xem nhật ký thao tác) -> Cấu hình hệ thống (đổi điểm qua level, đóng đăng ký).

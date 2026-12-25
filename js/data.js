@@ -70,7 +70,7 @@
        ['validity', 'n.', 'thời hạn hiệu lực', 'The validity of this quotation is thirty days.'],
        ['specification', 'n.', 'thông số kỹ thuật', 'Please check the specification first.'],
        ['minimum order', 'n.', 'đơn hàng tối thiểu', 'The minimum order is one hundred units.'],
-       ['lead time', 'n.', 'thời gian giao hàng', 'The lead time is twenty days.'],
+       ['lead time', 'n.', 'thời gian từ khi đặt hàng đến khi giao', 'The lead time is twenty days.'],
        ['FOB', 'n.', 'giao lên tàu', 'The price is FOB Hai Phong.']],
       [['CIF', 'n.', 'giá gồm bảo hiểm và cước', 'We quote the price on a CIF basis.'],
        ['tender', 'n.', 'hồ sơ dự thầu', 'They submitted a tender for the project.'],
@@ -96,7 +96,7 @@
        ['penalty', 'n.', 'tiền phạt', 'There is a penalty for late delivery.'],
        ['breach', 'n.', 'sự vi phạm', 'A breach of contract can be expensive.'],
        ['amend', 'v.', 'sửa đổi', 'We need to amend the contract.'],
-       ['compromise', 'n.', 'sự nhượng bộ', "Let's find a compromise."],
+       ['compromise', 'n.', 'sự thỏa hiệp', "Let's find a compromise."],
        ['deadline', 'n.', 'hạn chót', 'The deadline is the end of December.']]
     ],
     pay: [
@@ -115,7 +115,7 @@
       [['letter of credit', 'n.', 'thư tín dụng', 'Payment is by irrevocable letter of credit.'],
        ['bill of lading', 'n.', 'vận đơn', 'Please send us the bill of lading.'],
        ['exchange rate', 'n.', 'tỷ giá', 'The exchange rate changes every day.'],
-       ['wire transfer', 'n.', 'chuyển tiền quốc tế', 'We pay by wire transfer.'],
+       ['wire transfer', 'n.', 'điện chuyển tiền qua ngân hàng', 'We pay by wire transfer.'],
        ['documentary collection', 'n.', 'nhờ thu kèm chứng từ', 'They chose documentary collection for this order.'],
        ['customs duty', 'n.', 'thuế hải quan', 'The buyer pays the customs duty.']]
     ]
@@ -205,18 +205,18 @@
 
   // ---------- Bài học: [chủ đề, level, tên, đã xuất bản?] ----------
   var LESSONS = [
-    ['greet', 1, 'Giới thiệu bản thân', 1], ['greet', 1, 'Trao đổi danh thiếp', 1],
+    ['greet', 1, 'Giới thiệu bản thân', 1], ['greet', 1, 'Đến gặp đối tác theo hẹn', 1],
     ['greet', 2, 'Gặp gỡ đối tác', 1], ['greet', 2, 'Chuẩn bị cuộc họp', 1],
     ['greet', 3, 'Dời lịch hẹn', 1], ['greet', 3, 'Đón tiếp đoàn khách', 1],
     ['quote', 1, 'Thư hỏi giá', 1], ['quote', 1, 'Hỏi giá qua điện thoại', 1],
     ['quote', 2, 'Thư báo giá', 1], ['quote', 2, 'Điều khoản báo giá', 1],
     ['quote', 3, 'So sánh báo giá', 1], ['quote', 3, 'Báo giá cho đơn hàng lớn', 1],
-    ['nego', 1, 'Điều khoản giao hàng', 1], ['nego', 1, 'Thương lượng giá', 1],
-    ['nego', 2, 'Xác nhận đơn đặt hàng', 1], ['nego', 2, 'Chốt thời gian giao', 1],
+    ['nego', 1, 'Xin giảm giá', 1], ['nego', 1, 'Thương lượng giá', 1],
+    ['nego', 2, 'Trả giá lại và hẹn ngày giao', 1], ['nego', 2, 'Đặt hàng và điều kiện giao hàng', 1],
     ['nego', 3, 'Điều khoản phạt', 1], ['nego', 3, 'Sửa đổi hợp đồng', 1],
-    ['pay', 1, 'Thư tín dụng (L/C)', 1], ['pay', 1, 'Hóa đơn và chứng từ', 1],
-    ['pay', 2, 'Nhắc thanh toán', 1], ['pay', 2, 'Đặt cọc và thanh toán còn lại', 1],
-    ['pay', 3, 'Chứng từ vận tải', 1], ['pay', 3, 'Tỷ giá và phí quốc tế', 1],
+    ['pay', 1, 'Hỏi cách thanh toán', 1], ['pay', 1, 'Hóa đơn và chứng từ', 1],
+    ['pay', 2, 'Đặt cọc và thanh toán còn lại', 1], ['pay', 2, 'Nhắc thanh toán', 1],
+    ['pay', 3, 'Thư tín dụng (L/C) và vận đơn', 1], ['pay', 3, 'Tỷ giá và phí quốc tế', 1],
     ['pay', 2, 'Khiếu nại về thanh toán', 0] // bản nháp chưa soạn, để thử luồng soạn bài của giảng viên
   ];
 
@@ -247,6 +247,57 @@
     'Our customer in Korea will pay by letter of credit. Their bank promises to pay us when we show the correct documents.\nThe most important document is the bill of lading. It shows that the goods are on the ship. The names, the dates and the numbers must be the same on every page. One small mistake can stop the payment.\nThe contract is in US dollars, so please also check the exchange rate before we ship.',
     'When you buy goods from another country, the price of the product is only one part of the cost. You may also pay customs duty when the goods arrive.\nThe way you pay also has a cost. A wire transfer is fast, but the bank takes a fee each time. With documentary collection, the banks send the documents and collect the money for the seller. It is cheaper than an L/C, but it is less safe.\nAsk your bank for the fees before you sign.'
   ];
+
+  // Trình duyệt từng mở bản cũ còn lưu văn bản cũ: 3 câu ví dụ ghép lại, chưa phải hội thoại.
+  // Còn y nguyên bản cũ (giảng viên chưa sửa) thì thay bằng văn bản mới, các dữ liệu khác giữ nguyên.
+  TL.refreshTexts = function (lessons) {
+    var counter = {};
+    LESSONS.forEach(function (l, i) {
+      var key = l[0] + '-' + l[1], n = counter[key] = (counter[key] || 0) + 1;
+      var old = TERMS[l[0]][l[1] - 1].slice((n - 1) * 3, n * 3).map(function (w) { return w[3]; }).join('\n');
+      lessons.forEach(function (x) { if (TEXTS[i] && x.id === 'l-' + (i + 1) && x.text === old) x.text = TEXTS[i]; });
+    });
+  };
+
+  // Tên bài và nghĩa từ của bản cũ bị sai, trình duyệt từng mở web vẫn còn lưu.
+  // Còn y nguyên bản cũ thì sửa theo bản mới, giảng viên đã tự sửa thì để nguyên.
+  var OLD_TITLES = { 'l-2': 'Trao đổi danh thiếp', 'l-13': 'Điều khoản giao hàng', 'l-15': 'Xác nhận đơn đặt hàng', 'l-16': 'Chốt thời gian giao',
+    'l-19': 'Thư tín dụng (L/C)', 'l-21': 'Nhắc thanh toán', 'l-22': 'Đặt cọc và thanh toán còn lại', 'l-23': 'Chứng từ vận tải' };
+  var OLD_MEANINGS = { 'lead-time': 'thời gian giao hàng', compromise: 'sự nhượng bộ', 'wire-transfer': 'chuyển tiền quốc tế' };
+  TL.refreshContent = function (db) {
+    db.lessons.forEach(function (l) {
+      if (OLD_TITLES[l.id] === l.title) l.title = LESSONS[l.id.slice(2) - 1][2];
+    });
+    var fresh = {};
+    Object.keys(TERMS).forEach(function (k) { TERMS[k].forEach(function (lv) { lv.forEach(function (w) { fresh[slug(w[0])] = w[2]; }); }); });
+    db.terms.forEach(function (t) {
+      var old = OLD_MEANINGS[t.id];
+      if (!old || t.vi !== old) return;
+      t.vi = fresh[t.id];
+      db.lessons.forEach(function (l) {
+        l.notes.forEach(function (n) { if (n.term.toLowerCase() === t.en.toLowerCase() && n.note === old) n.note = t.vi; });
+      });
+    });
+    // Câu điền từ cũ chép nguyên câu ví dụ trong mục Thuật ngữ. Đáp án giữ nguyên nên bài đã nộp không bị chấm lại.
+    db.assignments.forEach(function (a) {
+      a.questions.forEach(function (q) {
+        var t = q.kind === 'fill' && FILLS[a.id] && db.terms.filter(function (x) { return x.id === q.term; })[0];
+        if (t && q.text === fillText(t.ex.replace(new RegExp(t.en, 'i'), '___'))) q.text = fillText(FILLS[a.id]);
+      });
+    });
+  };
+
+  // Câu điền từ của từng đề: viết riêng, không lấy lại câu ví dụ, để không tra ra được bằng ô tìm kiếm
+  var FILLS = {
+    'a-greet-vocab': 'I do not know her very well. She is only an ___.',
+    'a-greet-dialog': 'We met once at a trade fair, so he is not a close friend. He is just an ___.',
+    'a-quote-dialog': 'You can see the prices of all our products in this ___.',
+    'a-nego-vocab': 'The lawyer will read the ___ before we sign it.',
+    'a-nego-dialog': 'The ___ has ten pages, and every page needs a signature.',
+    'a-pay-vocab': 'You can make the ___ in cash or by card.',
+    'a-pay-dialog': 'If you are late with your ___, the bank will take a fee.'
+  };
+  function fillText(s) { return 'Điền từ: "' + s + '"'; }
 
   // ---------- Hội thoại mẫu: 'S' = người bán, 'B' = người mua ----------
   // [tên, chủ đề, level, các lượt "vai|tiếng Anh|tiếng Việt"]
@@ -427,7 +478,7 @@
       if (a.id === 'a-quote-vocab') {
         a.questions = [
           { id: 'q1', kind: 'mcq', text: 'Chọn nghĩa đúng của "quotation"', options: ['hóa đơn', 'báo giá', 'lô hàng'], answer: 1, points: 2, term: 'quotation' },
-          { id: 'q2', kind: 'fill', text: 'Điền từ: "Please send us a ___ for 500 units."', answer: 'quotation', points: 3, term: 'quotation' },
+          { id: 'q2', kind: 'fill', text: fillText('How long must we wait? The ___ is twenty days after you place the order.'), answer: 'lead time', points: 3, term: 'lead-time' },
           { id: 'q3', kind: 'manual', text: 'Sắp xếp câu thành hội thoại hỏi giá hoàn chỉnh.',
             items: ['Sure. The price is $5 per unit.', 'Good morning.', 'Could you send us a quotation for 500 units?'],
             hint: 'Nhập thứ tự câu, ví dụ: 2 – 1 – 3…', points: 5 }
@@ -436,14 +487,14 @@
         a.questions = [
           { id: 'q1', kind: 'mcq', text: 'Chọn nghĩa đúng của "' + t1.en + '"',
             options: [t1.vi, terms[(terms.indexOf(t1) + 7) % terms.length].vi, terms[(terms.indexOf(t1) + 13) % terms.length].vi], answer: 0, points: 2, term: t1.id },
-          { id: 'q2', kind: 'fill', text: 'Điền từ: "' + t2.ex.replace(new RegExp(t2.en, 'i'), '___') + '"', answer: t2.en, points: 3, term: t2.id },
+          { id: 'q2', kind: 'fill', text: fillText(FILLS[a.id]), answer: t2.en, points: 3, term: t2.id },
           { id: 'q3', kind: 'manual', text: 'Viết một câu tiếng Anh có dùng từ "' + t3.en + '".', hint: 'Giảng viên chấm tay câu này.', points: 5 }
         ];
       } else {
         a.questions = [
           { id: 'q1', kind: 'mcq', text: 'Chọn câu trả lời lịch sự nhất khi nhận được lời chào "Good morning."',
             options: ['Good morning. How can I help you?', 'I do not know your name.', 'The invoice is on the table.'], answer: 0, points: 2 },
-          { id: 'q2', kind: 'fill', text: 'Điền từ: "' + t2.ex.replace(new RegExp(t2.en, 'i'), '___') + '"', answer: t2.en, points: 3, term: t2.id },
+          { id: 'q2', kind: 'fill', text: fillText(FILLS[a.id]), answer: t2.en, points: 3, term: t2.id },
           { id: 'q3', kind: 'manual', text: 'Viết 2 câu trả lời của người mua trong chủ đề "' + a.title.split(' – ')[0] + '".', hint: 'Giảng viên chấm tay câu này.', points: 5 }
         ];
       }
@@ -586,7 +637,13 @@
     terms.forEach(function (t) {
       if (an.quiz[t.topic + '-' + t.level] === undefined) return;
       var wrong = ['regards', 'acquaintance', 'courtesy', 'inquiry'].indexOf(t.id) >= 0;
-      an.terms[t.id] = wrong ? [0, 1, 0] : [1, 0, 1];
+      an.terms[t.id] = wrong ? [0, 1, 0] : [2, 0, 1];
+    });
+    // Điểm mẫu có từ hồi mức đạt còn là 50%: level nào qua theo mức đó thì giữ nguyên là đã qua
+    Object.keys(all).forEach(function (uid) {
+      var p = all[uid];
+      p.kept = {};
+      Object.keys(p.quiz).forEach(function (k) { if (p.quiz[k] >= 50) p.kept[k] = true; });
     });
     return all;
   }
@@ -678,10 +735,10 @@
 
     return {
       v: 1,
-      settings: { name: 'TradeLang', email: 'hotro@tradelang.com', allowRegister: true, teacherNeedsApproval: true, passScore: 50 },
+      settings: { name: 'TradeLang', email: 'hotro@tradelang.com', allowRegister: true, teacherNeedsApproval: true, passScore: 70 },
       topics: topics, terms: terms, lessons: lessons, dialogs: dialogs,
       assignments: assignments, submissions: submissions, users: users,
-      progress: progress, logs: [],
+      progress: progress, logs: [], rules: 2, // rules: xem cuối store.js
       front: { student: FRONT_STUDENT, teacher: FRONT_TEACHER },
       session: null
     };

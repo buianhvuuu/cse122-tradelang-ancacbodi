@@ -7,13 +7,16 @@
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/port.css">
+  <!-- Chờ đọc xong trang rồi mới vẽ, để chuyển trang không bị nháy khung trống -->
+  <link rel="expect" href="#page-end" blocking="render">
 </head>
 <body data-area="guest" data-root="">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
     <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
-    <a class="brand" href="index.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
-    <span class="role-tag">KHÁCH</span>
+    <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
+    <nav class="top-nav" aria-label="Menu chính"><a href="index.html">Trang chủ</a><a href="guest-terms.html">Thuật ngữ</a><a href="guest-dialog.html" aria-current="page">Hội thoại</a></nav>
     <div class="topbar-right">
       <!-- Chưa đăng nhập: hiện 2 nút. Đã đăng nhập: page.js ẩn 2 nút, hiện tên -->
       <a class="btn" href="login.html" data-guest-only>Đăng nhập</a>
@@ -38,7 +41,6 @@
     <div class="scrim" data-act="menu"></div>
 
     <main class="content" id="main">
-      <nav class="crumb" aria-label="Đường dẫn">Khách &nbsp;/&nbsp; Xem thử hội thoại</nav>
       <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
       <div class="page-head">
         <div>
@@ -107,5 +109,6 @@
   <script src="../js/ui.js"></script>
   <script src="../js/page.js"></script>
   <script src="../js/pages/guest-dialog.js"></script>
+  <template id="page-end"></template>
 </body>
 </html>

@@ -7,13 +7,15 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <!-- Chờ đọc xong trang rồi mới vẽ, để chuyển trang không bị nháy khung trống -->
+  <link rel="expect" href="#page-end" blocking="render">
 </head>
 <body data-area="student" data-root="../">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
     <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
-    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
-    <span class="role-tag">SINH VIÊN</span>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
     <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
@@ -40,7 +42,6 @@
     <div class="scrim" data-act="menu"></div>
 
     <main class="content" id="main">
-      <nav class="crumb" aria-label="Đường dẫn">Sinh viên &nbsp;/&nbsp; Kiểm tra từ vựng</nav>
       <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
       <div class="page-head">
         <div>
@@ -79,7 +80,7 @@
         <!-- b) Level đang khóa -->
         <section class="card state" id="locked" hidden>
           <div class="state-icon" aria-hidden="true"><span class="ico i-lock"></span></div>
-          <h2>Level này đang khóa</h2>
+          <h2 id="locked-title">Level này đang khóa</h2>
           <p class="muted" id="locked-text"></p>
           <a class="btn primary" id="locked-link" href="quiz.html">Làm bài kiểm tra level trước</a>
         </section>
@@ -88,21 +89,18 @@
         <section class="card" id="runner" hidden aria-labelledby="q-text">
           <div class="card-head">
             <strong id="q-pos">Câu 1 / 1</strong>
-            <span class="muted" id="q-right">Đã đúng 0 câu</span>
+            <span class="muted" id="q-right">Đã trả lời 0 câu</span>
           </div>
           <div class="bar" id="q-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ bài kiểm tra"><i></i></div>
           <h2 class="mt" id="q-text"></h2>
           <div class="opts mt" id="q-opts" role="group" aria-labelledby="q-text"></div>
-          <p class="notice mt" id="q-feedback" role="status" hidden></p>
-          <!-- Một nút chính ở một chỗ: Kiểm tra -> Câu tiếp -> Nộp bài. Bỏ qua chỉ hiện khi chưa trả lời -->
+          <!-- Không báo đúng sai khi đang làm: đáp án chỉ hiện sau khi nộp -->
           <div class="q-foot">
             <button type="button" class="btn" id="prev">Câu trước</button>
-            <button type="button" class="btn" id="skip">Bỏ qua</button>
-            <button type="button" class="btn primary" id="check">Kiểm tra</button>
-            <button type="button" class="btn primary" id="next" hidden>Câu tiếp</button>
+            <button type="button" class="btn primary" id="next">Câu tiếp</button>
             <button type="button" class="btn primary" id="finish" hidden>Nộp bài kiểm tra</button>
           </div>
-          <p class="hint keys-hint">Phím tắt: <kbd>1</kbd> đến <kbd>4</kbd> để chọn, <kbd>Enter</kbd> để kiểm tra và sang câu.</p>
+          <p class="hint keys-hint">Phím tắt: <kbd>1</kbd> đến <kbd>4</kbd> để chọn, <kbd>Enter</kbd> để sang câu. Đáp án hiện sau khi nộp bài.</p>
           <nav class="qnav mt" id="q-nav" aria-label="Chuyển câu hỏi"></nav>
         </section>
 
@@ -117,7 +115,7 @@
           </div>
           <div class="review" id="review" hidden>
             <h3>Câu cần ôn lại (<span id="review-count">0</span>)</h3>
-            <p class="fc-added" id="r-cards" hidden><span class="ico i-card" aria-hidden="true"></span><span><span id="r-cards-n"></span> từ bạn trả lời sai đã vào lượt ôn hôm nay.</span> <a class="btn sm" href="flashcards.html">Ôn ngay</a></p>
+            <p class="fc-added" id="r-cards"><span class="ico i-card" aria-hidden="true"></span><span><span id="r-cards-n"></span> từ bạn trả lời sai đã vào lượt ôn hôm nay.</span> <a class="btn sm" href="flashcards.html">Ôn ngay</a></p>
             <ol class="plain-list" id="review-list"></ol>
           </div>
         </section>
@@ -137,6 +135,8 @@
           <strong data-f="text"></strong>
           <span>Bạn chọn: <span class="is-wrong" data-f="mine"></span></span>
           <span>Đáp án đúng: <strong class="is-right" data-f="right"></strong></span>
+          <span data-f="why"></span>
+          <span class="muted"><span lang="en" data-f="ex"></span> <button type="button" class="say" data-say aria-label="Nghe câu ví dụ"><span class="ico i-sound" aria-hidden="true"></span></button></span>
           <a class="link" href="lessons.html"></a>
         </li>
       </template>
@@ -154,5 +154,6 @@
   <script src="../../js/page.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/pages/student-quiz.js"></script>
+  <template id="page-end"></template>
 </body>
 </html>

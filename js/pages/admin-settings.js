@@ -2,7 +2,7 @@
    Form và 4 trạng thái viết sẵn trong pages/admin/settings.html.
    File này chỉ: điền giá trị đã lưu vào form, kiểm tra và lưu khi bấm "Lưu thay đổi". */
 (function () {
-  var DEFAULTS = { name: 'TradeLang', email: 'hotro@tradelang.com', allowRegister: true, teacherNeedsApproval: true, passScore: 50 };
+  var DEFAULTS = { name: 'TradeLang', email: 'hotro@tradelang.com', allowRegister: true, teacherNeedsApproval: true, passScore: 70 };
   var form = document.getElementById('form-settings');
   var f = form.elements;
   var me = {}; // quản trị viên đang dùng trang, để ghi nhật ký

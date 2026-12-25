@@ -5,6 +5,8 @@
 (function () {
   var TL = (window.TL = window.TL || {});
   var WEAK = 60;       // trung bình dưới mức này thì cần hỗ trợ
+  var AWAY = 14;       // từng này ngày không học thì báo giảng viên
+  var MANY = 4;        // làm lại một bài kiểm tra từ số lượt này thì đáng để ý
   var MIN_TRIES = 3;   // từ / hội thoại có ít lượt trả lời hơn thì chưa đủ để kết luận
 
   function avg(list) {
@@ -29,7 +31,7 @@
     var db = TL.db, students = TL.students(), pass = TL.passScore();
     var info = {}, byTopic = {}, terms = {}, talks = {}, assigns = {}, autoQs = {}, recent = [], before = [];
     db.topics.forEach(function (t) { byTopic[t.id] = []; });
-    students.forEach(function (u) { info[u.id] = { user: u, scores: [], work: {}, topicWork: {}, last: '' }; });
+    students.forEach(function (u) { info[u.id] = { user: u, quiz: [], first: [], tries: 0, quit: 0, most: 0, marks: [], work: {}, topicWork: {}, last: '' }; });
     db.assignments.forEach(function (a) {
       assigns[a.id] = a;
       autoQs[a.id] = a.questions.filter(function (q) { return q.kind !== 'manual' && termOf(q); });
@@ -46,8 +48,16 @@
       me.last = p.seen || '';
       Object.keys(p.quiz).forEach(function (k) {
         var topic = k.slice(0, k.lastIndexOf('-'));
-        me.scores.push(p.quiz[k]);
+        me.quiz.push(p.quiz[k]);
+        if (!p.tries || !p.tries[k]) me.tries++; // dữ liệu cũ không ghi số lượt: tính là 1
         if (byTopic[topic]) byTopic[topic].push(p.quiz[k]);
+      });
+      Object.keys(p.tries || {}).forEach(function (k) {
+        var t = p.tries[k];
+        me.tries += t.n;
+        me.quit += t.quit;
+        me.most = Math.max(me.most, t.n);
+        if (t.first !== undefined) me.first.push(t.first);
       });
       Object.keys(p.terms || {}).forEach(function (id) { addTerm(id, p.terms[id][0], p.terms[id][1]); });
       Object.keys(p.talk || {}).forEach(function (id) {
@@ -68,23 +78,40 @@
       });
       if (TL.isPending(s)) return;
       var pct = s.score / (TL.totalPoints(a) || 10) * 100;
-      me.scores.push(pct);
+      me.marks.push(pct);
       (me.topicWork[a.topic] = me.topicWork[a.topic] || []).push(pct);
       if (byTopic[a.topic]) byTopic[a.topic].push(pct);
       (daysAgo(s.at) < 7 ? recent : before).push(pct);
     });
 
-    // 3. Từng sinh viên
+    // 3. Từng sinh viên. Điểm bài kiểm tra (làm lại được) và điểm bài tập (giảng viên chấm) để riêng,
+    // vì gộp lại thì quiz làm lại nhiều lần sẽ che mất bài tập yếu.
     var given = db.assignments.filter(function (a) { return a.published; });
     var today = TL.today();
     var people = students.map(function (u) {
-      var me = info[u.id], missing = given.filter(function (a) { return !me.work[a.id]; });
-      return { user: u, avg: avg(me.scores), work: me.work, last: me.last, missing: missing.length,
-        overdue: missing.filter(function (a) { return a.due < today; }).length };
+      var me = info[u.id];
+      var missing = given.filter(function (a) { return !me.work[a.id] && a.due >= u.created; }); // hạn trước ngày đăng ký thì không tính
+      var x = {
+        user: u, quizAvg: avg(me.quiz), workAvg: avg(me.marks), avg: avg(me.quiz.concat(me.marks)), firstAvg: avg(me.first),
+        work: me.work, last: me.last, missing: missing.length, tries: me.tries, quit: me.quit,
+        learned: db.progress[u.id] ? db.progress[u.id].learned.length : 0,
+        overdue: missing.filter(function (a) { return a.due < today; }).length
+      };
+      // Lý do cần để ý, việc nặng đứng trước
+      var why = [];
+      if (x.workAvg !== null && x.workAvg < WEAK) why.push('Bài tập yếu');
+      if (x.quizAvg !== null && x.quizAvg < WEAK) why.push('Kiểm tra yếu');
+      if (x.quizAvg !== null && !x.learned) why.push('Có điểm nhưng chưa học bài nào');
+      if (x.overdue >= 2) why.push(x.overdue + ' bài quá hạn');
+      if (me.most >= MANY) why.push('Làm lại 1 bài kiểm tra ' + me.most + ' lượt');
+      if (x.quit >= MANY) why.push('Bỏ dở ' + x.quit + ' lượt kiểm tra');
+      if (daysAgo(x.last || u.created) >= AWAY) why.push(x.last ? 'Nghỉ học ' + daysAgo(x.last) + ' ngày' : 'Chưa học buổi nào');
+      x.why = why;
+      return x;
     });
-    var help = people.filter(function (x) {
-      return x.user.status === 'active' && ((x.avg !== null && x.avg < WEAK) || x.overdue >= 2);
-    }).sort(function (a, b) { return (a.avg === null ? 101 : a.avg) - (b.avg === null ? 101 : b.avg) || b.overdue - a.overdue; });
+    function low(x) { return Math.min(x.workAvg === null ? 101 : x.workAvg, x.quizAvg === null ? 101 : x.quizAvg); }
+    var help = people.filter(function (x) { return x.user.status === 'active' && x.why.length; })
+      .sort(function (a, b) { return low(a) - low(b) || b.overdue - a.overdue; });
 
     // 4. Từ và hội thoại
     function wrongPct(t) { return Math.round(t[1] / (t[0] + t[1]) * 100); }

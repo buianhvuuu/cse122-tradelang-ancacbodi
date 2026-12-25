@@ -13,7 +13,7 @@
    ============================================================ */
 (function () {
   var TL = (window.TL = window.TL || {});
-  var DELAY = 400; // thời gian giả lập gọi API (mili giây)
+  var RETRY_WAIT = 400; // bấm Thử lại: hiện khung đang tải một nhịp để biết máy đang đọc lại (mili giây)
   TL.DEMO_VIEW = true; // true: chưa đăng nhập vẫn xem được màn bằng tài khoản mẫu
 
   // Tài khoản mẫu của một vai trò: ưu tiên 3 tài khoản ở trang Đăng nhập (có sẵn tiến độ),
@@ -108,6 +108,10 @@
     var warn = document.getElementById('persist-warn');
     if (warn && !TL.persist) warn.hidden = false;
 
+    // Nền trắng của mục đang mở là một phần tử riêng để khi chuyển trang nó trượt sang mục mới (css/port.css)
+    var current = document.querySelector('.sidebar a.on');
+    if (current) current.insertAdjacentHTML('afterbegin', '<span class="nav-pill"></span>');
+
     var body = document.body;
     body.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-act]');
@@ -153,17 +157,15 @@
     bindLayout(user, root);
     drawBadges();
 
-    function run() {
+    // Dữ liệu nằm sẵn trong trình duyệt nên đổ ra ngay, không bắt chờ giả.
+    // Khi có API thật (Mốc 3): hiện 'loading' trước, đọc xong mới gọi show().
+    function show() {
       var forced = TL.forcedState();
-      TL.showState('loading');
-      if (forced === 'loading') return; // giữ nguyên màn đang tải để xem
-
-      setTimeout(function () {
-        if (forced === 'error' || TL.loadError) { TL.showState('error'); return; }
-        if (forced === 'empty' || (page.isEmpty && page.isEmpty(user))) { TL.showState('empty'); return; }
-        page.render(user);
-        TL.showState('success');
-      }, DELAY);
+      if (forced === 'loading') { TL.showState('loading'); return; } // giữ màn đang tải để xem
+      if (forced === 'error' || TL.loadError) { TL.showState('error'); return; }
+      if (forced === 'empty' || (page.isEmpty && page.isEmpty(user))) { TL.showState('empty'); return; }
+      page.render(user);
+      TL.showState('success');
     }
 
     // Nút "Thử lại" ở khối lỗi: bỏ ?state=error, đọc lại dữ liệu rồi chạy lại
@@ -171,10 +173,11 @@
       btn.addEventListener('click', function () {
         if (TL.forcedState()) history.replaceState(null, '', location.pathname);
         TL.load();
-        run();
+        TL.showState('loading');
+        setTimeout(show, RETRY_WAIT);
       });
     });
-    run();
+    Promise.resolve().then(show); // chạy ngay khi file js của trang đọc xong, trước lần vẽ đầu tiên
   };
 
   // ---------- Hàm nhỏ dùng chung ----------
