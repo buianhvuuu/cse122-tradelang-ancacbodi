@@ -29,13 +29,16 @@ Trình duyệt đã mở bản cũ: bài đọc tự đổi sang bản mới; b�
 - Đổi điểm đạt ở Cấu hình: level sinh viên đã mở giữ nguyên, mức mới áp dụng cho bài kiểm tra sau đó.
 - Từ nắm chắc / hay sai: từ 80% lượt trả lời đúng / từ 40% lượt sai, chỉ xét từ có ít nhất 3 lượt trả lời.
 
+- Chưa đăng nhập mà mở trang của Sinh viên, Giảng viên, Quản trị viên thì về trang Đăng nhập, đăng nhập xong quay lại đúng trang đó. Lúc trình bày: bấm một trong ba nút tài khoản mẫu ở trang Đăng nhập để vào từng vai trò, đổi vai bằng mục "Đổi tài khoản" trong menu tài khoản.
+- Phần luyện tập của bài học: bước nào giảng viên chưa soạn thì dùng phần có sẵn hoặc phần máy dựng từ thuật ngữ trong bài; bước không có nội dung thì bỏ qua.
+
 ## Cấu trúc thư mục
 ```
 index.html                 trang chuyển sang pages/index.html (để mở demo từ thư mục gốc)
 pages/index.html, pages/guest-terms.html, pages/guest-dialog.html   Khách
 pages/login.html, pages/register.html                                Đăng nhập, đăng ký
 pages/student/   overview, lessons, lesson, terms, dialog, quiz, assignments, assignment, flashcards
-                (lesson: bài có trong js/guides.js học theo 5 bước, bài khác đọc văn bản mẫu)
+                (lesson: học theo 5 bước; bài có dưới 2 thuật ngữ thì chỉ đọc văn bản mẫu)
 pages/teacher/   overview, glossary (3 tab), theory, assignments, analytics
 pages/admin/     overview, users, settings
 css/style.css       màu, font và giao diện chung (không viết CSS inline trong HTML/JS)
@@ -45,8 +48,9 @@ css/port.css        bộ mặt của web: cảng tàu, quy ước màu, chuyển
 js/scene.js         vẽ con tàu trang trí (trang chủ, đăng nhập, đăng ký, tổng quan sinh viên)
 fonts/              phông Archivo (giấy phép OFL), để sẵn nên không cần mạng
 js/data.js     dữ liệu mẫu ban đầu
-js/guides.js   nội dung các bài học 5 bước
-js/replies.js  câu trả lời sai trong trang Hội thoại và lý do sai
+js/guides.js   ghép nội dung 5 bước của một bài: máy tự dựng, nhóm soạn sẵn, giảng viên soạn (cái sau đè cái trước)
+js/guides/*.js nội dung soạn sẵn cho 24 bài, mỗi chủ đề một file
+js/replies.js  câu trả lời sai trong trang Hội thoại (cả vai mua và vai bán) và lý do sai
 js/grade.js    chấm câu tự viết trong bài 5 bước: dò ý, bắt lỗi chính tả
 js/store.js    đọc/ghi localStorage + các hàm tính (mở level, điểm, tiến độ)
 js/report.js   tính số liệu cả lớp cho trang Tổng quan và Phân tích lớp của giảng viên
@@ -69,8 +73,8 @@ js/pages/*.js  mỗi trang một file, tên khớp tên trang
 - Chuyển động: dùng biến `--t-fast`, `--t-mid`, `--ease-out`; chỉ đổi `transform`, `opacity`, màu; đặt trong khối `prefers-reduced-motion: no-preference`.
 
 ## Luồng chính nên thử
-- Sinh viên: Tổng quan -> Bài học -> đọc bài (bấm vào chữ vàng) -> trả lời Kiểm tra nhanh -> Kiểm tra từ vựng (đạt từ 70% thì mở level sau) -> Hội thoại -> Bài tập (tự lưu nháp, nộp).
-- Giảng viên: Glossary & hội thoại (thêm / sửa / xóa) -> Quản lý lý thuyết (chú thích thuật ngữ) -> Soạn & chấm bài tập (sinh viên vừa nộp sẽ hiện trong danh sách chấm; lưu điểm xong tự mở bài chờ kế tiếp).
+- Sinh viên: Tổng quan -> Bài học -> đi hết các bước của bài -> Kiểm tra từ vựng (đạt từ 70% thì mở level sau) -> Hội thoại (vai mua rồi đổi sang vai bán) -> Bài tập (tự lưu nháp, nộp).
+- Giảng viên: Glossary & hội thoại (thêm / sửa / xóa) -> Quản lý lý thuyết (chú thích thuật ngữ, Soạn phần luyện tập) -> Soạn & chấm bài tập (sinh viên vừa nộp sẽ hiện trong danh sách chấm; lưu điểm xong tự mở bài chờ kế tiếp).
 - Tài khoản bị khóa hoặc đổi vai trò khi đang mở trang thì bị đưa ra ngay, trang Đăng nhập báo lý do. Web chưa có server nên chỉ có tác dụng trong cùng trình duyệt. Không khóa hay hạ quyền được quản trị viên cuối cùng đang hoạt động.
 - Quản trị viên: Người dùng (tìm, lọc, chọn nhiều người để duyệt hoặc khóa, đặt lại mật khẩu, xem nhật ký thao tác) -> Cấu hình hệ thống (đổi điểm qua level, đóng đăng ký).
 

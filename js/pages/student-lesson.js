@@ -1,5 +1,5 @@
-/* Sinh viên: học một bài (lesson.html?id=...). Bài có nội dung trong js/guides.js thì học theo 5 bước,
-   bài khác đọc văn bản mẫu có chú thích thuật ngữ. */
+/* Sinh viên: học một bài (lesson.html?id=...). Bài có từ 2 thuật ngữ trong văn bản thì học theo 5 bước
+   (js/guides.js), bài khác đọc văn bản mẫu có chú thích thuật ngữ. */
 (function () {
   var id = new URLSearchParams(location.search).get('id');
   function current() { var l = TL.lesson(id); return l && l.published ? l : null; }
@@ -50,11 +50,11 @@
       document.getElementById('go-quiz').className = 'btn' + (sameLevel ? '' : ' primary');
 
       // Đã học: phải trả lời đúng phần Kiểm tra nhanh. Bấm lại khi đã học thì bỏ đánh dấu
-      var mark = document.getElementById('mark');
+      var guide = TL.guideOf(l), mark = document.getElementById('mark');
       function drawMark() {
         var done = p.learned.indexOf(l.id) >= 0;
-        mark.textContent = done ? '✓ Đã học (bấm để bỏ)' : 'Kiểm tra nhanh để hoàn thành';
-        mark.className = 'btn' + (done ? '' : ' primary');
+        mark.textContent = done ? '✓ Đã học (bấm để bỏ)' : guide ? 'Đã biết rồi? Kiểm tra nhanh' : 'Kiểm tra nhanh để hoàn thành';
+        mark.className = 'btn' + (done || guide ? '' : ' primary'); // bài 5 bước: nút chính nằm trong từng bước
         mark.setAttribute('aria-pressed', done);
       }
       function setLearned(on) {
@@ -115,7 +115,6 @@
       };
 
       // Bài 5 bước: giấu văn bản và nghĩa cho tới khi học xong, để người học tự đoán
-      var guide = TL.guideOf(l);
       function showReading(on) {
         document.getElementById('reading').hidden = !on;
         document.getElementById('after').hidden = !on;
@@ -124,7 +123,7 @@
       showReading(!guide);
       if (guide) TL.startGuide(l, guide, function (missed) {
         if (p.learned.indexOf(l.id) < 0) p.learned.push(l.id);
-        missed.map(TL.termByEn).forEach(function (t) { if (t) TL.fc.fail(user.id, t.id); }); // từ quên thì ôn lại hôm nay
+        missed.map(TL.term).forEach(function (t) { if (t) TL.fc.fail(user.id, t.id); }); // từ quên thì ôn lại hôm nay
         TL.markSeen(user.id);
         TL.save();
         drawMark();

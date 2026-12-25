@@ -87,7 +87,90 @@
     });
     TL.fillList($('notes'), rows);
     $('notes-empty').hidden = rows.length > 0;
+    drawPractice(l);
   }
+
+  // ---------- Phần luyện tập: 5 bước sinh viên sẽ đi qua, bước nào lấy từ đâu ----------
+  function drawPractice(l) {
+    var g = TL.guideOf(l), own = l.guide || {};
+    $('practice-off').hidden = !!g;
+    $('btn-practice').hidden = TL.lessonBlank(l);
+    if (!g) { TL.fillList($('practice'), []); return; }
+    var ready = g.patterns.length > 0; // bản soạn sẵn luôn có mẫu câu, bản máy dựng thì không
+    function src(mine) { return mine ? ['Bạn soạn', 'ok'] : ready ? ['Có sẵn', 'info'] : ['Máy tự dựng', 'info']; }
+    function step(name, what, from) {
+      var li = TL.fromTemplate('tpl-step', { name: name, what: what });
+      TL.setBadge(li.querySelector('.badge'), from[0], from[1]);
+      return li;
+    }
+    var skip = ['Bỏ qua', 'warn'];
+    TL.fillList($('practice'), [
+      step('Vào việc', g.first ? g.ask : 'Chưa có tình huống mở bài', g.first ? src(own.first) : skip),
+      step('Hiểu bài', (g.main ? g.main.ask + ' Rồi đoán' : 'Đoán') + ' nghĩa ' + g.words.length + ' từ trong bài', src(own.main)),
+      step('Lấy mẫu câu', ready ? g.patterns.length + ' mẫu câu' : 'Chỉ có ở các bài soạn sẵn', ready ? src() : skip),
+      step('Nhớ lại', g.recall.length + ' câu', src()),
+      step('Tự nói', g.turns[0].job, src(own.speak))
+    ]);
+  }
+
+  // Đọc / ghi 3 cặp "câu + vì sao" của một nhóm (tiền tố pf: Vào việc, pm: Hiểu bài)
+  function setTrio(p, d) {
+    $(p + '-ask').value = d ? d.ask : '';
+    [0, 1, 2].forEach(function (i) {
+      $(p + '-t' + i).value = d ? d.rows[i][0] : '';
+      $(p + '-w' + i).value = d ? d.rows[i][1] : '';
+    });
+  }
+  function getTrio(p) {
+    return { ask: $(p + '-ask').value.trim(), rows: [0, 1, 2].map(function (i) { return [$(p + '-t' + i).value.trim(), $(p + '-w' + i).value.trim()]; }) };
+  }
+  // Nhóm để trống hết -> null (dùng phần có sẵn). Điền dở -> báo lỗi và đưa con trỏ tới ô còn thiếu.
+  function group(ids, name, value) {
+    var empty = ids.filter(function (id) { return !$(id).value.trim(); });
+    if (empty.length === ids.length) return null;
+    if (empty.length) throw { id: empty[0], msg: 'Nhóm "' + name + '" còn ô trống. Điền đủ, hoặc xóa trống cả nhóm.' };
+    if (value.rows && new Set(value.rows.map(function (r) { return TL.fold(r[0]); })).size < 3) throw { id: ids[1], msg: 'Nhóm "' + name + '" có hai lựa chọn giống nhau.' };
+    return value;
+  }
+  function trioIds(p) { return ['ask', 't0', 'w0', 't1', 'w1', 't2', 'w2'].map(function (k) { return p + '-' + k; }); }
+  var SPEAK = ['who', 'en', 'job', 'model', 'keys'];
+
+  function openPractice() {
+    var own = current().guide || {};
+    $('pr-goal').value = own.goal || '';
+    setTrio('pf', own.first);
+    setTrio('pm', own.main);
+    SPEAK.forEach(function (k) { $('ps-' + k).value = own.speak ? own.speak[k] : ''; });
+    TL.openDialog('dlg-practice');
+  }
+  $('btn-practice').addEventListener('click', openPractice);
+  $('form-practice').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var l = current(), own = {}, s = {};
+    SPEAK.forEach(function (k) { s[k] = $('ps-' + k).value.trim(); });
+    try {
+      own.first = group(trioIds('pf'), 'Vào việc', getTrio('pf'));
+      own.main = group(trioIds('pm'), 'Hiểu bài', getTrio('pm'));
+      own.speak = group(SPEAK.map(function (k) { return 'ps-' + k; }), 'Tự nói', s);
+      if (own.speak) {
+        // Chấm thử câu mẫu: câu của giảng viên mà còn trượt thì sinh viên không thể đạt
+        var turn = TL.speakTurn(s);
+        if (!turn.ideas.length) throw { id: 'ps-keys', msg: 'Ghi ít nhất một ý bắt buộc.' };
+        var miss = TL.gradeSentence(s.model, turn, [], []).ideas.filter(function (x) { return !x.ok; });
+        if (miss.length) throw { id: 'ps-keys', msg: 'Câu mẫu chưa có ý: ' + miss.map(function (m) { return m.label; }).join(', ') + '. Sửa câu mẫu hoặc ý bắt buộc.' };
+      }
+    } catch (err) {
+      if (!err.id) throw err;
+      TL.dialogError(this.parentNode, err.msg);
+      $(err.id).focus();
+      return;
+    }
+    own.goal = $('pr-goal').value.trim();
+    if (own.goal || own.first || own.main || own.speak) l.guide = own; else delete l.guide;
+    l.updated = TL.today();
+    this.parentNode.close();
+    saveAndDraw('Đã lưu phần luyện tập');
+  });
 
   function draw() {
     if (!current()) sel = (db.lessons[0] || {}).id;

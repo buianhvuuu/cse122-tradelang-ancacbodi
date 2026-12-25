@@ -437,26 +437,26 @@
     var text = d.turns.map(function (t) { return t.en; }).join(' ').toLowerCase();
     return TL.db.terms.filter(function (t) { return text.indexOf(t.en.toLowerCase()) >= 0; });
   };
-  // Câu nhiễu lấy từ lời người mua trong hội thoại khác cùng chủ đề, để phải đọc hiểu mới chọn được.
+  // Câu nhiễu lấy từ lời cùng vai (mua hoặc bán) trong hội thoại khác cùng chủ đề, để phải đọc hiểu mới chọn được.
   // Bỏ các câu chung chung (cảm ơn, đồng ý...) vì đặt ở đâu cũng có thể đúng.
   var GENERIC = /^(thank|yes|no|of course|great|perfect|agreed|hello|that (sounds|is)|i am sorry)\b/i;
-  function wrongLines(d, correct) {
+  function wrongLines(d, correct, role) {
     function lines(list) {
       var out = [];
       list.forEach(function (x) {
-        x.turns.forEach(function (t) { if (t.r === 'B' && t.en !== correct && !GENERIC.test(t.en) && out.indexOf(t.en) < 0) out.push(t.en); });
+        x.turns.forEach(function (t) { if (t.r === role && t.en !== correct && !GENERIC.test(t.en) && out.indexOf(t.en) < 0) out.push(t.en); });
       });
       return out;
     }
     var others = TL.db.dialogs.filter(function (x) { return x.id !== d.id; });
     return [lines(others.filter(function (x) { return x.topic === d.topic; })), lines([d]), lines(others)];
   }
-  // 3 lựa chọn cho một lượt của người mua (1 đúng + 2 sai). Câu sai soạn sẵn ở js/replies.js,
+  // 3 lựa chọn cho một lượt của người học (1 đúng + 2 sai). Câu sai soạn sẵn ở js/replies.js,
   // lượt nào chưa soạn thì lấy câu nhiễu ở trên. seed đổi thì đổi thứ tự (và câu nhiễu).
   TL.dialogChoices = function (d, turnIndex, seed) {
     var r = TL.rng(hash(d.id + turnIndex) + (seed || 0)), correct = d.turns[turnIndex].en;
     var picked = ((TL.WRONG_REPLIES || {})[correct] || []).map(function (x) { return x[0]; });
-    if (!picked.length) wrongLines(d, correct).forEach(function (group) {
+    if (!picked.length) wrongLines(d, correct, d.turns[turnIndex].r).forEach(function (group) {
       shuffle(group, r).forEach(function (x) { if (picked.length < 2 && picked.indexOf(x) < 0) picked.push(x); });
     });
     return shuffle(picked.concat([correct]), r);
@@ -467,7 +467,7 @@
     if (known) return known[1];
     var vi = '';
     TL.db.dialogs.forEach(function (x) { x.turns.forEach(function (t) { if (t.en === text) vi = t.vi; }); });
-    return (vi ? 'Câu này nghĩa là "' + vi + '" ' : '') + (turnIndex ? 'Nó không trả lời điều người bán vừa nói.' : 'Nó không hợp để mở đầu tình huống này.');
+    return (vi ? 'Câu này nghĩa là "' + vi + '" ' : '') + (turnIndex ? 'Nó không trả lời điều ' + (d.turns[turnIndex].r === 'B' ? 'người bán' : 'người mua') + ' vừa nói.' : 'Nó không hợp để mở đầu tình huống này.');
   };
 
   // ---------- Bài tập ----------

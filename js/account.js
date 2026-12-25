@@ -1,5 +1,5 @@
 /* ============================================================
-   account.js - Menu tài khoản ở góc trên bên phải: Hồ sơ cá nhân, Hướng dẫn sử dụng, Đăng xuất.
+   account.js - Menu tài khoản ở góc trên bên phải: Hồ sơ cá nhân, Hướng dẫn sử dụng, Đổi tài khoản, Đăng xuất.
    Nút mở menu viết sẵn trong HTML (<button class="who" data-act="account">), dùng chung cho 3 vai trò.
    File này dựng menu, hai hộp thoại và xử lý lưu hồ sơ. Đăng xuất do page.js lo (data-act="logout").
    Nạp sau page.js, trước file js của trang.
@@ -15,15 +15,15 @@
     var pass = TL.passScore();
     return {
       student: [
-        ['Học bài', 'Bấm "Học tiếp" là vào đúng bài đang dở. Làm đúng phần kiểm tra trong bài thì bài được tính là đã học.', 'lessons'],
+        ['Học bài', 'Bấm "Học tiếp" là vào đúng bài đang dở. Đi hết các bước trong bài thì bài được tính là đã học.', 'lessons'],
         ['Ôn từ bằng flashcard', 'Con số cạnh mục Flashcard là số thẻ cần ôn hôm nay. Từ nào hay quên sẽ quay lại sớm hơn.', 'flashcards'],
-        ['Luyện hội thoại', 'Chọn câu trả lời khách. Chọn sai sẽ được giải thích vì sao.', 'dialog'],
+        ['Luyện hội thoại', 'Đóng vai người mua hoặc người bán. Chọn sai sẽ được giải thích vì sao.', 'dialog'],
         ['Kiểm tra để lên level', 'Học hết bài của level rồi làm kiểm tra. Đạt từ ' + pass + '% thì level tiếp theo mở ra.', 'quiz'],
         ['Nộp bài tập', 'Bài giảng viên giao nằm ở đây. Mỗi bài chỉ nộp được một lần, nên xem lại trước khi nộp.', 'assignments']
       ],
       teacher: [
         ['Xem việc cần làm', 'Trang Tổng quan cho biết hôm nay có bài nào chờ chấm, sinh viên nào cần giúp.', 'overview'],
-        ['Soạn bài học', 'Viết bài theo chủ đề và level. Bài còn là bản nháp thì sinh viên chưa thấy, xuất bản rồi mới thấy.', 'theory'],
+        ['Soạn bài học', 'Viết văn bản mẫu, rồi bấm "Soạn phần luyện tập" để đặt tình huống và câu hỏi. Xuất bản rồi sinh viên mới thấy.', 'theory'],
         ['Thêm thuật ngữ và hội thoại', 'Từ bạn thêm sẽ có trong flashcard và bài kiểm tra của sinh viên.', 'glossary'],
         ['Giao và chấm bài tập', 'Tạo bài tập, giao cho lớp, rồi chấm điểm và gửi nhận xét. Con số cạnh menu là số bài chờ chấm.', 'assignments'],
         ['Xem lớp đang yếu chỗ nào', 'Từ hay sai, điểm theo chủ đề và danh sách sinh viên cần hỗ trợ.', 'analytics']
@@ -41,6 +41,7 @@
     '<div class="account-menu" id="account-menu" hidden>' +
       '<button type="button" data-open="profile"><span class="ico i-users" aria-hidden="true"></span>Hồ sơ cá nhân</button>' +
       '<button type="button" data-open="guide"><span class="ico i-lesson" aria-hidden="true"></span>Hướng dẫn sử dụng</button>' +
+      '<a href="' + root + 'login.html"><span class="ico i-swap" aria-hidden="true"></span>Đổi tài khoản</a>' +
       '<button type="button" data-act="logout"><span class="ico i-out" aria-hidden="true"></span>Đăng xuất</button>' +
     '</div>');
   var menu = btn.nextElementSibling;

@@ -47,8 +47,9 @@ h2 { font-size: 20px; font-weight: 700; }
 .who::after { content: ''; width: 7px; height: 7px; margin: -3px 6px 0 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .who:hover, .who[aria-expanded="true"] { background: rgba(16, 30, 33, .07); }
 .account-menu { position: absolute; top: calc(100% + 8px); right: 0; display: grid; width: 240px; padding: 8px; border-radius: 20px; background: var(--color-surface); box-shadow: 0 16px 44px rgba(16, 30, 33, .22); }
-.account-menu button { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--color-text); font: inherit; font-weight: 550; text-align: left; cursor: pointer; }
-.account-menu button:hover { background: rgba(16, 30, 33, .06); }
+.account-menu button, .account-menu a { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--color-text); font: inherit; font-weight: 550; text-align: left; cursor: pointer; }
+.account-menu a, .account-menu a:hover { text-decoration: none; }
+.account-menu button:hover, .account-menu a:hover { background: rgba(16, 30, 33, .06); }
 .modal h2:focus { outline: none; }
 .profile-facts { display: grid; gap: 8px; }
 .profile-facts div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; }

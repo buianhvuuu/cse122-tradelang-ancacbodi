@@ -5,7 +5,7 @@
    Trong thẻ <body> khai báo: data-area="teacher" (vai trò của trang)
    và data-root="../" (đường dẫn về thư mục pages/).
    File này chỉ:
-     1. Kiểm tra đăng nhập (sai vai trò thì chuyển trang; chưa đăng nhập thì dùng tài khoản mẫu)
+     1. Kiểm tra đăng nhập (sai vai trò thì chuyển trang; chưa đăng nhập thì về trang Đăng nhập)
      2. Điền tên giảng viên lên thanh trên, gắn nút mở menu và Đăng xuất
      3. Chạy 4 trạng thái: Đang tải / Rỗng / Lỗi / Thành công
    Xem riêng từng trạng thái bằng tham số trên địa chỉ trang:
@@ -14,7 +14,7 @@
 (function () {
   var TL = (window.TL = window.TL || {});
   var RETRY_WAIT = 400; // bấm Thử lại: hiện khung đang tải một nhịp để biết máy đang đọc lại (mili giây)
-  TL.DEMO_VIEW = true; // true: chưa đăng nhập vẫn xem được màn bằng tài khoản mẫu
+  TL.DEMO_VIEW = false; // true: chưa đăng nhập vẫn xem được màn bằng tài khoản mẫu
 
   // Tài khoản mẫu của một vai trò: ưu tiên 3 tài khoản ở trang Đăng nhập (có sẵn tiến độ),
   // bị khóa thì lấy tài khoản đầu tiên còn hoạt động
@@ -55,9 +55,8 @@
       location.replace(root + TL.home(user.role)); // đăng nhập vai trò khác: về trang của vai trò đó
       return null;
     }
-    // Chưa đăng nhập: Mốc 2 chỉ chấm giao diện, nên mở thẳng link nào cũng phải xem được.
-    // Dùng tạm tài khoản mẫu của đúng vai trò (không lưu phiên đăng nhập).
-    // Mốc 3 có đăng nhập thật thì đặt TL.DEMO_VIEW = false để quay lại chuyển về login.html.
+    // Chưa đăng nhập: về trang Đăng nhập, đăng nhập xong thì quay lại đúng trang này (?next=).
+    // Cần cho xem giao diện mà không đăng nhập thì đặt TL.DEMO_VIEW = true ở đầu file.
     var demo = TL.DEMO_VIEW ? demoUser(area) : null;
     if (demo) return demo;
     var file = location.pathname.split('/').pop();
@@ -257,8 +256,12 @@
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-close]');
     if (btn && btn.closest('dialog')) { btn.closest('dialog').close(); return; }
-    if (e.target.tagName === 'DIALOG') e.target.close();
+    if (e.target.tagName === 'DIALOG' && !e.target.hasAttribute('data-keep')) e.target.close();
   });
+  // Hộp thoại soạn dài gắn data-keep: lỡ bấm ra ngoài hay bấm Esc thì không mất chữ đang gõ, muốn thoát thì bấm Hủy
+  document.addEventListener('cancel', function (e) {
+    if (e.target.tagName === 'DIALOG' && e.target.hasAttribute('data-keep')) e.preventDefault();
+  }, true);
 
   // Đổi chữ và màu của một nhãn <span class="badge">
   TL.setBadge = function (el, text, kind) {

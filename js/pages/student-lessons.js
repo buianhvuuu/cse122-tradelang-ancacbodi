@@ -1,7 +1,7 @@
 /* Sinh viên: Bài học theo chủ đề và level. Khung trang ở pages/student/lessons.html */
 (function () {
   function lessonRow(l, title, status, kind) {
-    var li = TL.fromTemplate('tpl-lesson', { title: title, sub: '· ' + l.termIds.length + ' thuật ngữ' });
+    var li = TL.fromTemplate('tpl-lesson', { title: title, sub: TL.goalOf(l) || l.termIds.length + ' thuật ngữ' });
     li.querySelector('a').href = 'lesson.html?id=' + encodeURIComponent(l.id);
     TL.setBadge(li.querySelector('.badge'), status, kind);
     return li;

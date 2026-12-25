@@ -50,7 +50,7 @@
       // Người mới chưa làm gì thì chỉ đường, không chào như người cũ
       var p = TL.progress(user.id);
       if (!p.seen && !p.learned.length) {
-        document.getElementById('hello-sub').textContent = 'Bắt đầu từ bài đầu tiên bên dưới. Mỗi bài có 3 từ mới; học hết bài của một level thì làm bài kiểm tra để mở level sau.';
+        document.getElementById('hello-sub').textContent = 'Bắt đầu từ bài đầu tiên bên dưới. Học hết bài của một level thì làm bài kiểm tra để mở level sau.';
       }
 
       // Tàu chạy vào một lần mỗi phiên, các lần mở sau thì đậu sẵn
