@@ -112,7 +112,14 @@
     }));
   }
 
-  function start(list) { // list: danh sách mã từ cho trước (từ khó), không có thì lấy lượt ôn hôm nay
+  // Từ bài kiểm tra sang (flashcards.html?topic=...&level=...): chỉ ôn đúng các từ vừa sai, xong mời làm lại
+  var query = new URLSearchParams(location.search), quizTopic = query.get('topic'), quizLevel = Number(query.get('level')), quizReview = false;
+  function quizWrong() {
+    if (!TL.topic(quizTopic) || !(quizLevel >= 1 && quizLevel <= 3)) return [];
+    return TL.wrongToReview(user.id, quizTopic, quizLevel);
+  }
+
+  function start(list) { // list: danh sách mã từ cho trước (từ khó, từ sai khi kiểm tra), không có thì lấy lượt ôn hôm nay
     var q = Array.isArray(list) ? list : buildQueue();
     if (!q.length) return;
     run = { queue: q, total: q.length, flipped: false, c: [0, 0, 0, 0], typing: S.type === 'type', typed: '', ok: false, hint: false };
@@ -212,6 +219,10 @@
     var r = run || { c: [0, 0, 0, 0] }, sum = r.c[0] + r.c[1] + r.c[2] + r.c[3];
     var nd = nextDue(pool()), more = buildQueue().length;
     run = null;
+    var retry = $('retry');
+    retry.hidden = !quizReview || quizWrong().length > 0;
+    retry.href = 'quiz.html?topic=' + encodeURIComponent(quizTopic) + '&level=' + quizLevel;
+    $('again').className = 'btn' + (retry.hidden ? ' primary' : '');
     view('summary');
     $('fc-sub').textContent = sum ? 'Kết quả lượt học này' : 'Bạn chưa chấm thẻ nào';
     $('sum-grid').hidden = !sum;
@@ -236,6 +247,9 @@
       form.elements.topic.innerHTML = TL.topicOptions(S.topic, true);
       form.elements.level.innerHTML = TL.levelOptions(S.level, true);
       home();
+      var wrong = quizWrong();
+      quizReview = wrong.length > 0;
+      if (quizReview) start(wrong);
     }
   });
 

@@ -7,11 +7,18 @@
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/port.css">
+  <!-- Chờ đọc xong trang rồi mới vẽ, để chuyển trang không bị nháy khung trống -->
+  <link rel="expect" href="#page-end" blocking="render">
 </head>
 <body data-area="guest" data-root="">
   <main class="auth-wrap" id="main">
+    <svg class="port-far" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="currentColor" d="M0 200v-34h90v-22h120v30h70V60h-92v-9h92l34-37h8v37h140v9H330v114h96v-26h150v26h64v-14h130v14h50V84h-76v-8h76l28-30h7v30h116v8H868v90h110v-20h170v20h60V52h-98v-9h98l36-39h8v39h150v9h-140v122h178v26z"/></svg>
+    <div class="sea" aria-hidden="true"></div>
+    <div class="ship-slot sail" id="ship" aria-hidden="true"></div>
+    <div class="sea front" aria-hidden="true"></div>
     <div class="auth-card">
-      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
 
       <!-- Trạng thái 1: Đang tải -->
       <section data-state="loading" aria-label="Đang tải">
@@ -80,6 +87,8 @@
   <script src="../js/store.js"></script>
   <script src="../js/ui.js"></script>
   <script src="../js/page.js"></script>
+  <script src="../js/scene.js"></script>
   <script src="../js/pages/auth.js"></script>
+  <template id="page-end"></template>
 </body>
 </html>

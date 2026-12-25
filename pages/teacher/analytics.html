@@ -7,13 +7,15 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/theme.css">
   <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <!-- Chờ đọc xong trang rồi mới vẽ, để chuyển trang không bị nháy khung trống -->
+  <link rel="expect" href="#page-end" blocking="render">
 </head>
 <body data-area="teacher" data-root="../">
   <!-- Thanh trên: nút menu (mobile), logo, vai trò, người đang đăng nhập -->
   <header class="topbar">
     <button type="button" class="icon-btn menu-btn" data-act="menu" aria-label="Mở menu" aria-controls="sidebar"><span class="ico i-menu" aria-hidden="true"></span></button>
-    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true">T</span><span class="brand-name">TradeLang</span></a>
-    <span class="role-tag">GIẢNG VIÊN</span>
+    <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
     <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
       <div class="who">
@@ -38,7 +40,6 @@
     <div class="scrim" data-act="menu"></div>
 
     <main class="content" id="main">
-      <nav class="crumb" aria-label="Đường dẫn">Giảng viên &nbsp;/&nbsp; Phân tích lớp</nav>
       <p class="notice warn" id="persist-warn" hidden>Trình duyệt đang chặn lưu dữ liệu. Các thay đổi sẽ mất khi bạn tải lại trang.</p>
 
       <header class="page-head">
@@ -91,7 +92,7 @@
           <article class="card stat">
             <h2 class="label">Sinh viên cần hỗ trợ</h2>
             <p class="value is-warning" id="st-help">0</p>
-            <p class="sub">Trung bình dưới 60% hoặc quá hạn từ 2 bài, trên <span id="st-students">0</span> sinh viên</p>
+            <p class="sub">Điểm yếu, quá hạn, nghỉ học hoặc điểm bất thường, trên <span id="st-students">0</span> sinh viên</p>
           </article>
         </section>
 
@@ -119,7 +120,7 @@
             <div class="table-wrap">
               <table class="t t-cards">
                 <thead>
-                  <tr><th scope="col">Sinh viên</th><th scope="col">Trung bình</th><th scope="col">Bài chưa nộp</th><th scope="col">Học lần cuối</th></tr>
+                  <tr><th scope="col">Sinh viên</th><th scope="col">Kiểm tra</th><th scope="col">Bài tập</th><th scope="col">Vì sao</th><th scope="col">Học lần cuối</th></tr>
                 </thead>
                 <tbody id="help-body"></tbody>
               </table>
@@ -141,6 +142,14 @@
   <dialog class="modal" id="dlg-student" aria-labelledby="h-dlg-student">
     <h2 id="h-dlg-student"></h2>
     <p class="muted" id="ds-sub"></p>
+    <p class="notice warn mt-s" id="ds-why" hidden></p>
+    <dl class="facts mt-s">
+      <div><dt>Bài đã học</dt><dd id="ds-learned"></dd></div>
+      <div><dt>Bài tập</dt><dd id="ds-work"></dd></div>
+      <div><dt>Kiểm tra, lượt cao nhất</dt><dd id="ds-quiz"></dd></div>
+      <div><dt>Kiểm tra, lượt đầu</dt><dd id="ds-first"></dd></div>
+      <div><dt>Số lượt kiểm tra</dt><dd id="ds-tries"></dd></div>
+    </dl>
     <ul class="plain-list" id="ds-list"></ul>
     <div class="modal-actions"><button type="button" class="btn" data-close>Đóng</button></div>
   </dialog>
@@ -164,8 +173,9 @@
   <template id="tpl-help">
     <tr>
       <td data-label="Sinh viên"><button type="button" class="link" data-student data-f="name"></button></td>
-      <td data-label="Trung bình"><strong data-f="mastery"></strong></td>
-      <td data-label="Bài chưa nộp" data-f="missing"></td>
+      <td data-label="Kiểm tra"><strong data-f="quiz"></strong></td>
+      <td data-label="Bài tập"><strong data-f="work"></strong></td>
+      <td data-label="Vì sao" data-f="why"></td>
       <td data-label="Học lần cuối" data-f="last"></td>
     </tr>
   </template>
@@ -177,5 +187,6 @@
   <script src="../../js/page.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/pages/teacher-analytics.js"></script>
+  <template id="page-end"></template>
 </body>
 </html>

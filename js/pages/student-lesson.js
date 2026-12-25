@@ -1,4 +1,5 @@
-/* Sinh viên: đọc một bài học (lesson.html?id=...). Văn bản mẫu có chú thích thuật ngữ. */
+/* Sinh viên: học một bài (lesson.html?id=...). Bài có nội dung trong js/guides.js thì học theo 5 bước,
+   bài khác đọc văn bản mẫu có chú thích thuật ngữ. */
 (function () {
   var id = new URLSearchParams(location.search).get('id');
   function current() { var l = TL.lesson(id); return l && l.published ? l : null; }
@@ -48,23 +49,88 @@
       }
       document.getElementById('go-quiz').className = 'btn' + (sameLevel ? '' : ' primary');
 
-      // Nút đánh dấu đã học / bỏ đánh dấu
+      // Đã học: phải trả lời đúng phần Kiểm tra nhanh. Bấm lại khi đã học thì bỏ đánh dấu
       var mark = document.getElementById('mark');
       function drawMark() {
         var done = p.learned.indexOf(l.id) >= 0;
-        mark.textContent = done ? '✓ Đã học (bấm để bỏ)' : 'Đánh dấu đã học';
+        mark.textContent = done ? '✓ Đã học (bấm để bỏ)' : 'Kiểm tra nhanh để hoàn thành';
         mark.className = 'btn' + (done ? '' : ' primary');
         mark.setAttribute('aria-pressed', done);
       }
-      mark.onclick = function () {
+      function setLearned(on) {
         var i = p.learned.indexOf(l.id);
-        if (i >= 0) p.learned.splice(i, 1); else p.learned.push(l.id);
+        if (on && i < 0) p.learned.push(l.id);
+        if (!on && i >= 0) p.learned.splice(i, 1);
         TL.markSeen(user.id);
         TL.save();
         drawMark();
-        TL.toast(i >= 0 ? 'Đã bỏ đánh dấu' : 'Đã đánh dấu đã học', 'ok');
+        TL.toast(on ? 'Đã học xong bài' : 'Đã bỏ đánh dấu', 'ok');
+      }
+      mark.onclick = function () {
+        if (p.learned.indexOf(l.id) >= 0) setLearned(false);
+        else if (!terms.length) setLearned(true); // bài chưa gắn từ nào thì không có gì để hỏi
+        else openCheck();
       };
       drawMark();
+
+      // ---------- Kiểm tra nhanh ----------
+      var check = document.getElementById('self-check'), checkMsg = document.getElementById('check-msg'), qs = [], opened = [];
+      function showCheck(on) {
+        check.hidden = !on;
+        // Đang trả lời thì không nhìn được bài. Đóng lại thì trả về đúng những khối đang mở lúc trước
+        if (on) opened = ['guide', 'reading', 'after', 'mark'].filter(function (x) { return !document.getElementById(x).hidden; });
+        opened.forEach(function (x) { document.getElementById(x).hidden = on; });
+      }
+      function openCheck() {
+        var r = TL.rng(TL.newSeed());
+        qs = l.termIds.map(TL.term).filter(Boolean).map(function (t, i) { return TL.termQuestion(t, i % 2 ? 'en' : 'vi', r); });
+        TL.fillList(document.getElementById('check-list'), qs.map(function (q, i) {
+          var box = TL.fromTemplate('tpl-check-q', { text: (i + 1) + '. ' + q.text });
+          TL.fillList(box.querySelector('[data-opts]'), q.options.map(function (o, k) {
+            var label = TL.fromTemplate('tpl-check-opt', { text: o }), radio = label.querySelector('input');
+            radio.name = 'c' + i;
+            radio.value = k;
+            return label;
+          }));
+          return box;
+        }));
+        checkMsg.hidden = true;
+        showCheck(true);
+        document.getElementById('h-check').focus();
+      }
+      document.getElementById('check-back').onclick = function () { showCheck(false); mark.focus(); };
+      check.onsubmit = function (e) {
+        e.preventDefault();
+        var picked = qs.map(function (q, i) { var x = check.querySelector('[name=c' + i + ']:checked'); return x ? Number(x.value) : -1; });
+        checkMsg.hidden = false;
+        if (picked.indexOf(-1) >= 0) { checkMsg.className = 'notice warn'; checkMsg.textContent = 'Bạn còn câu chưa trả lời.'; return; }
+        var wrong = qs.filter(function (q, i) { return picked[i] !== q.answer; });
+        if (!wrong.length) { showCheck(false); setLearned(true); return; }
+        // Không chỉ câu nào sai ngay tại đây, để người học quay lại bài tìm chứ không bấm dò
+        wrong.forEach(function (q) { TL.fc.fail(user.id, q.term); });
+        TL.save();
+        showCheck(false);
+        TL.toast('Sai ' + wrong.length + '/' + qs.length + ' câu. Đọc lại bài rồi thử lại, từ sai đã vào flashcard.', 'bad');
+        mark.focus();
+      };
+
+      // Bài 5 bước: giấu văn bản và nghĩa cho tới khi học xong, để người học tự đoán
+      var guide = TL.guideOf(l);
+      function showReading(on) {
+        document.getElementById('reading').hidden = !on;
+        document.getElementById('after').hidden = !on;
+      }
+      document.getElementById('guide').hidden = !guide;
+      showReading(!guide);
+      if (guide) TL.startGuide(l, guide, function (missed) {
+        if (p.learned.indexOf(l.id) < 0) p.learned.push(l.id);
+        missed.map(TL.termByEn).forEach(function (t) { if (t) TL.fc.fail(user.id, t.id); }); // từ quên thì ôn lại hôm nay
+        TL.markSeen(user.id);
+        TL.save();
+        drawMark();
+        showReading(true);
+        TL.toast('Đã học xong bài', 'ok');
+      });
     }
   });
 })();

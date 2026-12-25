@@ -160,7 +160,7 @@
   }
 
   function open() {
-    if (!TL.me || document.querySelector('dialog[open], .modal-back')) return; // đang có hộp thoại khác
+    if (!TL.me || TL.busyExam || document.querySelector('dialog[open], .modal-back')) return; // đang có hộp thoại khác
     if (!box) build();
     input.value = '';
     box.showModal();

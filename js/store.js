@@ -21,6 +21,8 @@
         if (!parsed || parsed.v !== 1) throw new Error('Dữ liệu cũ không dùng được');
         TL.db = parsed;
         lastRaw = raw;
+        TL.refreshTexts(TL.db.lessons);
+        TL.refreshContent(TL.db);
       } else {
         TL.db = TL.buildSeed();
         TL.save();
@@ -188,6 +190,7 @@
 
   // ---------- Tiến độ của một sinh viên ----------
   // terms[id] = [số lần đúng, số lần sai, lần gần nhất đúng (1) / sai (0)], talk[id] = [đúng, sai] của hội thoại,
+  // tries[level] = các lượt kiểm tra, xem TL.startTry.
   // kept = các level đã qua được giữ lại khi quản trị viên tăng điểm đạt, unknown = từ sinh viên tự bỏ đánh dấu
   TL.progress = function (uid) {
     var all = TL.db.progress;
@@ -196,12 +199,13 @@
     if (!p.talk) p.talk = {};
     if (!p.kept) p.kept = {};
     if (!p.unknown) p.unknown = [];
+    if (!p.tries) p.tries = {};
     return p;
   };
   function drop(list, x) { var i = list.indexOf(x); if (i >= 0) list.splice(i, 1); }
   TL.markSeen = function (uid) { TL.progress(uid).seen = TL.today(); };
 
-  TL.passScore = function () { return Number(TL.db.settings.passScore) || 50; };
+  TL.passScore = function () { return Number(TL.db.settings.passScore) || 70; };
   TL.quizKey = function (topic, level) { return topic + '-' + level; };
   TL.levelPassed = function (uid, topic, level) {
     var p = TL.progress(uid), key = TL.quizKey(topic, level), s = p.quiz[key];
@@ -230,7 +234,11 @@
     while (lv < 3 && TL.levelPassed(uid, topic, lv)) lv++;
     return lv;
   };
-  TL.topicDone = function (uid, topic) { return TL.levelPassed(uid, topic, 3); };
+  // Hoàn thành chủ đề = qua bài kiểm tra của level 3 VÀ đã học hết bài
+  TL.topicDone = function (uid, topic) {
+    var total = TL.lessonsOf(topic).length;
+    return TL.levelPassed(uid, topic, 3) && TL.learnedIn(uid, topic).length === total;
+  };
   TL.lessonsOf = function (topic, level, includeDraft) {
     return TL.db.lessons.filter(function (l) {
       return l.topic === topic && (level == null || l.level === level) && (includeDraft || l.published);
@@ -254,13 +262,13 @@
     if (!total) return TL.topicDone(uid, topic) ? 100 : 0;
     return Math.round(TL.learnedIn(uid, topic).length / total * 100);
   };
-  // Từ đã thuộc = tự đánh dấu, hoặc lần kiểm tra gần nhất trả lời đúng, hoặc flashcard đã nhớ.
+  // Từ đã thuộc = tự đánh dấu, hoặc đúng từ 2 lần và lần gần nhất đúng (đúng 1 lần có thể do đoán), hoặc flashcard đã nhớ.
   // Chỉ đọc bài thì chưa tính là thuộc.
   TL.knownTermIds = function (uid) {
     var p = TL.progress(uid), cards = p.cards || {};
     return TL.db.terms.filter(function (t) {
       if (p.unknown.indexOf(t.id) >= 0) return false;
-      return p.known.indexOf(t.id) >= 0 || (p.terms[t.id] && p.terms[t.id][2] === 1) || (cards[t.id] && cards[t.id].reps > 0);
+      return p.known.indexOf(t.id) >= 0 || (p.terms[t.id] && p.terms[t.id][2] === 1 && p.terms[t.id][0] >= 2) || (cards[t.id] && cards[t.id].reps > 0);
     }).map(function (t) { return t.id; });
   };
   TL.setKnown = function (uid, termId, known) {
@@ -284,6 +292,59 @@
     var p = TL.progress(uid), t = p.talk[dialogId] || [0, 0];
     p.talk[dialogId] = [t[0] + (right ? 1 : 0), t[1] + (right ? 0 : 1)];
     TL.markSeen(uid);
+  };
+
+  // ---------- Lượt làm bài kiểm tra ----------
+  // tries['pay-1'] = { n: số lượt đã làm, quit: số lượt bỏ dở, open: lượt đang làm chưa nộp,
+  //   first: điểm lượt nộp đầu tiên, at: lúc nộp gần nhất, wrong: từ sai phải ôn trước khi làm lại }
+  TL.tryOf = function (uid, topic, level) {
+    var all = TL.progress(uid).tries, key = TL.quizKey(topic, level);
+    return all[key] = all[key] || { n: 0, quit: 0, open: false, at: 0, wrong: [] };
+  };
+  // Tính là một lượt từ câu trả lời đầu tiên. Lượt trước chưa nộp mà đã làm lượt mới (tải lại trang, đóng tab) là bỏ dở.
+  TL.startTry = function (uid, topic, level) {
+    var t = TL.tryOf(uid, topic, level);
+    if (t.open) t.quit++;
+    t.n++;
+    t.open = true;
+    TL.markSeen(uid);
+    TL.save();
+  };
+  // right = { mã từ: true/false }, câu bỏ trống tính là sai
+  TL.finishTry = function (uid, topic, level, pct, right) {
+    var p = TL.progress(uid), t = TL.tryOf(uid, topic, level), key = TL.quizKey(topic, level);
+    p.quiz[key] = Math.max(p.quiz[key] || 0, pct); // giữ điểm cao nhất
+    if (t.first === undefined) t.first = pct;
+    TL.recordTerms(uid, right);
+    t.open = false;
+    t.at = Date.now();
+    t.wrong = pct >= TL.passScore() ? [] : Object.keys(right).filter(function (id) { return !right[id]; });
+    TL.save();
+  };
+  // Từ sai ở lượt trước mà chưa nhớ lại được bằng flashcard kể từ lúc nộp
+  TL.wrongToReview = function (uid, topic, level) {
+    var t = TL.tryOf(uid, topic, level), cards = TL.fc.store(uid);
+    return t.wrong.filter(function (id) { return TL.term(id) && !(cards[id] && cards[id].last > t.at && cards[id].reps > 0); });
+  };
+  // Vì sao chưa làm được bài kiểm tra này: null = làm được
+  TL.quizGate = function (uid, topic, level) {
+    if (level > TL.unlockedLevel(uid, topic)) return {
+      title: 'Level này đang khóa', text: 'Đạt từ ' + TL.passScore() + '% bài kiểm tra Level ' + (level - 1) + ' để mở.',
+      href: 'quiz.html?topic=' + encodeURIComponent(topic) + '&level=' + (level - 1), cta: 'Tới bài kiểm tra Level ' + (level - 1)
+    };
+    if (TL.levelPassed(uid, topic, level)) return null; // đã qua rồi thì làm lại lúc nào cũng được
+    var learned = TL.progress(uid).learned;
+    var left = TL.lessonsOf(topic, level).filter(function (l) { return learned.indexOf(l.id) < 0; });
+    if (left.length) return {
+      title: 'Học bài trước đã', text: 'Bạn còn ' + left.length + ' bài chưa học ở level này: ' + left.map(function (l) { return l.title; }).join(', ') + '.',
+      href: 'lesson.html?id=' + encodeURIComponent(left[0].id), cta: 'Học: ' + left[0].title
+    };
+    var wrong = TL.wrongToReview(uid, topic, level);
+    if (wrong.length) return {
+      title: 'Ôn từ sai rồi làm lại', text: 'Lượt trước bạn sai ' + wrong.length + ' từ: ' + wrong.map(function (id) { return TL.term(id).en; }).join(', ') + '. Ôn hết bằng flashcard thì làm lại được.',
+      href: 'flashcards.html?topic=' + encodeURIComponent(topic) + '&level=' + level, cta: 'Ôn ' + wrong.length + ' từ này'
+    };
+    return null;
   };
 
   // Bài học tiếp theo nên học: bài chưa học đầu tiên ở level đã mở
@@ -338,23 +399,37 @@
     return list;
   }
   TL.newSeed = function () { return Math.floor(Math.random() * 4294967296); };
-  // seed khác nhau thì câu hỏi, đáp án nhiễu và thứ tự đều khác. Không truyền seed: luôn ra cùng một đề.
+  // Các từ gần nghĩa: không dùng làm đáp án nhiễu của nhau, vì chọn cái nào cũng có lý
+  var NEAR = [['bank-transfer', 'wire-transfer', 'remittance', 'payment'], ['quotation', 'offer', 'firm-offer', 'price-list'],
+    ['deal', 'contract', 'agree', 'negotiate', 'compromise'], ['greeting', 'regards'], ['lead-time', 'delivery-date'],
+    ['deadline', 'due-date', 'delivery-date'], ['amount', 'balance'], ['formal', 'courtesy'], ['clause', 'condition', 'delivery-terms', 'payment-term']];
+  function near(a, b) { return NEAR.some(function (g) { return g.indexOf(a.id) >= 0 && g.indexOf(b.id) >= 0; }); }
+  // Một câu hỏi 4 đáp án về từ t. field = 'vi': hỏi nghĩa, 'en': hỏi từ tiếng Anh.
+  // Đáp án nhiễu lấy từ gần nhất trước: cùng chủ đề và từ loại, rồi cùng chủ đề, rồi từ khác.
+  TL.termQuestion = function (t, field, r) {
+    var seen = {}, wrong = [];
+    seen[t[field]] = 1;
+    function far(x) { return (x.topic === t.topic ? 0 : 2) + (x.pos === t.pos ? 0 : 1); }
+    shuffle(TL.db.terms.filter(function (x) { return !near(x, t); }), r).sort(function (a, b) { return far(a) - far(b); }).forEach(function (x) {
+      if (wrong.length < 3 && !seen[x[field]]) { seen[x[field]] = 1; wrong.push(x[field]); }
+    });
+    var opts = shuffle(wrong.concat([t[field]]), r);
+    return { term: t.id, text: field === 'vi' ? 'Từ "' + t.en + '" nghĩa là gì?' : '"' + t.vi + '" trong tiếng Anh là gì?', options: opts, answer: opts.indexOf(t[field]) };
+  };
+  // Đề = mọi từ của level + 4 từ của các level trước (để không quên). Mỗi từ chỉ hỏi một lần,
+  // vì hỏi cả hai chiều thì câu này lộ đáp án của câu kia. Nửa đề hỏi nghĩa, nửa đề hỏi từ tiếng Anh.
+  // seed khác nhau thì đề khác nhau. Không truyền seed: luôn ra cùng một đề.
+  var REVIEW = 4;
   TL.quizQuestions = function (topic, level, seed) {
-    var pool = TL.db.terms.filter(function (t) { return t.topic === topic && t.level === level; });
     var r = TL.rng(seed === undefined ? hash(topic + level) : seed);
-    function make(t, field, text) {
-      var seen = {}, wrong = [];
-      seen[t[field]] = 1;
-      shuffle(TL.db.terms.slice(), r).forEach(function (x) {
-        if (wrong.length < 3 && !seen[x[field]]) { seen[x[field]] = 1; wrong.push(x[field]); }
-      });
-      var opts = shuffle(wrong.concat([t[field]]), r);
-      return { term: t.id, text: text, options: opts, answer: opts.indexOf(t[field]) };
-    }
-    var qs = pool.map(function (t) { return make(t, 'vi', 'Từ "' + t.en + '" nghĩa là gì?'); });
-    var reverse = seed === undefined ? pool : shuffle(pool.slice(), r);
-    reverse.slice(0, 4).forEach(function (t) { qs.push(make(t, 'en', '"' + t.vi + '" trong tiếng Anh là gì?')); });
-    return seed === undefined ? qs : shuffle(qs, r);
+    var mine = TL.db.terms.filter(function (t) { return t.topic === topic && t.level === level; });
+    if (!mine.length) return [];
+    var old = shuffle(TL.db.terms.filter(function (t) { return t.topic === topic && t.level < level; }), r).slice(0, REVIEW);
+    return shuffle(mine.concat(old), r).map(function (t, i) { return TL.termQuestion(t, i % 2 ? 'en' : 'vi', r); });
+  };
+  // Thứ tự hiện đáp án riêng cho từng sinh viên: trả về mảng số thứ tự gốc
+  TL.optionOrder = function (uid, a, q) {
+    return shuffle(q.options.map(function (o, i) { return i; }), TL.rng(hash(uid + a.id + q.id)));
   };
 
   // ---------- Hội thoại ----------
@@ -376,13 +451,23 @@
     var others = TL.db.dialogs.filter(function (x) { return x.id !== d.id; });
     return [lines(others.filter(function (x) { return x.topic === d.topic; })), lines([d]), lines(others)];
   }
-  // 3 lựa chọn cho một lượt của người mua (1 đúng + 2 sai). seed đổi thì đổi câu nhiễu và thứ tự.
+  // 3 lựa chọn cho một lượt của người mua (1 đúng + 2 sai). Câu sai soạn sẵn ở js/replies.js,
+  // lượt nào chưa soạn thì lấy câu nhiễu ở trên. seed đổi thì đổi thứ tự (và câu nhiễu).
   TL.dialogChoices = function (d, turnIndex, seed) {
-    var r = TL.rng(hash(d.id + turnIndex) + (seed || 0)), correct = d.turns[turnIndex].en, picked = [];
-    wrongLines(d, correct).forEach(function (group) {
+    var r = TL.rng(hash(d.id + turnIndex) + (seed || 0)), correct = d.turns[turnIndex].en;
+    var picked = ((TL.WRONG_REPLIES || {})[correct] || []).map(function (x) { return x[0]; });
+    if (!picked.length) wrongLines(d, correct).forEach(function (group) {
       shuffle(group, r).forEach(function (x) { if (picked.length < 2 && picked.indexOf(x) < 0) picked.push(x); });
     });
     return shuffle(picked.concat([correct]), r);
+  };
+  // Vì sao câu vừa chọn chưa hợp. Câu nhiễu lấy từ hội thoại khác thì cho biết nghĩa của nó.
+  TL.whyWrongReply = function (d, turnIndex, text) {
+    var known = ((TL.WRONG_REPLIES || {})[d.turns[turnIndex].en] || []).filter(function (x) { return x[0] === text; })[0];
+    if (known) return known[1];
+    var vi = '';
+    TL.db.dialogs.forEach(function (x) { x.turns.forEach(function (t) { if (t.en === text) vi = t.vi; }); });
+    return (vi ? 'Câu này nghĩa là "' + vi + '" ' : '') + (turnIndex ? 'Nó không trả lời điều người bán vừa nói.' : 'Nó không hợp để mở đầu tình huống này.');
   };
 
   // ---------- Bài tập ----------
@@ -394,12 +479,15 @@
     }
     return null;
   };
+  // Câu điền từ: bỏ qua hoa thường, dấu câu, dấu gạch nối và mạo từ đứng đầu ("a contract." = "contract")
+  function plain(s) { return String(s).toLowerCase().replace(/[-_]+/g, ' ').replace(/[^a-z0-9\/ ]+/g, '').replace(/\s+/g, ' ').trim().replace(/^(an?|the) /, ''); }
+  TL.sameAnswer = function (typed, answer) { return plain(typed || '') !== '' && plain(typed) === plain(answer); };
   TL.autoScore = function (a, answers) {
     var sum = 0;
     a.questions.forEach(function (q) {
       var v = answers[q.id];
       if (q.kind === 'mcq' && v !== undefined && Number(v) === Number(q.answer)) sum += Number(q.points) || 0;
-      if (q.kind === 'fill' && v && String(v).trim().toLowerCase() === String(q.answer).trim().toLowerCase()) sum += Number(q.points) || 0;
+      if (q.kind === 'fill' && TL.sameAnswer(v, q.answer)) sum += Number(q.points) || 0;
     });
     return sum;
   };
@@ -410,10 +498,12 @@
     return TL.progress(uid).work[a.id] ? 'draft' : 'todo';
   };
   // Bài tập còn phải nộp: đang giao, level đã mở, chưa nộp. Hạn gần nhất lên đầu.
+  // Chủ đề chưa học bài nào thì chỉ nhắc khi hạn còn từ 7 ngày trở xuống, để người mới không thấy cả đống việc.
   TL.todoWork = function (uid) {
+    var soon = new Date(Date.parse(TL.today()) + 7 * 86400000).toISOString().slice(0, 10);
     return TL.db.assignments.filter(function (a) {
       var ws = TL.workStatus(uid, a);
-      return a.published && a.level <= TL.unlockedLevel(uid, a.topic) && (ws === 'todo' || ws === 'draft');
+      return a.published && a.level <= TL.unlockedLevel(uid, a.topic) && (a.due <= soon || TL.learnedIn(uid, a.topic).length > 0) && (ws === 'todo' || ws === 'draft');
     }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
   };
   TL.submitWork = function (uid, a, answers) {
@@ -589,4 +679,11 @@
     }).length;
   };
 
+  // Dữ liệu lưu từ bản cũ còn dùng mức đạt mặc định 50%: đổi sang 70% một lần, level đã qua giữ nguyên.
+  // Quản trị viên đã tự chọn mức khác 50 thì không đụng tới.
+  if (TL.db.rules !== 2) {
+    if (TL.passScore() === 50) TL.setPassScore(70);
+    TL.db.rules = 2;
+    TL.save();
+  }
 })();

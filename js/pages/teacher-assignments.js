@@ -170,7 +170,7 @@
         var text = v === undefined || v === '' ? '(bỏ trống)' : v;
         if (q.kind !== 'manual') { // ghi luôn đúng/sai và đáp án để khỏi phải kéo lên xem đề
           var right = q.kind === 'mcq' ? q.options[q.answer] : q.answer;
-          var ok = String(text).trim().toLowerCase() === String(right).trim().toLowerCase();
+          var ok = q.kind === 'mcq' ? text === right : TL.sameAnswer(text, right);
           text += ok ? '  ✓ đúng' : '  ✗ sai (đáp án: ' + right + ')';
         }
         return TL.fromTemplate('tpl-answer', { label: 'Câu ' + (i + 1) + ' (' + q.points + ' điểm):', value: text });
