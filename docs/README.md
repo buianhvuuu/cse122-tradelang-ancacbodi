@@ -54,6 +54,7 @@ js/replies.js  câu trả lời sai trong trang Hội thoại (cả vai mua và 
 js/grade.js    chấm câu tự viết trong bài 5 bước: dò ý, bắt lỗi chính tả
 js/api.js      mock API: tải và lưu dữ liệu, hiện cất trong localStorage (xem docs/api.md)
 js/store.js    bản dữ liệu trang đang dùng + các hàm tính (mở level, điểm, tiến độ)
+js/csv.js      đọc, ghi file CSV (nhập thuật ngữ, xuất bảng điểm)
 js/report.js   tính số liệu cả lớp cho trang Tổng quan và Phân tích lớp của giảng viên
 js/ui.js       hàm dùng chung (hộp xác nhận, thông báo, phân trang, phiên âm)
 js/page.js     kiểm tra đăng nhập, menu, 4 trạng thái (mọi trang đều dùng)
@@ -76,6 +77,9 @@ js/pages/*.js  mỗi trang một file, tên khớp tên trang
 ## Luồng chính nên thử
 - Sinh viên: Tổng quan -> Bài học -> đi hết các bước của bài -> Kiểm tra từ vựng (đạt từ 70% thì mở level sau) -> Hội thoại (vai mua rồi đổi sang vai bán) -> Bài tập (tự lưu nháp, nộp).
 - Giảng viên: Glossary & hội thoại (thêm / sửa / xóa) -> Quản lý lý thuyết (chú thích thuật ngữ, Soạn phần luyện tập) -> Soạn & chấm bài tập (sinh viên vừa nộp sẽ hiện trong danh sách chấm; lưu điểm xong tự mở bài chờ kế tiếp).
+- Lớp học: quản trị viên xếp sinh viên vào lớp. Giảng viên chọn lớp ở đầu trang, số liệu và danh sách bài nộp đổi theo. Mọi giảng viên xem được mọi lớp, vì gán lớp cho từng người thì giảng viên mới vào sẽ thấy trang trống
+- Hai bài tự luận giống hệt nhau (không kể hoa thường, dấu câu) thì lúc chấm có cảnh báo. Web không tự trừ điểm, và không bắt được bài đã sửa vài chữ
+- Lời khen: mỗi loại một lần một ngày cho một sinh viên, để lời khen còn giá trị
 - Tài khoản bị khóa hoặc đổi vai trò khi đang mở trang thì bị đưa ra ngay, trang Đăng nhập báo lý do. Web chưa có server nên chỉ có tác dụng trong cùng trình duyệt. Không khóa hay hạ quyền được quản trị viên cuối cùng đang hoạt động.
 - Quản trị viên: Người dùng (tìm, lọc, chọn nhiều người để duyệt hoặc khóa, đặt lại mật khẩu, xem nhật ký thao tác) -> Cấu hình hệ thống (đổi điểm qua level, đóng đăng ký).
 

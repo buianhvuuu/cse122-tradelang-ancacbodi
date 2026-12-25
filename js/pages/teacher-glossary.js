@@ -288,6 +288,7 @@
     if (b && b.dataset.tab !== S.tab) leave(function () { switchTab(b.dataset.tab); });
   });
   $('btn-add').addEventListener('click', function () { leave(startNew); });
+  document.addEventListener('terms-imported', function () { TL.showState('success'); drawTabs(); drawTable(); }); // js/pages/glossary-import.js
   TL.warnUnsaved(function () { return dirty; });
   document.querySelector('[data-empty-add]').addEventListener('click', function () {
     TL.showState('success'); S.tab = 'terms'; drawAll(); startNew();

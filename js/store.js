@@ -541,10 +541,55 @@
     return s; // trang làm bài gọi TL.commit để lưu
   };
   TL.isPending = function (s) { return s.score === null || s.score === undefined; };
-  TL.pendingCount = function (aid) { // không truyền aid: đếm cả lớp
-    return TL.db.submissions.filter(function (s) { return TL.isPending(s) && (!aid || s.assignmentId === aid); }).length;
+  TL.pendingCount = function (aid) { // không truyền aid: đếm mọi bài tập
+    return TL.db.submissions.filter(function (s) { return TL.isPending(s) && TL.inClass(s.userId) && (!aid || s.assignmentId === aid); }).length;
   };
-  TL.students = function () { return TL.db.users.filter(function (u) { return u.role === 'student'; }); };
+  // ---------- Lớp học ----------
+  // Lớp là một chữ ghi ở từng sinh viên (user.group), quản trị viên xếp ở trang Người dùng.
+  // Giảng viên chọn lớp ở đầu trang; danh sách sinh viên, bài nộp, số liệu đều chỉ tính lớp đó. '' = tất cả, '-' = chưa xếp lớp.
+  TL.classNames = function () {
+    var seen = {};
+    TL.db.users.forEach(function (u) { if (u.role === 'student' && u.group) seen[u.group] = 1; });
+    return Object.keys(seen).sort(function (a, b) { return a.localeCompare(b, 'vi', { numeric: true }); });
+  };
+  TL.noClass = function () { return TL.db.users.filter(function (u) { return u.role === 'student' && !u.group; }).length; };
+  TL.classPicked = function () {
+    if (!TL.me || TL.me.role !== 'teacher') return '';
+    var c = '';
+    try { c = window.sessionStorage.getItem('tradelang.class') || ''; } catch (e) { /* bỏ qua */ }
+    return TL.classNames().indexOf(c) >= 0 || (c === '-' && TL.noClass()) ? c : ''; // lớp vừa bị xóa hết sinh viên: về tất cả
+  };
+  TL.pickClass = function (c) { try { window.sessionStorage.setItem('tradelang.class', c); } catch (e) { /* bỏ qua */ } };
+  TL.inClass = function (uid) {
+    var c = TL.classPicked(), u = c && TL.user(uid);
+    return !c || (!!u && (u.group || '-') === c);
+  };
+  TL.students = function () {
+    var c = TL.classPicked();
+    return TL.db.users.filter(function (u) { return u.role === 'student' && (!c || (u.group || '-') === c); });
+  };
+
+  // ---------- Lời khen của giảng viên ----------
+  TL.BADGES = ['Chăm chỉ', 'Tiến bộ', 'Hội thoại tốt', 'Điểm cao'];
+  TL.kudosOf = function (uid) { return TL.db.kudos.filter(function (k) { return k.to === uid; }); };
+  // Trả về câu báo lỗi, '' là được. Gọi xong thì lưu bằng TL.commit.
+  TL.giveKudos = function (from, uid, badge, note) {
+    if (TL.BADGES.indexOf(badge) < 0) return 'Chọn một lời khen.';
+    var again = TL.kudosOf(uid).some(function (k) { return k.from === from.id && k.badge === badge && k.at.slice(0, 10) === TL.today(); });
+    if (again) return 'Hôm nay bạn đã khen "' + badge + '" cho sinh viên này rồi.';
+    TL.db.kudos.unshift({ id: TL.nextId('k-'), from: from.id, by: from.name, to: uid, badge: badge, note: note, at: TL.nowIso(), seen: false });
+    return '';
+  };
+
+  // Ai nộp câu tự luận giống hệt (không kể hoa thường, dấu câu). Câu quá ngắn hoặc quá nhiều người trùng thì không báo,
+  // vì khi đó giống nhau là chuyện bình thường. Chỉ để giảng viên xem lại, không tự trừ điểm.
+  TL.sameWork = function (sub, q) {
+    function key(s) { return s.answers ? TL.fold(s.answers[q.id]).replace(/[^a-z0-9]+/g, ' ').trim() : ''; }
+    var mine = key(sub);
+    if (q.kind !== 'manual' || (q.items && q.items.length) || mine.length < 12) return [];
+    var list = TL.db.submissions.filter(function (s) { return s !== sub && s.assignmentId === sub.assignmentId && key(s) === mine; });
+    return list.length > 5 ? [] : list;
+  };
   // Chia lớp thành đã nộp / chưa nộp một bài tập
   TL.whoSubmitted = function (aid) {
     var done = {};
@@ -569,7 +614,7 @@
     return { avg: avg, submitted: mine.length, known: TL.knownTermIds(uid).length, topicsDone: done };
   };
   TL.classAverage = function () {
-    var graded = TL.db.submissions.filter(function (s) { return s.score !== null && s.score !== undefined; });
+    var graded = TL.db.submissions.filter(function (s) { return TL.inClass(s.userId) && s.score !== null && s.score !== undefined; });
     if (!graded.length) return null;
     var sum = graded.reduce(function (x, s) {
       var a = TL.assignment(s.assignmentId);

@@ -11,7 +11,7 @@ Các trang không đụng tới `localStorage`. Trang sửa `TL.db`, gọi `TL.s
 | `PUT /progress/<id sinh viên>` | học bài, làm kiểm tra, ôn thẻ | `PUT /progress/u-an` |
 | `PUT /settings` | quản trị viên đổi cấu hình | |
 
-Danh sách: `users`, `topics`, `terms`, `lessons`, `dialogs`, `assignments`, `submissions`, `logs`.
+Danh sách: `users`, `topics`, `terms`, `lessons`, `dialogs`, `assignments`, `submissions`, `kudos` (lời khen), `logs`. Lớp học không có danh sách riêng, tên lớp là trường `group` của từng sinh viên.
 
 ## Lưu một biểu mẫu
 `TL.commit(form)` khóa các nút trong lúc chờ và trả về Promise. Lưu được thì `true`. Không lưu được thì dữ liệu trở về như trước, lỗi hiện trong biểu mẫu, chữ đang nhập còn nguyên để bấm lại.

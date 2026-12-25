@@ -139,6 +139,15 @@
       document.querySelectorAll('.brand-name').forEach(function (el) { el.textContent = TL.db.settings.name; });
       document.querySelectorAll('[data-pass]').forEach(function (el) { el.textContent = TL.passScore(); });
     }
+    // Ô chọn lớp ở đầu các trang của giảng viên. Đổi lớp thì mở lại trang để mọi số liệu tính lại theo lớp đó
+    var pick = document.querySelector('[data-class-pick]');
+    if (pick) {
+      [['', 'Tất cả lớp']].concat(TL.classNames().map(function (c) { return [c, c]; }), TL.noClass() ? [['-', 'Chưa xếp lớp']] : []).forEach(function (o) {
+        pick.add(new Option(o[1], o[0]));
+      });
+      pick.value = TL.classPicked();
+      pick.addEventListener('change', function () { TL.pickClass(pick.value); location.href = location.pathname; });
+    }
     var warn = document.getElementById('persist-warn');
     if (warn && !TL.persist) warn.hidden = false;
 

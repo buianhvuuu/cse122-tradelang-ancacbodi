@@ -74,6 +74,14 @@
 
       <!-- Trạng thái 4: Thành công -->
       <div data-state="success" hidden>
+        <!-- Lời khen mới của giảng viên, bấm Đã xem thì cất đi -->
+        <section class="card praise" id="praise" aria-label="Lời khen của giảng viên" hidden>
+          <div>
+            <h2 id="praise-title"></h2>
+            <p class="m0" id="praise-note"></p>
+          </div>
+          <button type="button" class="btn sm" id="praise-ok">Đã xem</button>
+        </section>
         <!-- Việc cần làm ngay: một bài, một nút (TL.showNext trong js/ui.js) -->
         <section class="port berth" aria-labelledby="next-title">
           <div class="next-card">

@@ -48,8 +48,8 @@
       <!-- Thanh lọc + nút thêm cùng một hàng (Canva 18). role="search" để trình đọc màn hình biết đây là vùng tìm kiếm -->
       <form class="toolbar" id="filters" role="search" aria-label="Lọc người dùng">
         <div class="field tb-search">
-          <label class="sr" for="q">Tìm theo tên hoặc email</label>
-          <input id="q" name="q" type="search" placeholder="Tìm theo tên hoặc email">
+          <label class="sr" for="q">Tìm tên, email hoặc lớp</label>
+          <input id="q" name="q" type="search" placeholder="Tìm tên, email hoặc lớp">
         </div>
         <div class="field">
           <label class="sr" for="f-role">Vai trò</label>
@@ -117,6 +117,7 @@
             <button type="button" class="btn sm" data-bulk="approve">Duyệt</button>
             <button type="button" class="btn sm danger" data-bulk="lock">Khóa</button>
             <button type="button" class="btn sm" data-bulk="unlock">Mở khóa</button>
+            <button type="button" class="btn sm" data-bulk="class">Xếp lớp</button>
             <button type="button" class="link" data-bulk="none">Bỏ chọn</button>
           </div>
           <div class="list-top">
@@ -153,7 +154,7 @@
     <tr>
       <td data-label="Chọn"><input type="checkbox" data-pick></td>
       <td data-label="Người dùng"><div class="cell-user"><strong data-f="name"></strong><small data-f="email"></small></div></td>
-      <td data-label="Vai trò" data-f="role"></td>
+      <td data-label="Vai trò"><div class="cell-user"><span data-f="role"></span><small data-f="group"></small></div></td>
       <td data-label="Trạng thái"><span class="cell-user"><span><span class="badge" data-f="status"></span></span><small data-f="reason" hidden></small></span></td>
       <td data-label="Ngày đăng ký"><time data-f="created"></time></td>
       <td data-label="Thao tác">
@@ -203,6 +204,11 @@
           </select>
         </div>
       </div>
+      <div class="field" id="u-group-field">
+        <label for="u-group">Lớp</label>
+        <input id="u-group" name="group" type="text" list="class-list" maxlength="30" autocomplete="off" placeholder="Chưa xếp lớp">
+        <span class="hint">Chọn lớp đang có, hoặc gõ tên mới để tạo lớp.</span>
+      </div>
       <div class="field" id="u-pass-field">
         <label for="u-pass" id="u-pass-label">Mật khẩu ban đầu</label>
         <input id="u-pass" name="pass" type="text" value="123456" aria-describedby="u-pass-hint">
@@ -212,6 +218,25 @@
       <div class="modal-actions">
         <button type="button" class="btn" data-close>Hủy</button>
         <button type="submit" class="btn primary" id="u-submit">Thêm người dùng</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="class-list"></datalist>
+
+  <!-- Hộp thoại xếp nhiều sinh viên vào một lớp -->
+  <dialog class="modal small" id="dlg-class" aria-labelledby="h-dlg-class">
+    <form id="form-class" novalidate>
+      <h2 id="h-dlg-class">Xếp lớp</h2>
+      <div class="field">
+        <label for="class-name">Lớp</label>
+        <input id="class-name" type="text" list="class-list" maxlength="30" autocomplete="off">
+        <span class="hint">Chọn lớp đang có, hoặc gõ tên mới để tạo lớp.</span>
+      </div>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary">Xếp lớp</button>
       </div>
     </form>
   </dialog>

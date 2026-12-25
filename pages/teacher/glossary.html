@@ -48,6 +48,7 @@
           <p class="muted">Dựng bộ từ vựng, bài học và hội thoại mẫu cho lớp Tiếng Anh thương mại.</p>
         </div>
         <div class="page-actions">
+          <button type="button" class="btn" id="btn-import">Nhập từ file CSV</button>
           <button type="button" class="btn primary" id="btn-add">+ Thêm thuật ngữ</button>
         </div>
       </header>
@@ -291,6 +292,24 @@
   </div>
 
   <!-- ===== Mẫu (template) cho từng dòng bảng ===== -->
+  <!-- Hộp thoại: nhập thuật ngữ từ file CSV -->
+  <dialog class="modal" id="dlg-import" aria-labelledby="h-import">
+    <form id="form-import" novalidate>
+      <h2 id="h-import">Nhập thuật ngữ từ file CSV</h2>
+      <p class="muted small">Mỗi dòng một từ, gồm các cột: en (tiếng Anh), pos (từ loại), vi (nghĩa), ex (câu ví dụ), topic (chủ đề), level (1 đến 3). Soạn bằng Excel thì lưu dạng "CSV UTF-8". <button type="button" class="link" id="import-sample">Tải file mẫu</button></p>
+      <div class="field">
+        <label for="import-file">Chọn file</label>
+        <input id="import-file" type="file" accept=".csv,text/csv">
+      </div>
+      <p class="m0" id="import-sum" role="status"></p>
+      <ul class="small" id="import-notes"></ul>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary" id="import-ok" disabled>Nhập</button>
+      </div>
+    </form>
+  </dialog>
   <template id="tpl-term-row">
     <tr>
       <td data-label="Thuật ngữ"><strong data-f="en"></strong></td>
@@ -348,7 +367,9 @@
   <script src="../../js/page.js"></script>
   <script src="../../js/account.js"></script>
   <script src="../../js/search.js"></script>
+  <script src="../../js/csv.js"></script>
   <script src="../../js/pages/teacher-glossary.js"></script>
+  <script src="../../js/pages/glossary-import.js"></script>
   <template id="page-end"></template>
 </body>
 </html>

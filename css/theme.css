@@ -281,3 +281,26 @@ a.card.card-link:hover { border-color: #7db7b8; }
 @media (max-width: 640px) { #lesson .page-actions .btn { flex: 0 1 auto; padding: 0 14px; font-size: 14px; } }
 /* Tên bài dài trên nút "Bài tiếp theo" xuống dòng thay vì tràn màn hình */
 @media (max-width: 640px) { #lesson .row .btn { max-width: 100%; white-space: normal; } }
+
+/* ---------- Phân tích lớp: bản đồ nhiệt, lời khen ---------- */
+.heat-tools { margin-bottom: 8px; }
+.heat-tools input, .heat-tools select { width: auto; min-width: 200px; }
+.t.heat { border-collapse: separate; border-spacing: 3px; }
+.t.heat th, .t.heat td { border: 0; }
+.t.heat tbody th, .t.heat tfoot th { position: sticky; left: 0; background: #fff; font-size: 14px; color: var(--color-text); white-space: nowrap; }
+.t.heat td, .t.heat thead th:not(:first-child) { text-align: center; }
+.t.heat td { padding: 9px 12px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.t.heat td:last-child { font-weight: 700; }
+.t.heat tfoot th { padding-top: 14px; }
+.t.heat .h0, .heat-key .h0 { background: #f7c9c2; }
+.t.heat .h1, .heat-key .h1 { background: #fbe5e0; }
+.t.heat .h2, .heat-key .h2 { background: #d9eeeb; }
+.t.heat .h3, .heat-key .h3 { background: #9fd3cc; }
+.heat-key { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.heat-key > span { padding: 3px 10px; border-radius: 8px; color: var(--color-text); }
+.praise { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; background: var(--primary-soft); }
+.praise h2 { margin: 0; }
+@media (max-width: 640px) {
+  .t.heat tbody th, .t.heat tfoot th { max-width: 130px; white-space: normal; }
+  .heat-tools input, .heat-tools select { flex: 1 1 140px; min-width: 0; }
+}

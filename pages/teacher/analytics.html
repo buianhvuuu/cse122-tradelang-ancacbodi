@@ -47,6 +47,7 @@
           <h1>Phân tích lớp</h1>
           <p class="muted">Tính từ bài kiểm tra, bài tập đã chấm và hội thoại của cả lớp. Bạn chấm thêm bài thì số liệu đổi theo.</p>
         </div>
+        <div class="page-actions"><select data-class-pick aria-label="Chọn lớp"></select></div>
       </header>
 
       <!-- Trạng thái 1: Đang tải (khung xương) -->
@@ -134,6 +135,35 @@
             <p class="muted mt-s" id="dialog-none" hidden>Chưa đủ lượt luyện để kết luận.</p>
           </section>
         </div>
+
+        <!-- Bản đồ nhiệt: hàng là sinh viên, cột là chủ đề, màu theo điểm kiểm tra -->
+        <section class="card mt" aria-labelledby="h-heat">
+          <div class="card-head">
+            <div>
+              <h2 id="h-heat">Điểm kiểm tra từng sinh viên</h2>
+              <p class="muted small">Trung bình các level đã làm của mỗi chủ đề. Bấm tên để xem chi tiết hoặc khen.</p>
+            </div>
+            <button type="button" class="btn sm" id="btn-export">Xuất bảng điểm (CSV)</button>
+          </div>
+          <div class="row heat-tools">
+            <input type="search" id="heat-q" placeholder="Tìm tên sinh viên" aria-label="Tìm tên sinh viên">
+            <select id="heat-sort" aria-label="Sắp xếp">
+              <option value="low">Điểm thấp trước</option>
+              <option value="high">Điểm cao trước</option>
+              <option value="name">Theo tên</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="t heat">
+              <thead><tr id="heat-head"></tr></thead>
+              <tbody id="heat-body"></tbody>
+              <tfoot><tr id="heat-foot"></tr></tfoot>
+            </table>
+          </div>
+          <p class="muted" id="heat-none" hidden>Không tìm thấy sinh viên nào.</p>
+          <div class="pager" id="heat-pager"></div>
+          <p class="hint heat-key"><span class="h0">dưới 50</span><span class="h1">50 đến dưới <span data-pass>70</span></span><span class="h2">đạt</span><span class="h3">từ 90</span><span>— chưa làm bài nào</span></p>
+        </section>
       </div>
     </main>
   </div>
@@ -151,8 +181,29 @@
       <div><dt>Số lượt kiểm tra</dt><dd id="ds-tries"></dd></div>
     </dl>
     <ul class="plain-list" id="ds-list"></ul>
-    <div class="modal-actions"><button type="button" class="btn" data-close>Đóng</button></div>
+    <p class="small mt-s" id="ds-kudos" hidden></p>
+    <div class="modal-actions"><button type="button" class="btn" data-close>Đóng</button><button type="button" class="btn primary" id="btn-kudos">Khen sinh viên này</button></div>
   </dialog>
+  <!-- Hộp thoại: gửi lời khen -->
+  <dialog class="modal small" id="dlg-kudos" aria-labelledby="h-dlg-kudos">
+    <form id="form-kudos" novalidate>
+      <h2 id="h-dlg-kudos">Khen</h2>
+      <fieldset class="chip-group" id="kudos-badges"><legend class="label-s">Khen về điều gì</legend></fieldset>
+      <div class="field">
+        <label for="kudos-note">Lời nhắn (không bắt buộc)</label>
+        <textarea id="kudos-note" rows="2" maxlength="120" placeholder="Ví dụ: Bài email tuần này viết rất rõ ý."></textarea>
+        <span class="hint">Sinh viên thấy lời khen ở trang Tổng quan của họ.</span>
+      </div>
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary">Gửi lời khen</button>
+      </div>
+    </form>
+  </dialog>
+  <template id="tpl-badge">
+    <label class="chip-opt"><input type="radio" name="badge"><span data-f="name"></span></label>
+  </template>
   <template id="tpl-work">
     <li class="row between row-line">
       <span data-f="title"></span>
@@ -184,6 +235,7 @@
   <script src="../../js/api.js"></script>
   <script src="../../js/store.js"></script>
   <script src="../../js/report.js"></script>
+  <script src="../../js/csv.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
   <script src="../../js/account.js"></script>

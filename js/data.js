@@ -265,6 +265,9 @@
     'l-19': 'Thư tín dụng (L/C)', 'l-21': 'Nhắc thanh toán', 'l-22': 'Đặt cọc và thanh toán còn lại', 'l-23': 'Chứng từ vận tải' };
   var OLD_MEANINGS = { 'lead-time': 'thời gian giao hàng', compromise: 'sự nhượng bộ', 'wire-transfer': 'chuyển tiền quốc tế' };
   TL.refreshContent = function (db) {
+    // Bản cũ chưa có lớp học và lời khen
+    if (!db.users.some(function (u) { return u.group !== undefined; })) assignClasses(db.users);
+    if (!db.kudos) db.kudos = [];
     db.lessons.forEach(function (l) {
       if (OLD_TITLES[l.id] === l.title) l.title = LESSONS[l.id.slice(2) - 1][2];
     });
@@ -517,32 +520,38 @@
 
   // ---------- Bài nộp của cả lớp ----------
   // Bài làm mẫu khớp với điểm: câu 1 (2đ), câu 2 (3đ) máy chấm, câu 3 (5đ) giảng viên chấm
-  function sampleAnswers(a, score, r) {
+  // n: số thứ tự bài nộp, để không có hai bài tự luận giống hệt nhau
+  function sampleAnswers(a, score, r, n) {
     var auto = [5, 2, 3, 0].filter(function (x) { return score - x >= 0 && score - x <= 5; })[0];
     var q1 = a.questions[0], q2 = a.questions[1], q3 = a.questions[2], good = score - auto >= 3;
     var out = {}, wrongWords = ['order', 'price', 'letter', ''];
     out[q1.id] = auto === 5 || auto === 2 ? q1.answer : (q1.answer + 1) % q1.options.length;
     out[q2.id] = auto === 5 || auto === 3 ? q2.answer : wrongWords[Math.floor(r() * wrongWords.length)];
     if (q3.items) out[q3.id] = good ? '2 – 3 – 1' : '1 – 2 – 3';
-    else if (a.type === 'dialog') out[q3.id] = good ? SAMPLE_LINES[a.topic][0] : SAMPLE_LINES[a.topic][1];
+    else if (a.type === 'dialog') out[q3.id] = SAMPLE_LINES[a.topic][good ? 0 : 1].replace('#', 100 + n);
     else {
       var w = /"([^"]+)"/.exec(q3.text)[1];
-      out[q3.id] = good ? SAMPLE_SENTENCES[a.topic].replace('*', w) : 'I ' + w + ' very good.';
+      out[q3.id] = (good ? SAMPLE_SENTENCES[a.topic] : 'I * very good number #.').replace('*', w).replace('#', 100 + n);
     }
     return { answers: out, auto: auto };
   }
-  // [câu trả lời tốt, câu trả lời yếu] cho câu tự luận của đề hội thoại
+  // [câu trả lời tốt, câu trả lời yếu] cho câu tự luận của đề hội thoại. Dấu # thay bằng một con số
   var SAMPLE_LINES = {
-    greet: ['Nice to meet you. I am Minh from Pacific Foods. Here is my business card.', 'Hello. Me is Minh.'],
-    quote: ['Could you send us a quotation for 500 units? We need it by Friday.', 'How much? I buy 500.'],
-    nego: ['Your price is a little high. Can you offer a discount for 500 units?', 'Price very high. No buy.'],
-    pay: ['We will pay by bank transfer this afternoon. Please send us a receipt.', 'I pay money tomorrow maybe.']
+    greet: ['Nice to meet you. I am Minh from Pacific Foods. My office is room #.', 'Hello. Me is Minh. Room #.'],
+    quote: ['Could you send us a quotation for # units? We need it by Friday.', 'How much? I buy #.'],
+    nego: ['Your price is a little high. Can you offer a discount for # units?', 'Price # very high. No buy.'],
+    pay: ['We will pay invoice number # by bank transfer this afternoon. Please send us a receipt.', 'I pay money # tomorrow maybe.']
   };
   // Dấu * thay bằng thuật ngữ của câu hỏi
   var SAMPLE_SENTENCES = {
-    greet: 'We talked about the word "*" at the meeting this morning.', quote: 'Please check the * before you order.',
-    nego: 'Both sides are happy with the *.', pay: 'Please send us the * by bank transfer today.'
+    greet: 'We talked about the word "*" at the meeting in room #.', quote: 'Please check the * before you order # units.',
+    nego: 'Both sides are happy with the * in contract number #.', pay: 'Please send us the * for invoice number # today.'
   };
+
+  // Chia sinh viên mẫu vào 3 lớp
+  function assignClasses(users) {
+    users.filter(function (u) { return u.role === 'student'; }).forEach(function (u, i) { u.group = 'Lớp 0' + (i % 3 + 1); });
+  }
 
   function buildSubmissions(users, assignments, ability) {
     var r = rng(77);
@@ -562,10 +571,10 @@
       ['a-greet-dialog', 'u-an', iso(20, 19, 0), 9, 'Hội thoại tự nhiên, rất tốt.'],
       ['a-quote-dialog', 'u-an', iso(22, 21, 30), null]
     ];
-    var out = [], n = 0;
+    var out = [], n = 0, copied = { 'u-nam': 1000, 'u-quan': 1000 }; // hai bài mẫu cố ý giống nhau để giảng viên thấy cảnh báo
     function add(a, u, at, score, feedback) {
       var likely = Math.max(1, Math.min(10, Math.round((ability[u.id] || 0.8) * 10 + (r() * 3 - 1.5))));
-      var work = sampleAnswers(a, score === null ? likely : score === undefined ? likely : score, r);
+      var work = sampleAnswers(a, score === null ? likely : score === undefined ? likely : score, r, copied[u.id] || n);
       out.push({
         id: 's-' + (++n), assignmentId: a.id, userId: u.id, studentName: u.name, at: at,
         score: score === undefined ? likely : score, feedback: feedback || '', answers: work.answers, auto: work.auto
@@ -720,6 +729,7 @@
     });
 
     var users = buildUsers();
+    assignClasses(users);
     var assignments = buildAssignments(terms);
     var ability = buildAbility(users);
     var submissions = buildSubmissions(users, assignments, ability);
@@ -738,7 +748,7 @@
       settings: { name: 'TradeLang', email: 'hotro@tradelang.com', allowRegister: true, teacherNeedsApproval: true, passScore: 70 },
       topics: topics, terms: terms, lessons: lessons, dialogs: dialogs,
       assignments: assignments, submissions: submissions, users: users,
-      progress: progress, logs: [], rules: 2, // rules: xem cuối store.js
+      progress: progress, logs: [], kudos: [], rules: 2, // rules: xem cuối store.js
       front: { student: FRONT_STUDENT, teacher: FRONT_TEACHER },
       session: null
     };

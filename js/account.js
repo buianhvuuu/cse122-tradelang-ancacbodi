@@ -24,13 +24,14 @@
       teacher: [
         ['Xem việc cần làm', 'Trang Tổng quan cho biết hôm nay có bài nào chờ chấm, sinh viên nào cần giúp.', 'overview'],
         ['Soạn bài học', 'Viết văn bản mẫu, rồi bấm "Soạn phần luyện tập" để đặt tình huống và câu hỏi. Xuất bản rồi sinh viên mới thấy.', 'theory'],
-        ['Thêm thuật ngữ và hội thoại', 'Từ bạn thêm sẽ có trong flashcard và bài kiểm tra của sinh viên.', 'glossary'],
+        ['Thêm thuật ngữ và hội thoại', 'Từ bạn thêm sẽ có trong flashcard và bài kiểm tra của sinh viên. Có sẵn danh sách trong Excel thì bấm "Nhập từ file CSV".', 'glossary'],
         ['Giao và chấm bài tập', 'Tạo bài tập, giao cho lớp, rồi chấm điểm và gửi nhận xét. Con số cạnh menu là số bài chờ chấm.', 'assignments'],
-        ['Xem lớp đang yếu chỗ nào', 'Từ hay sai, điểm theo chủ đề và danh sách sinh viên cần hỗ trợ.', 'analytics']
+        ['Xem lớp đang yếu chỗ nào', 'Chọn lớp ở góc trên. Có bảng điểm từng sinh viên để tải về, bấm tên một bạn để xem chi tiết hoặc gửi lời khen.', 'analytics']
       ],
       admin: [
         ['Duyệt tài khoản mới', 'Con số cạnh mục Người dùng là số tài khoản đang chờ duyệt.', 'users'],
-        ['Khóa hoặc sửa tài khoản', 'Tìm theo tên hoặc email. Khi khóa hãy ghi lý do, người bị khóa sẽ đọc được lúc đăng nhập.', 'users'],
+        ['Xếp lớp', 'Đánh dấu các sinh viên rồi bấm "Xếp lớp". Gõ tên mới là có lớp mới, giảng viên lọc số liệu theo lớp này.', 'users'],
+        ['Khóa hoặc sửa tài khoản', 'Tìm theo tên, email hoặc lớp. Khi khóa hãy ghi lý do, người bị khóa sẽ đọc được lúc đăng nhập.', 'users'],
         ['Đặt điểm đạt và đăng ký', 'Đổi điểm tối thiểu để lên level (đang là ' + pass + '%), mở hoặc đóng đăng ký tài khoản mới.', 'settings']
       ]
     }[role];
@@ -104,6 +105,9 @@
     if (me.role === 'student') {
       var lessons = TL.db.topics.reduce(function (n, t) { return n + TL.learnedIn(me.id, t.id).length; }, 0);
       rows.push(['Đã học', lessons + ' bài, thuộc ' + TL.knownTermIds(me.id).length + ' từ']);
+      if (me.group) rows.push(['Lớp', me.group]);
+      var praise = TL.kudosOf(me.id).map(function (k) { return k.badge; });
+      if (praise.length) rows.push(['Lời khen', praise.join(', ')]);
     }
     return rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + TL.esc(r[1]) + '</dd></div>'; }).join('');
   }

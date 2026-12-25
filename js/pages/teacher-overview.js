@@ -3,11 +3,11 @@
    File này chỉ tính số liệu và đổ vào các phần tử có id. */
 TL.page({
   // Rỗng khi lớp chưa có bài nộp nào
-  isEmpty: function () { return TL.db.submissions.length === 0; },
+  isEmpty: function () { return !TL.db.submissions.some(function (s) { return TL.inClass(s.userId); }); },
 
   render: function () {
     var db = TL.db;
-    var students = db.users.filter(function (u) { return u.role === 'student'; }).length;
+    var students = TL.students().length;
     var avg = TL.classAverage(), topics = TL.classReport().topics;
 
     // 1. Các ô số liệu
@@ -50,7 +50,7 @@ TL.page({
     }));
 
     // 3. Bốn bài nộp mới nhất
-    var recent = db.submissions.slice()
+    var recent = db.submissions.filter(function (s) { return TL.inClass(s.userId); })
       .sort(function (a, b) { return a.at < b.at ? 1 : -1; })
       .slice(0, 4)
       .map(function (s) {

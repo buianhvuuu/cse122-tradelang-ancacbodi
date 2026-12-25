@@ -48,6 +48,7 @@
           <p class="muted">Tạo đề từ vựng hoặc hội thoại, chấm điểm và gửi phản hồi cho sinh viên.</p>
         </div>
         <div class="page-actions">
+          <select data-class-pick aria-label="Chọn lớp"></select>
           <button type="button" class="btn primary" id="btn-new">+ Tạo bài tập mới</button>
         </div>
       </header>
@@ -283,6 +284,7 @@
     <li class="cell-user"><strong data-f="name"></strong><small data-f="email"></small><span class="badge bad" hidden>Bị khóa</span></li>
   </template>
 
+  <template id="tpl-copy"><p class="notice warn mt-s"><span data-f="text"></span></p></template>
   <template id="tpl-answer">
     <p class="small m0"><strong data-f="label"></strong> <span data-f="value"></span></p>
   </template>
