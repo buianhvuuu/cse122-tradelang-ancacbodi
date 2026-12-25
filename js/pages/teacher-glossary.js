@@ -235,14 +235,16 @@
       if (!d.turns.some(function (t) { return t.r === 'B'; })) return fail('Cần ít nhất một lượt của Người mua để sinh viên luyện.');
       if (ed.isNew) { d.id = TL.nextId('d-'); db.dialogs.push(d); } else Object.assign(find(ed.id), d);
     }
-    TL.save();
-    TL.toast(ed.isNew ? 'Đã thêm mới' : 'Đã lưu thay đổi', 'ok');
-    recent = { topic: d.topic, level: d.level };
-    S.ed = null; dirty = false;
-    reveal(ed.id || d.id);
-    if (more) startNew();
-    flash = ed.id || d.id;
-    drawAll();
+    TL.commit(form()).then(function (ok) {
+      if (!ok) return;
+      TL.toast(ed.isNew ? 'Đã thêm mới' : 'Đã lưu thay đổi', 'ok');
+      recent = { topic: d.topic, level: d.level };
+      S.ed = null; dirty = false;
+      reveal(ed.id || d.id);
+      if (more) startNew();
+      flash = ed.id || d.id;
+      drawAll();
+    });
   }
 
   // ---------- Xóa (luôn hỏi xác nhận) ----------
@@ -256,18 +258,21 @@
       // Xóa thuật ngữ thì bỏ luôn thuật ngữ đó khỏi các bài học
       if (S.tab === 'terms') db.lessons.forEach(function (l) { l.termIds = l.termIds.filter(function (t) { return t !== id; }); });
       if (S.ed && S.ed.id === id) { S.ed = null; dirty = false; }
-      TL.save();
       var tab = S.tab;
+      TL.commit().then(function (ok) {
+      if (!ok) { drawAll(); return; }
       TL.toast('Đã xóa "' + name + '"', '', { label: 'Hoàn tác', run: function () {
         list.splice(at, 0, o);
         used.forEach(function (u) { var l = TL.lesson(u[0]); if (l) l.termIds.splice(u[1], 0, id); });
-        TL.save();
-        TL.showState('success');
-        if (S.tab === tab) reveal(id);
-        drawAll();
+        TL.commit().then(function () {
+          TL.showState('success');
+          if (S.tab === tab && find(id)) reveal(id);
+          drawAll();
+        });
       } });
       if (!db.terms.length) { TL.showState('empty'); return; }
       drawAll();
+      });
     });
   }
 

@@ -196,10 +196,14 @@
       }
       if (done.length) TL.log(me, 'sửa tài khoản', name, done.join(', '));
     }
-    TL.save();
-    document.getElementById('dlg-user').close();
-    TL.toast(editing ? 'Đã lưu thay đổi' : 'Đã thêm người dùng', 'ok');
-    render();
+    var dlg = document.getElementById('dlg-user');
+    if (!dlg.open) dlg.showModal(); // vừa hỏi xong việc cấp quyền quản trị viên
+    TL.commit(dlg).then(function (ok) {
+      if (!ok) return;
+      dlg.close();
+      TL.toast(editing ? 'Đã lưu thay đổi' : 'Đã thêm người dùng', 'ok');
+      render();
+    });
   }
 
   // ---------- Khóa / mở khóa / duyệt, dùng chung cho 1 người và nhiều người ----------
@@ -208,17 +212,20 @@
     unlock: { from: ['locked'], to: 'active', log: 'mở khóa tài khoản', msg: 'Đã mở khóa' },
     lock: { from: ['active', 'pending'], to: 'locked', log: 'khóa tài khoản', msg: 'Đã khóa' }
   };
-  function apply(users, name, reason) {
+  function apply(users, name, reason, dlg) {
     var act = ACTIONS[name];
     users.forEach(function (u) {
       u.status = act.to;
       if (name === 'lock' && reason) u.lockReason = reason; else delete u.lockReason;
       TL.log(me, act.log, u.name, name === 'lock' ? reason : '');
     });
-    TL.save();
-    TL.toast(act.msg + ' ' + (users.length === 1 ? users[0].name : users.length + ' tài khoản'), 'ok');
-    picked = {};
-    render();
+    TL.commit(dlg).then(function (ok) {
+      if (!ok) { if (!dlg) render(); return; }
+      if (dlg) dlg.close();
+      TL.toast(act.msg + ' ' + (users.length === 1 ? users[0].name : users.length + ' tài khoản'), 'ok');
+      picked = {};
+      render();
+    });
   }
   function run(name, users) {
     users = users.filter(function (u) { return u.id !== me.id && ACTIONS[name].from.indexOf(u.status) >= 0; });
@@ -234,8 +241,7 @@
     var dlg = document.getElementById('dlg-lock'), reason = document.getElementById('lock-reason').value.trim().replace(/\.+$/, '');
     if (!reason) return TL.dialogError(dlg, 'Nhập lý do để người bị khóa biết vì sao.');
     if (!TL.adminLeftWithout(locking)) return TL.dialogError(dlg, LAST_ADMIN); // khóa hết thì không ai mở lại được
-    dlg.close();
-    apply(locking, 'lock', reason);
+    apply(locking, 'lock', reason, dlg);
   });
 
   // ---------- Bộ lọc ----------

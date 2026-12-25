@@ -88,7 +88,38 @@
   }
   // Lưu dữ liệu xong (chấm bài, duyệt người...) thì số trên menu đổi theo ngay
   var save = TL.save;
-  TL.save = function () { save(); drawBadges(); };
+  var waiting = false; // true: TL.commit đang gọi, nó tự báo lỗi
+  TL.save = function () {
+    var quiet = waiting, done = save();
+    drawBadges();
+    done.then(function (ok) { if (!ok && !quiet) TL.toast('Chưa lưu được. Web sẽ thử lại ở lần lưu sau.', 'bad'); });
+    return done;
+  };
+
+  // Lưu một biểu mẫu: khóa các nút trong lúc chờ. Lưu hỏng thì trả dữ liệu về như cũ, báo lỗi ngay trong biểu mẫu
+  // và giữ nguyên chữ đang nhập để bấm lại. box: thẻ form hoặc dialog, không có thì báo bằng thông báo nhỏ.
+  // Trả về Promise<true|false>. Cách dùng: TL.commit(form).then(function (ok) { if (ok) đóng hộp thoại; });
+  TL.commit = function (box) {
+    var from = document.activeElement, err = box && box.querySelector('[data-err], .err');
+    if (err) err.textContent = '';
+    var btns = box ? Array.from(box.querySelectorAll('button:not(:disabled)')) : [];
+    waiting = true;
+    var done = TL.save();
+    waiting = false;
+    btns.forEach(function (b) { b.disabled = true; });
+    if (box) box.setAttribute('aria-busy', 'true');
+    return done.then(function (ok) {
+      btns.forEach(function (b) { b.disabled = false; });
+      if (box) box.removeAttribute('aria-busy');
+      if (ok) return true;
+      TL.undo();
+      drawBadges();
+      var msg = 'Chưa lưu được, máy chủ không trả lời. Những gì bạn nhập vẫn còn, bấm lưu lại nhé.';
+      if (err) err.textContent = msg; else TL.toast('Chưa lưu được. Bạn thử lại nhé.', 'bad');
+      if (from && from.focus) from.focus();
+      return false;
+    });
+  };
 
   // Điền tên người đăng nhập vào mọi chỗ có hiện tên (gọi lại khi đổi tên ở Hồ sơ cá nhân)
   TL.showUser = function (user) {
@@ -160,8 +191,11 @@
     bindLayout(user, root);
     drawBadges();
 
-    // Dữ liệu nằm sẵn trong trình duyệt nên đổ ra ngay, không bắt chờ giả.
-    // Khi có API thật (Mốc 3): hiện 'loading' trước, đọc xong mới gọi show().
+    // Trang mở ra ở trạng thái Đang tải (viết sẵn trong HTML). Mock API trả lời xong mới gọi show().
+    // Bình thường nó trả lời ngay nên không thấy khung chờ; thêm ?slow=1 để xem.
+    function open() {
+      return TL.api.load().then(show, function () { TL.showState('error'); });
+    }
     function show() {
       var forced = TL.forcedState();
       if (forced === 'loading') { TL.showState('loading'); return; } // giữ màn đang tải để xem
@@ -177,10 +211,10 @@
         if (TL.forcedState()) history.replaceState(null, '', location.pathname);
         TL.load();
         TL.showState('loading');
-        setTimeout(show, RETRY_WAIT);
+        setTimeout(open, RETRY_WAIT);
       });
     });
-    Promise.resolve().then(show); // chạy ngay khi file js của trang đọc xong, trước lần vẽ đầu tiên
+    Promise.resolve().then(open); // chạy ngay khi file js của trang đọc xong, trước lần vẽ đầu tiên
   };
 
   // ---------- Hàm nhỏ dùng chung ----------

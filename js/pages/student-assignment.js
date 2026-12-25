@@ -150,10 +150,14 @@
     TL.confirm({ title: 'Nộp bài tập?', message: (left ? 'Bạn còn ' + left + ' câu chưa làm. ' : '') + 'Sau khi nộp bạn không sửa được nữa.', ok: 'Nộp bài' }).then(function (yes) {
       if (!yes) return;
       clearTimeout(timer); timer = null;
-      sub = TL.submitWork(user.id, a, answers);
-      draw();
-      TL.toast('Đã nộp bài', 'ok');
-      window.scrollTo(0, 0);
+      var s = TL.submitWork(user.id, a, answers);
+      TL.commit(form).then(function (ok) {
+        if (!ok) return; // bài làm vẫn còn nguyên trên màn hình, bấm Nộp lại được
+        sub = s;
+        draw();
+        TL.toast('Đã nộp bài', 'ok');
+        window.scrollTo(0, 0);
+      });
     });
   });
 })();

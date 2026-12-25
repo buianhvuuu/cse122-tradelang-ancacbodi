@@ -30,7 +30,9 @@
     var a = { id: TL.nextId('a-'), title: 'Bài tập mới', topic: db.topics[0].id, type: 'vocab', level: 1, due: nextWeek(),
       published: false, questions: [], updated: TL.today() };
     db.assignments.push(a);
-    TL.save();
+    TL.commit().then(function (ok) { if (ok) openNew(a); });
+  }
+  function openNew(a) {
     S.aid = a.id; S.gid = null; S.page = 1; S.q = '';
     TL.showState('success');
     draw();
@@ -239,10 +241,12 @@
     if (old) a.questions[qIndex] = q; else a.questions.push(q);
     rescore(a);
     a.updated = TL.today();
-    TL.save();
-    dlg.close();
-    TL.toast('Đã lưu câu hỏi', 'ok');
-    drawQuestions(); drawGrading(); // tổng điểm đổi thì cột Điểm cũng đổi
+    TL.commit(dlg).then(function (ok) {
+      if (!ok) return;
+      dlg.close();
+      TL.toast('Đã lưu câu hỏi', 'ok');
+      drawQuestions(); drawGrading(); // tổng điểm đổi thì cột Điểm cũng đổi
+    });
   });
 
   // ---------- Gắn sự kiện ----------
@@ -272,7 +276,8 @@
     if (!was && $('a-due').value && $('a-due').value < TL.today()) { $('meta-err').textContent = 'Hạn nộp đã qua. Chọn ngày từ hôm nay trở đi.'; return; }
     var err = readMeta(a);
     if (err) { $('meta-err').textContent = err; return; }
-    a.published = true; TL.save(); draw(); TL.toast(was ? 'Đã lưu thay đổi' : 'Đã giao bài cho lớp', 'ok');
+    a.published = true;
+    saveMeta(was ? 'Đã lưu thay đổi' : 'Đã giao bài cho lớp');
   });
   $('btn-draft').addEventListener('click', function () {
     var a = current();
@@ -280,10 +285,18 @@
     TL.confirm({ title: 'Gỡ bài này về nháp?', message: 'Sinh viên sẽ không thấy "' + a.title + '" nữa cho đến khi bạn giao lại. Bài đã nộp vẫn được giữ.', ok: 'Gỡ về nháp', danger: true })
       .then(function (yes) { if (yes) saveDraft(a, 'Đã gỡ bài về nháp'); });
   });
+  function saveMeta(msg) {
+    TL.commit($('form-meta')).then(function (ok) {
+      if (!ok) { dirty = true; return; } // chữ trong ô vẫn là bản đang sửa
+      draw();
+      TL.toast(msg, 'ok');
+    });
+  }
   function saveDraft(a, msg) {
     var err = readMeta(a);
     if (err) { $('meta-err').textContent = err; return; }
-    a.published = false; TL.save(); draw(); TL.toast(msg, 'ok');
+    a.published = false;
+    saveMeta(msg);
   }
 
   // Xóa cả đề: xóa luôn bài nộp và bản nháp của đề đó
@@ -294,12 +307,14 @@
       db.assignments.splice(db.assignments.indexOf(a), 1);
       db.submissions = db.submissions.filter(function (s) { return s.assignmentId !== a.id; });
       Object.keys(db.progress).forEach(function (uid) { if (db.progress[uid].work) delete db.progress[uid].work[a.id]; });
-      TL.save();
-      dirty = false; S.gid = null; S.page = 1; S.q = '';
-      TL.toast('Đã xóa bài tập', 'ok');
-      if (!db.assignments.length) { TL.showState('empty'); return; }
-      S.aid = db.assignments[0].id;
-      draw();
+      TL.commit().then(function (ok) {
+        if (!ok) return;
+        dirty = false; S.gid = null; S.page = 1; S.q = '';
+        TL.toast('Đã xóa bài tập', 'ok');
+        if (!db.assignments.length) { TL.showState('empty'); return; }
+        S.aid = db.assignments[0].id;
+        draw();
+      });
     });
   });
 
@@ -317,7 +332,8 @@
       }
       TL.confirm({ title: 'Xóa câu hỏi ' + (i + 1) + '?', message: 'Câu hỏi sẽ bị xóa khỏi đề.' + (n ? ' Đề đã có ' + n + ' bài nộp, tổng điểm sẽ thay đổi.' : ''), ok: 'Xóa', danger: true }).then(function (yes) {
         if (!yes) return;
-        a.questions.splice(i, 1); rescore(a); TL.save(); drawQuestions(); drawGrading();
+        a.questions.splice(i, 1); rescore(a);
+        TL.commit().then(function () { drawQuestions(); drawGrading(); });
       });
     }
   });
@@ -351,8 +367,10 @@
     var wasPending = isPending(g);
     g.score = Number(v);
     g.feedback = $('g-feedback').value.trim();
+    TL.commit($('form-grade')).then(function (ok) { if (ok) afterGrade(wasPending); });
+  });
+  function afterGrade(wasPending) {
     S.gid = null;
-    TL.save();
     drawList();
     // Vừa chấm một bài đang chờ: mở luôn bài chờ kế tiếp, khỏi phải quay lại bảng tìm
     var left = subsOf(current()).filter(isPending);
@@ -363,7 +381,7 @@
       drawGrading();
       TL.toast(wasPending ? 'Đã chấm hết bài của đề này' : 'Đã lưu điểm và phản hồi', 'ok');
     }
-  });
+  }
   $('g-cancel').addEventListener('click', function () { S.gid = null; drawGrading(); });
 
   TL.page({

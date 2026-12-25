@@ -1,21 +1,21 @@
 /* ============================================================
-   store.js - "Cơ sở dữ liệu" nằm trong localStorage của trình duyệt
+   store.js - Bản dữ liệu trang đang dùng (TL.db), đọc và lưu qua js/api.js
    + các hàm tính toán (mở level, điểm, tiến độ...).
    Mọi trang đều đọc/ghi dữ liệu qua file này.
    ============================================================ */
 (function () {
   var TL = (window.TL = window.TL || {});
-  var KEY = 'tradelang.db.v1';
+  var KEY = TL.api.KEY;
 
   TL.persist = true;   // false nếu trình duyệt chặn localStorage
   TL.loadError = null; // lưu lỗi khi đọc dữ liệu (màn Admin dùng để hiện trạng thái lỗi)
 
   // ---------- Đọc / ghi ----------
-  var lastRaw = null; // nội dung localStorage lần cuối tab này đọc hoặc ghi
+  var lastRaw = null; // bản lưu lần cuối tab này đọc hoặc ghi
   TL.load = function () {
     TL.loadError = null;
     try {
-      var raw = window.localStorage.getItem(KEY);
+      var raw = TL.api.peek();
       if (raw) {
         var parsed = JSON.parse(raw);
         if (!parsed || parsed.v !== 1) throw new Error('Dữ liệu cũ không dùng được');
@@ -24,8 +24,7 @@
         TL.refreshTexts(TL.db.lessons);
         TL.refreshContent(TL.db);
       } else {
-        TL.db = TL.buildSeed();
-        TL.save();
+        seed();
       }
     } catch (e) {
       TL.loadError = e;
@@ -35,14 +34,43 @@
     return TL.db;
   };
 
+  function seed() {
+    TL.db = TL.buildSeed();
+    try { TL.api.seed(TL.db); lastRaw = TL.api.peek(); } catch (e) { TL.persist = false; }
+  }
+
+  // Các trang sửa thẳng TL.db rồi gọi TL.save(). Hàm này so với lần lưu trước, chỉ gửi những gì đã đổi.
+  // Trả về Promise<true|false>: false là máy chủ không nhận, thay đổi vẫn còn trong TL.db và được gửi lại ở lần lưu sau.
+  // Biểu mẫu thì dùng TL.commit() trong js/page.js, có khóa nút lúc chờ và báo lỗi.
   TL.save = function () {
+    var calls;
     try {
-      pull(window.localStorage.getItem(KEY)); // tab khác vừa ghi thì gộp vào trước, không ghi đè mất
-      lastRaw = JSON.stringify(TL.db);
-      window.localStorage.setItem(KEY, lastRaw);
+      pull(TL.api.peek()); // tab khác vừa ghi thì gộp vào trước, không ghi đè mất
+      calls = TL.api.diff(JSON.parse(lastRaw || '{}'), TL.db);
     } catch (e) {
-      TL.persist = false; // đầy bộ nhớ hoặc bị chặn: vẫn chạy được nhưng sẽ mất khi tải lại trang
+      TL.persist = false; // trình duyệt chặn bộ nhớ: vẫn chạy được nhưng sẽ mất khi tải lại trang
+      return Promise.resolve(true);
     }
+    if (!calls.length) return Promise.resolve(true);
+    var sent = TL.api.send(calls);
+    lastRaw = TL.api.peek();
+    return sent.then(function () { return true; }, function (e) {
+      if (e.status) return false;
+      TL.persist = false; // đầy bộ nhớ
+      return true;
+    });
+  };
+  // Bỏ các thay đổi chưa lưu được, đưa TL.db về đúng bản lưu gần nhất (sửa tại chỗ để biến ở các trang vẫn trỏ đúng)
+  TL.undo = function () {
+    if (!lastRaw) return;
+    var saved = JSON.parse(lastRaw);
+    merge(JSON.parse(JSON.stringify(TL.db)), TL.db, saved);
+    Object.keys(saved).forEach(function (k) { // mục vừa bị xóa hụt phải về đúng chỗ cũ trong danh sách
+      if (!Array.isArray(saved[k]) || !hasIds(saved[k])) return;
+      var at = {};
+      saved[k].forEach(function (x, i) { at[x.id] = i; });
+      TL.db[k].sort(function (a, b) { return at[a.id] - at[b.id]; });
+    });
   };
 
   // ---------- Mở nhiều tab cùng lúc ----------
@@ -93,11 +121,10 @@
   });
 
   TL.reset = function () {
-    try { window.localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ }
+    try { TL.api.clear(); } catch (e) { /* bỏ qua */ }
     lastRaw = null;
-    TL.db = TL.buildSeed();
     setTab('');
-    TL.save();
+    seed();
   };
 
   // Tài khoản của riêng tab này, để mở tab giảng viên cạnh tab sinh viên không bị lẫn.
@@ -184,8 +211,7 @@
     var u = { id: TL.nextId('u-'), name: f.name.trim(), email: email, role: f.role === 'teacher' ? 'teacher' : 'student', status: needApprove ? 'pending' : 'active', created: TL.today(), pass: f.pass };
     TL.db.users.unshift(u);
     if (!needApprove) { setTab(u.id); TL.db.session = u.id; }
-    TL.save();
-    return { ok: true, user: u, pending: needApprove };
+    return { ok: true, user: u, pending: needApprove }; // trang Đăng ký gọi TL.commit để lưu
   };
 
   // ---------- Tiến độ của một sinh viên ----------
@@ -512,8 +538,7 @@
     TL.db.submissions.unshift(s);
     delete TL.progress(uid).work[a.id];
     TL.markSeen(uid);
-    TL.save();
-    return s;
+    return s; // trang làm bài gọi TL.commit để lưu
   };
   TL.isPending = function (s) { return s.score === null || s.score === undefined; };
   TL.pendingCount = function (aid) { // không truyền aid: đếm cả lớp

@@ -9,10 +9,15 @@
   function current() { return TL.lesson(sel); }
   function lessonTag(l) { return 'L' + l.level + ' · Bài ' + l.order + ': ' + l.title; }
 
-  // Lưu dữ liệu, báo thông báo nhỏ, vẽ lại
-  function saveAndDraw(msg) {
-    TL.save();
-    if (msg) TL.toast(msg, 'ok');
+  // Lưu dữ liệu, đóng hộp thoại (nếu có), báo thông báo nhỏ, vẽ lại
+  function saveAndDraw(msg, dlg) {
+    TL.commit(dlg).then(function (ok) {
+      if (ok && dlg) dlg.close();
+      if (ok) TL.toast(msg, 'ok');
+      redraw();
+    });
+  }
+  function redraw() {
     if (!db.lessons.length) { TL.showState('empty'); return; }
     TL.showState('success');
     draw();
@@ -168,8 +173,7 @@
     own.goal = $('pr-goal').value.trim();
     if (own.goal || own.first || own.main || own.speak) l.guide = own; else delete l.guide;
     l.updated = TL.today();
-    this.parentNode.close();
-    saveAndDraw('Đã lưu phần luyện tập');
+    saveAndDraw('Đã lưu phần luyện tập', this.parentNode);
   });
 
   function draw() {
@@ -219,8 +223,7 @@
     var added = setText(l, $('el-text').value);
     if (TL.lessonBlank(l)) l.published = false; // xóa hết văn bản thì bài tự về nháp
     l.updated = TL.today();
-    this.parentNode.close();
-    saveAndDraw('Đã lưu thay đổi' + addedMsg(added));
+    saveAndDraw('Đã lưu thay đổi' + addedMsg(added), this.parentNode);
   });
 
   $('form-new-lesson').addEventListener('submit', function (e) {
@@ -237,8 +240,7 @@
     var added = setText(l, $('nl-text').value);
     db.lessons.push(l);
     sel = l.id;
-    this.parentNode.close();
-    saveAndDraw('Đã tạo bài học (bản nháp)' + addedMsg(added));
+    saveAndDraw('Đã tạo bài học (bản nháp)' + addedMsg(added), this.parentNode);
   });
 
   $('form-topic').addEventListener('submit', function (e) {
@@ -248,9 +250,7 @@
     var dup = db.topics.some(function (t) { return TL.fold(t.name) === TL.fold(name); });
     if (dup) return TL.dialogError(this.parentNode, 'Chủ đề này đã có.');
     db.topics.push({ id: 't-' + TL.slug(TL.noAccent(name)) + '-' + Date.now().toString(36), name: name, short: name });
-    this.reset();
-    this.parentNode.close();
-    saveAndDraw('Đã tạo chủ đề');
+    saveAndDraw('Đã tạo chủ đề', this.parentNode);
   });
 
   // Chọn từ có sẵn trong glossary thì điền luôn nghĩa
@@ -266,14 +266,13 @@
     if (noteIndex >= 0) l.notes[noteIndex] = { term: term, note: note };
     else l.notes.push({ term: term, note: note });
     l.updated = TL.today();
-    this.parentNode.close();
-    saveAndDraw('Đã lưu chú thích');
+    saveAndDraw('Đã lưu chú thích', this.parentNode);
   });
 
   // ---------- Nút bấm trên trang ----------
   $('btn-add-lesson').addEventListener('click', openNewLesson);
   document.querySelector('[data-state="empty"] [data-open]').addEventListener('click', openNewLesson);
-  document.querySelector('[data-open="dlg-topic"]').addEventListener('click', function () { TL.openDialog('dlg-topic'); });
+  document.querySelector('[data-open="dlg-topic"]').addEventListener('click', function () { $('form-topic').reset(); TL.openDialog('dlg-topic'); });
   $('btn-edit').addEventListener('click', openEditLesson);
   $('btn-add-note').addEventListener('click', function () { openNote(-1); });
 

@@ -139,9 +139,11 @@
     me.name = name;
     if (newPass) me.pass = f.pass.value;
     TL.me = me;
-    TL.save();
-    TL.showUser(me);
-    dlg.close();
-    TL.toast(newPass ? 'Đã lưu. Lần sau đăng nhập bằng mật khẩu mới' : 'Đã lưu hồ sơ', 'ok');
+    TL.commit(dlg).then(function (ok) {
+      if (!ok) return;
+      TL.showUser(me);
+      dlg.close();
+      TL.toast(newPass ? 'Đã lưu. Lần sau đăng nhập bằng mật khẩu mới' : 'Đã lưu hồ sơ', 'ok');
+    });
   }
 })();
