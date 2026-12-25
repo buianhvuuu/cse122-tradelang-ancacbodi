@@ -20,9 +20,13 @@ Mở nhiều tab: mỗi tab giữ tài khoản riêng (giảng viên một tab, 
 Trình duyệt đã mở bản cũ: bài đọc tự đổi sang bản mới; bấm "Đặt lại dữ liệu mẫu" để có thêm bài làm mẫu và số liệu Phân tích đầy đủ.
 
 ## Cách tính một số con số
-- Từ đã thuộc: tự đánh dấu, hoặc lần kiểm tra gần nhất trả lời đúng, hoặc flashcard đã nhớ. Chỉ đọc bài thì chưa tính.
+- Từ đã thuộc: tự đánh dấu, hoặc trả lời đúng từ 2 lần và lần gần nhất đúng, hoặc flashcard đã nhớ. Chỉ đọc bài thì chưa tính.
+- Bài học chỉ tính là đã học khi trả lời đúng hết phần "Kiểm tra nhanh" cuối bài.
+- Kiểm tra level: phải học hết bài của level đó mới được làm. Mỗi từ hỏi 1 lần, từ Level 2 thêm 4 từ của level cũ. Nộp rồi mới biết đúng sai; chưa đạt thì ôn lại từ sai mới được làm lại. Thoát giữa chừng vẫn tính 1 lượt.
+- Chủ đề hoàn thành khi qua cả 3 level và học hết bài.
+- Sinh viên cần hỗ trợ (Phân tích lớp): bài tập hoặc kiểm tra dưới 60%, quá hạn từ 2 bài, nghỉ từ 14 ngày, có điểm nhưng chưa học bài nào, làm lại một bài kiểm tra hoặc bỏ dở từ 4 lượt.
+- Giới hạn: đáp án và điểm nằm trong trình duyệt nên người biết mở DevTools vẫn xem, sửa được. Muốn chặn thật phải chấm ở máy chủ.
 - Đổi điểm đạt ở Cấu hình: level sinh viên đã mở giữ nguyên, mức mới áp dụng cho bài kiểm tra sau đó.
-- Sinh viên cần hỗ trợ: trung bình bài kiểm tra và bài tập dưới 60%, hoặc quá hạn từ 2 bài.
 - Từ nắm chắc / hay sai: từ 80% lượt trả lời đúng / từ 40% lượt sai, chỉ xét từ có ít nhất 3 lượt trả lời.
 
 ## Cấu trúc thư mục
@@ -60,7 +64,7 @@ js/pages/*.js  mỗi trang một file, tên khớp tên trang
 - Chuyển động: dùng biến `--t-fast`, `--t-mid`, `--ease-out`; chỉ đổi `transform`, `opacity`, màu; đặt trong khối `prefers-reduced-motion: no-preference`.
 
 ## Luồng chính nên thử
-- Sinh viên: Tổng quan -> Bài học -> đọc bài (bấm vào chữ vàng) -> Kiểm tra từ vựng (đạt từ 50% thì mở level sau) -> Hội thoại -> Bài tập (tự lưu nháp, nộp).
+- Sinh viên: Tổng quan -> Bài học -> đọc bài (bấm vào chữ vàng) -> trả lời Kiểm tra nhanh -> Kiểm tra từ vựng (đạt từ 70% thì mở level sau) -> Hội thoại -> Bài tập (tự lưu nháp, nộp).
 - Giảng viên: Glossary & hội thoại (thêm / sửa / xóa) -> Quản lý lý thuyết (chú thích thuật ngữ) -> Soạn & chấm bài tập (sinh viên vừa nộp sẽ hiện trong danh sách chấm; lưu điểm xong tự mở bài chờ kế tiếp).
 - Tài khoản bị khóa hoặc đổi vai trò khi đang mở trang thì bị đưa ra ngay, trang Đăng nhập báo lý do. Web chưa có server nên chỉ có tác dụng trong cùng trình duyệt. Không khóa hay hạ quyền được quản trị viên cuối cùng đang hoạt động.
 - Quản trị viên: Người dùng (tìm, lọc, chọn nhiều người để duyệt hoặc khóa, đặt lại mật khẩu, xem nhật ký thao tác) -> Cấu hình hệ thống (đổi điểm qua level, đóng đăng ký).

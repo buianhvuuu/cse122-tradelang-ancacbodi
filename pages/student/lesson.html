@@ -231,6 +231,18 @@
             </section>
           </div>
 
+          <!-- Kiểm tra nhanh: đúng hết mới được tính là đã học (thay cho việc tự bấm "đã học") -->
+          <form class="card" id="self-check" novalidate hidden>
+            <h2 id="h-check" tabindex="-1">Kiểm tra nhanh</h2>
+            <p class="muted">Trả lời theo trí nhớ. Đúng hết thì bài này được tính là đã học.</p>
+            <div class="mt" id="check-list"></div>
+            <p class="notice" id="check-msg" role="status" hidden></p>
+            <div class="row mt">
+              <button type="submit" class="btn primary" id="check-send">Xong</button>
+              <button type="button" class="btn" id="check-back">Đọc lại bài</button>
+            </div>
+          </form>
+
           <aside class="card mt row between" id="after">
             <span class="muted">Học xong thì làm bài kiểm tra Level <span id="lv-a"></span> để mở level tiếp theo.</span>
             <span class="row">
@@ -254,6 +266,10 @@
       <template id="tpl-g-note-typo"><li class="typo"><strong data-f="title"></strong> <span data-f="text"></span></li></template>
       <template id="tpl-g-note-tip"><li class="tip"><strong data-f="title"></strong> <span data-f="text"></span></li></template>
       <template id="tpl-g-tile"><button type="button" class="g-tile"><span data-f="word" lang="en"></span></button></template>
+
+      <!-- Mẫu 1 câu và 1 đáp án của phần Kiểm tra nhanh -->
+      <template id="tpl-check-q"><fieldset class="check-q"><legend data-f="text"></legend><div class="opts" data-opts></div></fieldset></template>
+      <template id="tpl-check-opt"><label class="opt"><input type="radio"><span data-f="text"></span></label></template>
 
       <!-- Mẫu 1 thuật ngữ trong bài -->
       <template id="tpl-term">

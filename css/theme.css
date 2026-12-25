@@ -271,3 +271,18 @@ a.card.card-link:hover { border-color: #93c5fd; }
   .page-actions { max-width: 100%; }
   .page-actions select { width: 100%; }
 }
+
+/* Đang làm bài kiểm tra: ẩn ô tìm nhanh, đánh dấu câu đã trả lời (chưa cho biết đúng sai) */
+.exam .find-btn { visibility: hidden; }
+.qnav button.done { background: var(--primary-soft); border-color: transparent; color: var(--color-primary); }
+.qnav button.on.done { border-color: var(--color-primary); }
+
+/* Kiểm tra nhanh cuối bài học */
+.check-q { border: 0; margin: 0 0 20px; padding: 0; min-width: 0; }
+.check-q legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+.check-q .opts { display: grid; gap: 8px; }
+
+/* Vài con số tóm tắt trong hộp thoại sinh viên */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; }
+.facts dt { color: var(--color-muted, #475569); font-size: 13px; }
+.facts dd { margin: 0; font-weight: 700; font-size: 18px; }

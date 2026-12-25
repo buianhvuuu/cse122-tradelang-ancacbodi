@@ -23,7 +23,7 @@
 
       if (s === 'locked') {
         levels.append(TL.fromTemplate('tpl-locked', {
-          text: 'Level ' + lv + ' – ' + TL.levelName(lv) + ' khóa. Đạt từ ' + TL.passScore() + '% bài kiểm tra Level ' + (lv - 1) + ' để mở.'
+          text: 'Level ' + lv + ' – ' + TL.levelName(lv) + ' khóa. Học hết bài và đạt từ ' + TL.passScore() + '% bài kiểm tra Level ' + (lv - 1) + ' để mở.'
         }));
         return;
       }

@@ -17,8 +17,8 @@
     if (q.kind === 'mcq') {
       box = TL.fromTemplate('tpl-mcq', {});
       var graded = sub && sub.score !== null && sub.score !== undefined;
-      TL.fillList(box.querySelector('[data-opts]'), q.options.map(function (o, k) {
-        var label = TL.fromTemplate('tpl-mcq-opt', { text: o }), radio = label.querySelector('input');
+      TL.fillList(box.querySelector('[data-opts]'), TL.optionOrder(user.id, a, q).map(function (k) { // k: số thứ tự gốc trong đề
+        var label = TL.fromTemplate('tpl-mcq-opt', { text: q.options[k] }), radio = label.querySelector('input');
         var on = String(v) === String(k);
         radio.name = fieldId;
         radio.value = k;
@@ -65,7 +65,7 @@
     graded.hidden = !hasScore;
     if (sub && !hasScore) {
       wait.textContent = 'Bạn đã nộp lúc ' + TL.fmtDM(sub.at) + (TL.isLate(sub, a) ? ' (nộp muộn)' : '') + '. Đang chờ giảng viên chấm.' +
-        (sub.auto === null ? '' : ' Phần tự động chấm được ' + sub.auto + ' điểm.');
+        (sub.auto === null ? '' : ' Điểm và đáp án hiện sau khi giảng viên chấm.');
     }
     document.getElementById('st-late').hidden = !!sub || a.due >= TL.today();
     document.getElementById('st-noans').hidden = !sub || !!sub.answers;

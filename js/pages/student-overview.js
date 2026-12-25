@@ -2,7 +2,8 @@
 (function () {
   function topicInfo(uid, t, pct) {
     var lv = TL.unlockedLevel(uid, t.id);
-    if (TL.topicDone(uid, t.id)) return 'Đã xong 3/3 level';
+    if (TL.topicDone(uid, t.id)) return 'Đã hoàn thành';
+    if (TL.levelPassed(uid, t.id, 3)) return 'Qua 3/3 level, còn ' + (TL.lessonsOf(t.id).length - TL.learnedIn(uid, t.id).length) + ' bài chưa học';
     if (pct === 0 && !TL.learnedIn(uid, t.id).length && lv === 1) return 'Chưa bắt đầu';
     return 'Đang học Level ' + lv + ' – ' + TL.levelName(lv);
   }
@@ -17,6 +18,12 @@
       document.getElementById('st-avg').textContent = st.avg === null ? '—' : st.avg + '%';
       document.getElementById('st-submitted').textContent = st.submitted;
       document.getElementById('st-known').textContent = st.known;
+
+      // Người mới chưa làm gì thì chỉ đường, không chào như người cũ
+      var p = TL.progress(user.id);
+      if (!p.seen && !p.learned.length) {
+        document.getElementById('hello-sub').textContent = 'Bắt đầu từ bài đầu tiên bên dưới. Mỗi bài có 3 từ mới; học hết bài của một level thì làm bài kiểm tra để mở level sau.';
+      }
 
       // Tiến độ từng chủ đề
       var rows = TL.db.topics.map(function (t) {

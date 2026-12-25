@@ -23,7 +23,7 @@ Sinh viên học tiếng Anh thương mại cần nhớ nhiều thuật ngữ (i
 ## 4. Nội dung học
 4 chủ đề: Chào hỏi, Hỏi giá và báo giá, Đàm phán hợp đồng, Thanh toán quốc tế.
 Mỗi chủ đề có 3 level (Cơ bản, Trung cấp, Nâng cao), mỗi level 2 bài học. Tổng 24 bài học, 12 hội thoại mẫu.
-Đạt từ 50% bài kiểm tra của level thì mở level tiếp theo (quản trị viên chỉnh được mức điểm này).
+Học hết bài của level rồi đạt từ 70% bài kiểm tra thì mở level tiếp theo (quản trị viên chỉnh được mức điểm này).
 
 ## 5. Chức năng chính
 - Sinh viên: tổng quan tiến độ, bài học có chú thích thuật ngữ (bấm để xem nghĩa và phiên âm), tra thuật ngữ có lọc, mô phỏng hội thoại, kiểm tra từ vựng, bài tập có lưu nháp và nộp một lần, flashcard ôn lặp lại ngắt quãng.
