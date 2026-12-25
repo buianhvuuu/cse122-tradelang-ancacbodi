@@ -1,4 +1,5 @@
-/* Sinh viên: đọc một bài học (lesson.html?id=...). Văn bản mẫu có chú thích thuật ngữ. */
+/* Sinh viên: học một bài (lesson.html?id=...). Bài có nội dung trong js/guides.js thì học theo 5 bước,
+   bài khác đọc văn bản mẫu có chú thích thuật ngữ. */
 (function () {
   var id = new URLSearchParams(location.search).get('id');
   function current() { var l = TL.lesson(id); return l && l.published ? l : null; }
@@ -65,6 +66,24 @@
         TL.toast(i >= 0 ? 'Đã bỏ đánh dấu' : 'Đã đánh dấu đã học', 'ok');
       };
       drawMark();
+
+      // Bài 5 bước: giấu văn bản và nghĩa cho tới khi học xong, để người học tự đoán
+      var guide = TL.guideOf(l);
+      function showReading(on) {
+        document.getElementById('reading').hidden = !on;
+        document.getElementById('after').hidden = !on;
+      }
+      document.getElementById('guide').hidden = !guide;
+      showReading(!guide);
+      if (guide) TL.startGuide(l, guide, function (missed) {
+        if (p.learned.indexOf(l.id) < 0) p.learned.push(l.id);
+        missed.map(TL.termByEn).forEach(function (t) { if (t) TL.fc.fail(user.id, t.id); }); // từ quên thì ôn lại hôm nay
+        TL.markSeen(user.id);
+        TL.save();
+        drawMark();
+        showReading(true);
+        TL.toast('Đã học xong bài', 'ok');
+      });
     }
   });
 })();

@@ -17,7 +17,7 @@ Thêm / sửa / xóa đều giữ lại sau khi tải lại trang. Ngày trong d
 Mật khẩu để dạng chữ thường trong localStorage vì đây chỉ là bản demo giao diện, không dùng cho hệ thống thật.
 
 Mở nhiều tab: mỗi tab giữ tài khoản riêng (giảng viên một tab, sinh viên một tab) và khi lưu sẽ gộp với thay đổi của tab kia, không ghi đè mất. Tab đang mở không tự vẽ lại, tải lại trang để thấy dữ liệu mới.
-Trình duyệt đã mở bản cũ: bấm "Đặt lại dữ liệu mẫu" để có bài đọc mới, bài làm mẫu và số liệu Phân tích đầy đủ.
+Trình duyệt đã mở bản cũ: bài đọc tự đổi sang bản mới; bấm "Đặt lại dữ liệu mẫu" để có thêm bài làm mẫu và số liệu Phân tích đầy đủ.
 
 ## Cách tính một số con số
 - Từ đã thuộc: tự đánh dấu, hoặc lần kiểm tra gần nhất trả lời đúng, hoặc flashcard đã nhớ. Chỉ đọc bài thì chưa tính.
@@ -31,6 +31,7 @@ index.html                 trang chuyển sang pages/index.html (để mở demo
 pages/index.html, pages/guest-terms.html, pages/guest-dialog.html   Khách
 pages/login.html, pages/register.html                                Đăng nhập, đăng ký
 pages/student/   overview, lessons, lesson, terms, dialog, quiz, assignments, assignment, flashcards
+                (lesson: bài có trong js/guides.js học theo 5 bước, bài khác đọc văn bản mẫu)
 pages/teacher/   overview, glossary (3 tab), theory, assignments, analytics
 pages/admin/     overview, users, settings
 css/style.css       màu, font và giao diện chung (không viết CSS inline trong HTML/JS)
@@ -38,6 +39,7 @@ css/theme.css       phông chữ, biểu tượng, chuyển động, ô tìm nha
 css/responsive.css  phần responsive (tablet, mobile), nạp cuối cùng
 fonts/              phông Be Vietnam Pro (giấy phép OFL), để sẵn nên không cần mạng
 js/data.js     dữ liệu mẫu ban đầu
+js/guides.js   nội dung các bài học 5 bước
 js/store.js    đọc/ghi localStorage + các hàm tính (mở level, điểm, tiến độ)
 js/report.js   tính số liệu cả lớp cho trang Tổng quan và Phân tích lớp của giảng viên
 js/ui.js       hàm dùng chung (hộp xác nhận, thông báo, phân trang, phiên âm)

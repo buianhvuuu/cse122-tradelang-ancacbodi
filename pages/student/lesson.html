@@ -87,7 +87,137 @@
             </div>
           </div>
 
-          <div class="split">
+          <!-- Bài học 5 bước: chỉ hiện với bài có nội dung trong js/guides.js -->
+          <div id="guide" hidden>
+            <p class="g-goal" id="g-goal"></p>
+            <ol class="g-steps" id="g-steps" aria-label="Các bước của bài học">
+              <li><button type="button">Vào việc</button></li>
+              <li><button type="button">Nghe hiểu</button></li>
+              <li><button type="button">Lấy mẫu câu</button></li>
+              <li><button type="button">Nhớ lại</button></li>
+              <li><button type="button">Tự nói</button></li>
+            </ol>
+
+            <!-- Bước 1: đứng trước tình huống, chọn câu để nói -->
+            <section class="card g-step" data-step="0">
+                <svg class="g-scene" viewBox="0 0 760 270" role="img" aria-label="Tom bước tới gian hàng ABC Trading của bạn ở hội chợ">
+                <rect width="760" height="270" fill="#dbeafe"/><rect y="222" width="760" height="48" fill="#b6cdf3"/>
+                <path d="M40 60h70v162H40zM125 85h60v137h-60z" fill="#c5d9f9"/>
+                <path d="M430 40h300v182H430z" fill="#1e3a8a"/><path d="M414 28h332v38H414z" fill="#1d4ed8"/>
+                <text x="580" y="54" text-anchor="middle" fill="#fff" font-size="21" font-weight="700">ABC TRADING</text>
+                <path d="M640 92h66v8h-66zM640 142h66v8h-66z" fill="#93b4f5"/><path d="M648 68h16v24h-16zM670 74h14v18h-14zM648 118h22v24h-22zM678 112h18v30h-18z" fill="#fbbf24"/>
+                <ellipse cx="300" cy="238" rx="52" ry="8" fill="#8fb0e8"/>
+                <path d="M280 170h18l2 66h-18zM304 170h18l4 66h-18z" fill="#1e293b"/><path d="M270 118q30-22 60 0l4 62h-68z" fill="#475569"/><path d="M294 109h14l-7 34z" fill="#fff"/><path d="M299 116h5l3 24-5 6-5-6z" fill="#dc2626"/>
+                <path d="M326 122l46 26 22-6 3 10-26 9-50-24z" fill="#475569"/><circle cx="399" cy="146" r="8" fill="#f1c7a5"/>
+                <circle cx="300" cy="86" r="22" fill="#f1c7a5"/><path d="M277 86q-2-28 24-27 24 0 22 25-10-10-28-10-10 2-18 12z" fill="#7c4a21"/><circle cx="309" cy="87" r="2.2" fill="#0f172a"/><path d="M304 97q6 4 10 0" stroke="#0f172a" stroke-width="2" fill="none"/>
+                <path d="M494 66q36-10 40 30l4 40h-70z" fill="#0f172a"/><path d="M470 124q32-24 64 0l6 60h-76z" fill="#f8fafc"/><circle cx="502" cy="90" r="22" fill="#eebf98"/><path d="M480 90q0-30 24-28 24 2 21 30-6-16-22-19-14 3-23 17z" fill="#0f172a"/><circle cx="493" cy="91" r="2.2" fill="#0f172a"/><path d="M488 101q5 4 10 0" stroke="#0f172a" stroke-width="2" fill="none"/>
+                <path d="M440 176h200v60H440z" fill="#3b82f6"/><path d="M430 168h220v12H430z" fill="#fff"/><text x="540" y="214" text-anchor="middle" fill="#fff" font-size="17">Bạn đứng đây</text>
+                <path d="M34 16h232q12 0 12 12v28q0 12-12 12h-4l12 16-32-16H34q-12 0-12-12V28q0-12 12-12z" fill="#fff"/><text x="38" y="48" font-size="17" fill="#0f172a">I'm Tom from Pacific Foods.</text></svg>
+              <h2 tabindex="-1">Tom bước tới gian hàng của bạn. Bạn nói gì?</h2>
+              <p class="muted">Bạn là Lan, nhân viên ABC Trading ở hội chợ. Cứ chọn theo cảm giác, sai cũng được.</p>
+              <div class="opts mt" id="g-first"></div>
+              <p class="notice mt-s" id="g-first-fb" role="status" hidden><strong></strong> <span></span></p>
+              <div class="row mt" id="g-first-next" hidden><button type="button" class="btn primary" data-next>Nghe cả cuộc nói chuyện</button></div>
+            </section>
+
+            <!-- Bước 2: đọc từng câu, đoán nghĩa từ câu xung quanh -->
+            <section class="card g-step" data-step="1" hidden>
+              <h2 tabindex="-1">Đọc từng câu và đoán nghĩa</h2>
+              <p class="muted">Chưa có nghĩa sẵn. Nhìn câu xung quanh mà đoán từ được tô vàng.</p>
+              <ol class="chat plain-list mt" id="g-talk"></ol>
+              <div class="mt" id="g-ask">
+                <h3>Ở đây "<span id="g-ask-word"></span>" là gì?</h3>
+                <div class="opts g-means mt-s" id="g-means"></div>
+                <p class="notice mt-s" id="g-means-fb" role="status" hidden><strong></strong> <span></span></p>
+              </div>
+              <div class="row mt" id="g-line"><button type="button" class="btn primary" id="g-line-btn">Câu tiếp theo</button></div>
+              <div class="mt" id="g-talk-done" hidden>
+                <p class="notice ok">Bạn vừa tự đoán ra nghĩa của các từ trong bài.</p>
+                <button type="button" class="btn primary" id="g-talk-next" data-next>Lấy mẫu câu để dùng</button>
+              </div>
+            </section>
+
+            <!-- Bước 3: điền thông tin của mình vào mẫu câu -->
+            <section class="card g-step" data-step="2" hidden>
+              <h2 tabindex="-1">Biến câu của Lan thành câu của bạn</h2>
+              <p class="muted">Điền thông tin của bạn. Ba câu bên dưới đổi theo, và bạn sẽ dùng lại ở bước cuối.</p>
+              <form id="g-me" novalidate>
+                <div class="form-grid mt">
+                  <div class="field"><label for="g-name">Tên bạn</label><input id="g-name" type="text" maxlength="30" autocomplete="off" placeholder="Ví dụ: Minh"></div>
+                  <div class="field"><label for="g-co">Công ty</label><input id="g-co" type="text" maxlength="40" autocomplete="off" placeholder="Ví dụ: Hai Phong Coffee"></div>
+                  <div class="field"><label for="g-title">Đồng nghiệp là</label><select id="g-title"><option value="Ms.">Nữ (Ms.)</option><option value="Mr.">Nam (Mr.)</option></select></div>
+                  <div class="field"><label for="g-mate">Tên đồng nghiệp</label><input id="g-mate" type="text" maxlength="30" autocomplete="off" placeholder="Ví dụ: Hoa"></div>
+                  <div class="field"><label for="g-role">Người đó phụ trách</label><select id="g-role"><option value="sales">bán hàng (sales)</option><option value="exports">xuất khẩu (exports)</option><option value="purchasing">mua hàng (purchasing)</option><option value="marketing">marketing</option></select></div>
+                </div>
+                <ul class="plain-list mt" id="g-patterns"></ul>
+                <div class="row mt">
+                  <button type="submit" class="btn primary" id="g-patterns-next">Cất mẫu đi và thử nhớ lại</button>
+                  <span class="muted" id="g-patterns-msg">Điền đủ ba ô tên để đi tiếp.</span>
+                </div>
+              </form>
+            </section>
+
+            <!-- Bước 4: tự nhớ lại, câu sai quay lại ở cuối -->
+            <section class="card g-step" data-step="3" hidden>
+              <h2 tabindex="-1">Không nhìn mẫu, nói lại bằng tiếng Anh</h2>
+              <form id="g-recall" novalidate>
+                <p class="muted">Còn <span id="g-left"></span> câu. Câu nào sai sẽ quay lại ở cuối.</p>
+                <h3 class="mt" id="g-recall-ask"></h3>
+                <div id="g-tiles">
+                  <div class="g-tiles g-out" id="g-out" role="group" aria-label="Câu của bạn"></div>
+                  <div class="g-tiles" id="g-in" role="group" aria-label="Các từ để xếp"></div>
+                </div>
+                <div class="field mt-s" id="g-gap">
+                  <label for="g-typed"><span id="g-before"></span> <b id="g-first-letters"></b> <span id="g-after"></span></label>
+                  <input id="g-typed" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ phần còn thiếu">
+                </div>
+                <p class="notice mt-s" id="g-recall-fb" role="status" hidden><strong></strong> <span></span></p>
+                <div class="row mt">
+                  <button type="submit" class="btn primary" id="g-check">Kiểm tra</button>
+                  <button type="button" class="btn" id="g-giveup">Không nhớ, cho xem</button>
+                  <button type="button" class="btn primary" id="g-recall-next" hidden>Tiếp</button>
+                </div>
+              </form>
+              <div id="g-recall-done" hidden>
+                <p class="notice ok mt-s">Bạn đã nhớ lại được tất cả các câu. Giờ dùng chúng với một người đang chờ bạn trả lời.</p>
+                <button type="button" class="btn primary" data-next>Gặp Tom</button>
+              </div>
+            </section>
+
+            <!-- Bước 5: tự trả lời, máy dò xem đủ ý chưa -->
+            <section class="card g-step" data-step="4" hidden>
+              <form id="g-speak" novalidate>
+                <h2 tabindex="-1">Tom đang chờ bạn trả lời</h2>
+                <p class="muted">Nói to câu của bạn, rồi gõ lại. Nói khác mẫu cũng được, miễn là đủ ý.</p>
+                <ol class="chat plain-list mt" id="g-chat"></ol>
+                <div class="field mt">
+                  <label for="g-said" id="g-job"></label>
+                  <textarea id="g-said" rows="3" maxlength="200" autocomplete="off"></textarea>
+                </div>
+                <p class="notice info mt-s" id="g-hint-text" hidden></p>
+                <p class="notice mt-s" id="g-said-fb" role="status" hidden><strong></strong> <span></span></p>
+                <ul class="g-checks" id="g-checks" hidden></ul>
+                <div class="row mt">
+                  <button type="submit" class="btn primary" id="g-send">Trả lời Tom</button>
+                  <button type="button" class="btn" id="g-hint">Xem mẫu câu</button>
+                  <button type="button" class="btn primary" id="g-turn-next" hidden>Tiếp</button>
+                </div>
+              </form>
+              <div id="g-finish" hidden>
+                <h2 tabindex="-1">Đây là lời giới thiệu của bạn</h2>
+                <div class="g-result mt-s" id="g-result"></div>
+                <p class="muted mt" id="g-review"></p>
+                <div class="row mt">
+                  <button type="button" class="btn say-text" id="g-say-all" data-say><span class="ico i-sound" aria-hidden="true"></span>Nghe lại</button>
+                  <a class="btn" href="flashcards.html">Ôn bằng flashcard</a>
+                  <button type="button" class="btn" id="g-again">Học lại từ đầu</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Trang đọc: văn bản mẫu và thuật ngữ. Bài 5 bước thì chỉ hiện sau khi học xong -->
+          <div class="split" id="reading">
             <section class="card" aria-labelledby="h-sample">
               <h2 id="h-sample">Văn bản mẫu</h2>
               <p class="hint mt-s">Bấm vào chữ có nền vàng để xem nghĩa và phiên âm IPA.</p>
@@ -100,7 +230,7 @@
             </section>
           </div>
 
-          <aside class="card mt row between">
+          <aside class="card mt row between" id="after">
             <span class="muted">Học xong thì làm bài kiểm tra Level <span id="lv-a"></span> để mở level tiếp theo.</span>
             <span class="row">
               <a class="btn primary" id="go-quiz" href="quiz.html">Làm bài kiểm tra</a>
@@ -109,6 +239,16 @@
           </aside>
         </article>
       </div>
+
+      <!-- Các mẫu của bài 5 bước: câu hội thoại, lựa chọn, mẫu câu, thẻ từ -->
+      <template id="tpl-g-line">
+        <li class="bubble-row"><span class="who-l" data-f="who"></span><div class="bubble"><span data-f="en" lang="en"></span> <button type="button" class="say" data-say aria-label="Nghe câu này"><span class="ico i-sound" aria-hidden="true"></span></button><span class="vi" data-f="vi"></span></div></li>
+      </template>
+      <template id="tpl-g-opt"><button type="button" class="opt"><span data-f="text"></span></button></template>
+      <template id="tpl-g-pattern">
+        <li class="g-pattern"><span class="small muted" data-f="use"></span><p class="g-en" data-f="en" lang="en"></p><span class="small muted" data-f="note"></span></li>
+      </template>
+      <template id="tpl-g-tile"><button type="button" class="g-tile"><span data-f="word" lang="en"></span></button></template>
 
       <!-- Mẫu 1 thuật ngữ trong bài -->
       <template id="tpl-term">
@@ -120,10 +260,12 @@
   </div>
 
   <script src="../../js/data.js"></script>
+  <script src="../../js/guides.js"></script>
   <script src="../../js/store.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
   <script src="../../js/search.js"></script>
+  <script src="../../js/pages/lesson-guide.js"></script>
   <script src="../../js/pages/student-lesson.js"></script>
 </body>
 </html>

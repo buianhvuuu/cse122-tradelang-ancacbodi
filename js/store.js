@@ -21,6 +21,7 @@
         if (!parsed || parsed.v !== 1) throw new Error('Dữ liệu cũ không dùng được');
         TL.db = parsed;
         lastRaw = raw;
+        TL.refreshTexts(TL.db.lessons);
       } else {
         TL.db = TL.buildSeed();
         TL.save();

@@ -248,6 +248,17 @@
     'When you buy goods from another country, the price of the product is only one part of the cost. You may also pay customs duty when the goods arrive.\nThe way you pay also has a cost. A wire transfer is fast, but the bank takes a fee each time. With documentary collection, the banks send the documents and collect the money for the seller. It is cheaper than an L/C, but it is less safe.\nAsk your bank for the fees before you sign.'
   ];
 
+  // Trình duyệt từng mở bản cũ còn lưu văn bản cũ: 3 câu ví dụ ghép lại, chưa phải hội thoại.
+  // Còn y nguyên bản cũ (giảng viên chưa sửa) thì thay bằng văn bản mới, các dữ liệu khác giữ nguyên.
+  TL.refreshTexts = function (lessons) {
+    var counter = {};
+    LESSONS.forEach(function (l, i) {
+      var key = l[0] + '-' + l[1], n = counter[key] = (counter[key] || 0) + 1;
+      var old = TERMS[l[0]][l[1] - 1].slice((n - 1) * 3, n * 3).map(function (w) { return w[3]; }).join('\n');
+      lessons.forEach(function (x) { if (TEXTS[i] && x.id === 'l-' + (i + 1) && x.text === old) x.text = TEXTS[i]; });
+    });
+  };
+
   // ---------- Hội thoại mẫu: 'S' = người bán, 'B' = người mua ----------
   // [tên, chủ đề, level, các lượt "vai|tiếng Anh|tiếng Việt"]
   var DIALOGS = [
