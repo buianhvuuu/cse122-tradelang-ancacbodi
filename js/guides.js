@@ -41,20 +41,58 @@
         { ask: 'Bạn đưa danh thiếp cho khách.', tiles: ['business', 'is', 'card', 'Here', 'my'], answer: 'Here is my business card', term: 'business card' }
       ],
 
-      // Bước 5: tự nói. checks = [ý cần có, mẫu dò]. Chỉ dò đủ ý, không chấm ngữ pháp
+      // Bước 5: tự nói. Cách chấm ở js/grade.js.
+      // ideas = các ý phải có, mỗi ý có nhiều cách nói (any), trúng một cách là đủ.
+      // Mẫu dò chạy trên câu viết thường, đã đổi "I'm" thành "i am", "he's" thành "he is".
+      // tips = câu vẫn đạt nhưng có cách nói tự nhiên hơn.
       partner: 'Tom',
       turns: [
-        { en: 'Good morning! I\'m Tom from Pacific Foods.', job: 'Chào lại, nói tên và công ty của bạn.', checks: [
-          ['Có lời chào', /\b(good (morning|afternoon|evening)|hello|hi|nice to meet)\b/i],
-          ['Có xưng tên', /\b(my name is|my name's|i am|i'm)\b/i],
-          ['Có nói công ty', /\b(work (for|at)|from)\s+\w/i]] },
-        { en: 'Nice to meet you. And who is this?', job: 'Giới thiệu đồng nghiệp và người đó phụ trách việc gì.', checks: [
-          ['Có câu giới thiệu', /\b(introduce|this is|meet my)\b/i],
-          ['Có nói công việc', /\b(in charge of|responsible for|manager|director|works? in)\b/i]] },
-        { en: 'Great to meet you both. How can I contact you later?', job: 'Đưa danh thiếp cho Tom.', checks: [
-          ['Có nhắc tới danh thiếp', /\bbusiness card\b/i],
-          ['Có câu đưa đồ', /\b(here is|here's|this is|take|have)\b/i]] }
-      ]
+        { en: 'Good morning! I\'m Tom from Pacific Foods.', job: 'Chào lại, nói tên và công ty của bạn.',
+          ideas: [
+            { label: 'Lời chào', any: [
+              /\b(good (morning|afternoon|evening|day)|hello|hi|hey|greetings|welcome|how do you do|how are you)\b/,
+              /\b(nice|pleased|glad|great|good|happy|lovely|delighted|honou?red|pleasure)\b[^.!?]*\b(meet|meeting|see|seeing|know)\b/] },
+            { label: 'Tên của bạn', any: [
+              /\b(my (full )?name is|name is|call me|known as) [a-z]/,
+              /\b(i am|this is|it is) (?!(from|at|in|on|with|for|the|an?|my|your|our|so|very|really|also|here|glad|happy|pleased|nice|great|good|delighted|honou?red|working|representing|responsible|currently|sorry|fine)\b)[a-z]/] },
+            { label: 'Công ty của bạn', any: [
+              /\b(work|works|working|worked|job|position|intern|employed|employee|staff|member|manager|director|representative|founder|owner|sales|marketing)\b[^.!?]* (for|at|in|with|of|by) (?!charge\b)[a-z0-9]/,
+              /\b(i am|we are|here|name is [a-z]+( [a-z]+)?|am [a-z]+( [a-z]+)?|is [a-z]+( [a-z]+)?),? (from|with|at|of) [a-z0-9]/,
+              /\b(come|comes|here|calling) from [a-z0-9]/, /\b(represent|representing|on behalf of|run|own) [a-z0-9]/, /\b(my|our) company\b[^.!?]* is [a-z0-9]/] }
+          ],
+          tips: [[/\bhey\b/, '"Hey" hơi suồng sã. Gặp đối tác lần đầu nên dùng "Hello" hoặc "Good morning".']] },
+        { en: 'Nice to meet you. And who is this?', job: 'Giới thiệu đồng nghiệp và người đó phụ trách việc gì.',
+          ideas: [
+            { label: 'Giới thiệu người đó', any: [
+              /\b(introduce|introducing|present|meet|this is|that is|here is|here comes|say hello to|with me is|(his|her) name is)\b/,
+              /\bmy ([a-z]+ )?(colleague|co-?worker|teammate|team mate|partner|boss|manager|director|assistant|associate|friend|supervisor)\b/,
+              /\b(he|she) is (?!(in|on|at|from|with|working|responsible|the|an?|our|very|here|also)\b)[a-z]+/] },
+            { label: 'Công việc của người đó', any: [
+              /\b(in charge of|responsible for|takes? care of|taking care of|looks? after|looking after|deals? with|dealing with|speciali[sz]es in|head of|works? on|working on) [a-z]/,
+              /\b(handles?|handling|manages?|managing|leads?|leading|runs?|running|heads|oversees?|supervises?|covers?|does|is doing|organi[sz]es) (?!(you|me|to)\b)[a-z]/,
+              /\b(works?|working|worked|job|position|role)\b[^.!?]* (in|as|for|at|with|is) [a-z]/,
+              /\b(sales|marketing|exports?|exporting|imports?|purchasing|procurement|finance|accounting|logistics|production|hr|human resources|customer service|design|engineering|it|legal)( [a-z]+)? (department|team|sector|section|division|field|side|staff|manager|director|specialist|executive|officer|representative|assistant|guy|lead)\b/,
+              /\b(our|the|an?|my) ([a-z]+ ){0,2}(manager|director|accountant|engineer|designer|assistant|secretary|supervisor|specialist|executive|representative|officer|buyer|seller|salesman|salesperson|marketer|interpreter|ceo)\b/] }
+          ],
+          tips: [
+            [/\bhere is (?!my (colleague|co-?worker|partner|manager|boss|friend))[a-z]+/, 'Giới thiệu người thì nói "This is Tuan" tự nhiên hơn. "Here is..." thường dùng khi đưa đồ.'],
+            [/\bworking in (?!the\b)[a-z]+ (sector|department|team|field)\b/, 'Nói về công việc lâu dài thì dùng "He works in marketing" hoặc "He works in the marketing department".']] },
+        { en: 'Great to meet you both. How can I contact you later?', job: 'Đưa danh thiếp cho Tom.',
+          ideas: [
+            { label: 'Nhắc tới danh thiếp', any: [
+              /\b(business|name|visiting|calling|contact) cards?\b/, /\b(my|this|our|a|the) cards?\b/] },
+            { label: 'Mời Tom nhận hoặc liên hệ', any: [
+              /\b(here is|here are|here you (are|go)|this is|these are)\b/,
+              /\b(take|have|get|keep|accept|receive|give|giving|offer|hand|leave|pass|show|exchange|grab|see|check|use|look at)\b/,
+              /\b(contact|reach|call|phone|email|e-mail|message|text|find|ring)\b/, /\b(is|are) on (my|the|this) card\b/] }
+          ] }
+      ],
+
+      // Từ hay dùng trong các câu trả lời trên, để bắt lỗi chính tả
+      spell: ('good morning afternoon evening hello nice glad pleased pleasure meet meeting name from work works working company represent ' +
+        'representative introduce introducing colleague coworker teammate partner assistant manager director supervisor charge responsible ' +
+        'handles manages marketing sales exports purchasing accounting logistics department sector team business card cards here this please ' +
+        'take contact email phone').split(' ').concat(['business card', 'good morning'])
     }
   };
 

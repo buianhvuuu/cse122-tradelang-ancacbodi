@@ -188,7 +188,7 @@
             <section class="card g-step" data-step="4" hidden>
               <form id="g-speak" novalidate>
                 <h2 tabindex="-1">Tom đang chờ bạn trả lời</h2>
-                <p class="muted">Nói to câu của bạn, rồi gõ lại. Nói khác mẫu cũng được, miễn là đủ ý.</p>
+                <p class="muted">Nói to câu của bạn, rồi gõ lại. Dùng từ khác, cấu trúc khác đều được, miễn là đủ ý.</p>
                 <ol class="chat plain-list mt" id="g-chat"></ol>
                 <div class="field mt">
                   <label for="g-said" id="g-job"></label>
@@ -200,6 +200,7 @@
                 <div class="row mt">
                   <button type="submit" class="btn primary" id="g-send">Trả lời Tom</button>
                   <button type="button" class="btn" id="g-hint">Xem mẫu câu</button>
+                  <button type="button" class="btn" id="g-skip" hidden>Câu mình đủ ý rồi, đi tiếp</button>
                   <button type="button" class="btn primary" id="g-turn-next" hidden>Tiếp</button>
                 </div>
               </form>
@@ -248,6 +249,10 @@
       <template id="tpl-g-pattern">
         <li class="g-pattern"><span class="small muted" data-f="use"></span><p class="g-en" data-f="en" lang="en"></p><span class="small muted" data-f="note"></span></li>
       </template>
+      <template id="tpl-g-note-ok"><li class="ok"><strong data-f="title"></strong> <span data-f="text"></span></li></template>
+      <template id="tpl-g-note-missing"><li class="missing"><strong data-f="title"></strong> <span data-f="text"></span>.</li></template>
+      <template id="tpl-g-note-typo"><li class="typo"><strong data-f="title"></strong> <span data-f="text"></span></li></template>
+      <template id="tpl-g-note-tip"><li class="tip"><strong data-f="title"></strong> <span data-f="text"></span></li></template>
       <template id="tpl-g-tile"><button type="button" class="g-tile"><span data-f="word" lang="en"></span></button></template>
 
       <!-- Mẫu 1 thuật ngữ trong bài -->
@@ -265,6 +270,7 @@
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
   <script src="../../js/search.js"></script>
+  <script src="../../js/grade.js"></script>
   <script src="../../js/pages/lesson-guide.js"></script>
   <script src="../../js/pages/student-lesson.js"></script>
 </body>

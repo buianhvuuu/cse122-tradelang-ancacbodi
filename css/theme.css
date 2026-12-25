@@ -187,8 +187,11 @@ dialog.finder::backdrop { background: rgba(15, 23, 42, .45); }
 .g-out { padding-bottom: 8px; border-bottom: 2px solid var(--color-border); }
 .g-tile { min-height: 44px; padding: 8px 14px; border: 1px solid #94a3b8; border-radius: 8px; background: #fff; cursor: pointer; }
 .g-tile:disabled { opacity: .3; cursor: default; }
-.g-checks { margin: 0; padding-left: 20px; color: var(--color-danger); }
-.g-checks .ok { color: var(--color-success); }
+.g-checks { display: grid; gap: 6px; margin: 10px 0 0; padding-left: 20px; }
+.g-checks .ok strong { color: var(--color-success); }
+.g-checks .missing strong { color: var(--color-danger); }
+.g-checks .typo strong { color: var(--color-warning); }
+.g-checks .tip strong { color: var(--color-primary); }
 .g-result { display: grid; gap: 8px; padding: 20px; border-radius: 10px; background: var(--color-primary); color: #fff; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
 .no-speech .say-text { display: none; }
 

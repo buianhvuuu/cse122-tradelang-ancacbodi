@@ -5,8 +5,9 @@
   var step, reached;           // bước đang mở, bước xa nhất đã tới (0..4)
   var lines, line, wrong;      // bước 2: các câu, câu đang đọc, đáp án đã chọn sai
   var queue, picked, result;   // bước 4: câu còn phải làm, từ đã xếp, kết quả câu này ('' | 'ok' | 'bad')
+  var typo;                    // bước 4: gõ gần đúng thì ghi sai chỗ nào, rỗng nếu không phải lỗi chính tả
   var missed;                  // thuật ngữ trả lời sai ở bước 4, cuối bài đưa vào lượt ôn
-  var turn, said, checked;     // bước 5: lượt nói, câu đã nói, đã bấm trả lời chưa
+  var turn, said, checked, grade;     // bước 5: lượt nói, câu đã nói, đã bấm trả lời chưa, kết quả chấm
 
   function $(id) { return document.getElementById(id); }
   function show(id, on) { $(id).hidden = !on; }
@@ -160,7 +161,7 @@
       $('g-after').textContent = q.after;
       $('g-typed').readOnly = !!result;
     }
-    if (result) feedback('g-recall-fb', result === 'ok', result === 'ok' ? 'Đúng rồi.' : 'Chưa đúng. Câu này sẽ quay lại.', sentence(q));
+    if (result) feedback('g-recall-fb', result === 'ok', result === 'ok' ? 'Đúng rồi.' : typo ? 'Sai chính tả: ' + typo + '. Câu này sẽ quay lại.' : 'Chưa đúng. Câu này sẽ quay lại.', sentence(q));
     else show('g-recall-fb', false);
     show('g-check', !result);
     show('g-giveup', !result);
@@ -174,6 +175,7 @@
     var text = q.tiles ? picked.map(function (k) { return q.tiles[k]; }).join(' ') : $('g-typed').value;
     if (!giveUp && !plain(text)) return; // chưa trả lời gì thì chưa chấm
     result = !giveUp && plain(text) === plain(q.answer) ? 'ok' : 'bad';
+    typo = result === 'bad' && !giveUp && !q.tiles ? TL.typoOf(plain(text), q.answer) : '';
     if (result === 'bad' && q.term && missed.indexOf(q.term) < 0) missed.push(q.term);
     drawRecall();
     $('g-recall-next').focus();
@@ -204,23 +206,28 @@
     $('g-job').textContent = t.job;
     drawChecks();
   }
+  function note(kind, title, text) { return TL.fromTemplate('tpl-g-note-' + kind, { title: title, text: text }); }
+  function typoText(t) { return '"' + t.wrong + '" phải viết là "' + t.right + '" (' + t.how + ').'; }
   function drawChecks() {
-    var t = guide.turns[turn], all = true;
-    TL.fillList($('g-checks'), t.checks.map(function (c) {
-      var ok = c[1].test($('g-said').value.replace(/’/g, "'")), li = document.createElement('li');
-      all = all && ok;
-      li.className = ok ? 'ok' : '';
-      li.textContent = c[0] + (ok ? '' : ' (còn thiếu)');
-      return li;
-    }));
-    if (checked) {
-      feedback('g-said-fb', all, all ? guide.partner + ' hiểu bạn.' : 'Còn thiếu ý.', '');
+    grade = checked ? TL.gradeSentence($('g-said').value.trim(), guide.turns[turn], guide.spell, [$('g-name').value, $('g-co').value, $('g-mate').value]) : null;
+    var ok = !!grade && grade.ok, notes = [];
+    if (grade) {
+      feedback('g-said-fb', ok, ok ? guide.partner + ' hiểu bạn.' : 'Còn thiếu ý.', ok && grade.typos.length ? 'Câu đủ ý, chỉ sai chính tả.' : '');
+      grade.typos.forEach(function (t) { notes.push(note('typo', 'Sai chính tả:', typoText(t))); });
+      grade.ideas.forEach(function (x) {
+        var li = note(x.ok ? 'ok' : 'missing', x.ok ? 'Đã có:' : 'Còn thiếu:', x.label);
+        if (x.maybe) li.append(' Có phải bạn định viết "' + x.maybe.right + '"? Bạn đang viết "' + x.maybe.wrong + '".');
+        notes.push(li);
+      });
+      grade.tips.forEach(function (t) { notes.push(note('tip', 'Tự nhiên hơn:', t)); });
     } else show('g-said-fb', false);
+    TL.fillList($('g-checks'), notes);
     show('g-checks', checked);
-    show('g-send', !(checked && all));
-    show('g-hint', !(checked && all));
-    show('g-turn-next', checked && all);
-    return all;
+    show('g-send', !ok);
+    show('g-hint', !ok);
+    show('g-turn-next', ok);
+    show('g-skip', checked && !ok); // luật dò không biết hết mọi cách nói, nên không chặn người học
+    return ok;
   }
   function send() {
     if (!$('g-said').value.trim()) { $('g-said').focus(); return; }
@@ -233,7 +240,7 @@
     show('g-hint-text', true);
   }
   function nextTurn() {
-    said[turn] = $('g-said').value.trim();
+    said[turn] = grade.fixed; // lời giới thiệu cuối bài dùng bản đã sửa chính tả
     turn++; checked = false;
     $('g-said').value = '';
     show('g-hint-text', false);
@@ -297,6 +304,7 @@
     });
     $('g-hint').addEventListener('click', hint);
     $('g-turn-next').addEventListener('click', nextTurn);
+    $('g-skip').addEventListener('click', nextTurn);
     $('g-again').addEventListener('click', function () { restart(); open(0); });
   }
 
