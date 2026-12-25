@@ -5,6 +5,7 @@
   var seed = 0; // đổi mỗi lần luyện để câu nhiễu và thứ tự không lặp lại
   var fresh = 0; // số câu đã hiện ở lần vẽ trước
   var step, shown, chosen; // step: lượt đang chờ trả lời; shown: các lượt đã hiện
+  var tried; // các câu đã chọn sai ở lượt này, không cho chọn lại
 
   // Thứ tự: theo chủ đề rồi level, giống trang Bài học
   function pickDialog() {
@@ -29,9 +30,9 @@
     while (step < d.turns.length && d.turns[step].r === 'S') { shown.push(step); step++; }
   }
   function start() {
-    step = 0; fresh = 0; shown = []; chosen = -1; seed = TL.newSeed();
+    step = 0; fresh = 0; shown = []; tried = []; chosen = -1; seed = TL.newSeed();
     advance();
-    document.getElementById('msg').textContent = '';
+    document.getElementById('msg').hidden = true;
     document.getElementById('hint-box').hidden = true;
     draw();
   }
@@ -53,6 +54,7 @@
       TL.fillList(document.getElementById('opts'), TL.dialogChoices(d, step, seed).map(function (text, i) {
         var b = TL.fromTemplate('tpl-opt', { key: 'ABC'[i], text: text });
         b.dataset.i = i;
+        if (tried.indexOf(i) >= 0) { b.classList.add('bad'); b.disabled = true; }
         return b;
       }));
       document.getElementById('send').disabled = true;
@@ -107,7 +109,7 @@
     if (!d || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open], .modal-back')) return;
     if (e.target.closest('select, input, textarea') || document.getElementById('answer').hidden) return;
     var o = /^[1-3]$/.test(e.key) && document.querySelectorAll('#opts .opt')[e.key - 1];
-    if (o) { e.preventDefault(); choose(o); document.getElementById('send').focus({ preventScroll: true }); }
+    if (o && !o.disabled) { e.preventDefault(); choose(o); document.getElementById('send').focus({ preventScroll: true }); }
   });
   document.getElementById('hint').addEventListener('click', function () {
     var box = document.getElementById('hint-box');
@@ -117,19 +119,23 @@
   document.getElementById('answer').addEventListener('submit', function (e) {
     e.preventDefault();
     var msg = document.getElementById('msg');
-    var right = TL.dialogChoices(d, step, seed)[chosen] === d.turns[step].en;
+    if (chosen < 0) return;
+    var text = TL.dialogChoices(d, step, seed)[chosen], right = text === d.turns[step].en;
     TL.recordTalk(user.id, d.id, right);
     if (right) {
-      shown.push(step); step++; chosen = -1;
-      msg.textContent = '';
+      shown.push(step); step++; chosen = -1; tried = [];
+      msg.hidden = true;
       document.getElementById('hint-box').hidden = true;
       advance();
       if (step >= d.turns.length && p.dialogs.indexOf(d.id) < 0) { p.dialogs.push(d.id); drawPick(); }
       draw();
     } else {
-      msg.textContent = shown.length ? 'Chưa đúng. Đọc lại câu của người bán và thử chọn lại.' : 'Chưa đúng. Bạn là người mở lời: đọc lại Tình huống rồi chọn câu hợp với tình huống đó.';
-      chosen = -1;
+      msg.querySelector('strong').textContent = 'Câu "' + text + '" chưa hợp.';
+      msg.querySelector('span').textContent = TL.whyWrongReply(d, step, text);
+      msg.hidden = false;
+      tried.push(chosen); chosen = -1;
       draw();
+      document.querySelector('#opts .opt:not(:disabled)').focus({ preventScroll: true }); // nút Gửi vừa bị khóa lại
     }
     TL.save();
   });

@@ -157,13 +157,21 @@
   // <button type="button" class="say" data-say="invoice" aria-label="Nghe phát âm">...</button>
   var canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   if (!canSpeak) document.documentElement.classList.add('no-speech'); // CSS ẩn hết nút nghe
+  // Các giọng tiếng Anh của máy, giọng Mỹ đứng trước
+  function voicesEn() {
+    function us(v) { return /^en[-_]US/i.test(v.lang) ? 0 : 1; }
+    return speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); }).sort(function (a, b) { return us(a) - us(b); });
+  }
+  function utter(text, voice) {
+    var u = new SpeechSynthesisUtterance(text);
+    u.voice = voice || null;
+    u.lang = voice ? voice.lang : 'en-US';
+    u.rate = 0.9; // chậm hơn bình thường một chút cho dễ nghe
+    return u;
+  }
   TL.speak = function (text, btn) {
     if (!canSpeak || !text) return;
-    var u = new SpeechSynthesisUtterance(text);
-    var voices = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
-    u.voice = voices.filter(function (v) { return /^en[-_]US/i.test(v.lang); })[0] || voices[0] || null;
-    u.lang = 'en-US';
-    u.rate = 0.9; // chậm hơn bình thường một chút cho dễ nghe
+    var u = utter(text, voicesEn()[0]);
     function off() { if (btn) btn.classList.remove('on'); }
     u.onend = off;
     u.onerror = function (e) {
@@ -174,6 +182,29 @@
     if (btn) btn.classList.add('on');
     speechSynthesis.speak(u);
   };
+  // Đọc cả cuộc nói chuyện, mỗi người một giọng. lines = [{ who, en }].
+  // on.line(i): đang đọc câu i; on.end(): đọc hết; on.fail(): máy không đọc được.
+  // Trả về hàm dừng. Bấm nghe câu khác giữa chừng cũng là dừng, lúc đó gọi on.stop().
+  TL.speakTalk = function (lines, on) {
+    var over = false, timer, kept = []; // giữ các câu lại, không thì Chrome có thể dọn mất trước khi báo đọc xong
+    function finish(how) { if (over) return; over = true; clearTimeout(timer); on[how](); }
+    if (!canSpeak) { finish('fail'); return function () {}; }
+    var voices = voicesEn(), names = [];
+    speechSynthesis.cancel();
+    lines.forEach(function (l, i) {
+      if (names.indexOf(l.who) < 0) names.push(l.who);
+      var k = names.indexOf(l.who), u = utter(l.en, voices[k % (voices.length || 1)]);
+      u.pitch = k % 2 ? 0.8 : 1.15; // máy chỉ có một giọng thì vẫn phân biệt được hai người
+      u.onstart = function () { clearTimeout(timer); if (!over) on.line(i); };
+      u.onend = function () { if (i === kept.length - 1) finish('end'); };
+      u.onerror = function (e) { finish(e.error === 'canceled' || e.error === 'interrupted' ? 'stop' : 'fail'); };
+      kept.push(u);
+      speechSynthesis.speak(u);
+    });
+    timer = setTimeout(function () { speechSynthesis.cancel(); finish('fail'); }, 4000); // có máy im lặng, không báo lỗi
+    return function () { finish('stop'); speechSynthesis.cancel(); };
+  };
+  if (canSpeak) window.addEventListener('pagehide', function () { speechSynthesis.cancel(); }); // sang trang khác thì thôi đọc
   // Bắt ở pha capture để bấm nút nghe trên flashcard không làm lật thẻ
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-say]') : null;

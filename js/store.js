@@ -451,13 +451,23 @@
     var others = TL.db.dialogs.filter(function (x) { return x.id !== d.id; });
     return [lines(others.filter(function (x) { return x.topic === d.topic; })), lines([d]), lines(others)];
   }
-  // 3 lựa chọn cho một lượt của người mua (1 đúng + 2 sai). seed đổi thì đổi câu nhiễu và thứ tự.
+  // 3 lựa chọn cho một lượt của người mua (1 đúng + 2 sai). Câu sai soạn sẵn ở js/replies.js,
+  // lượt nào chưa soạn thì lấy câu nhiễu ở trên. seed đổi thì đổi thứ tự (và câu nhiễu).
   TL.dialogChoices = function (d, turnIndex, seed) {
-    var r = TL.rng(hash(d.id + turnIndex) + (seed || 0)), correct = d.turns[turnIndex].en, picked = [];
-    wrongLines(d, correct).forEach(function (group) {
+    var r = TL.rng(hash(d.id + turnIndex) + (seed || 0)), correct = d.turns[turnIndex].en;
+    var picked = ((TL.WRONG_REPLIES || {})[correct] || []).map(function (x) { return x[0]; });
+    if (!picked.length) wrongLines(d, correct).forEach(function (group) {
       shuffle(group, r).forEach(function (x) { if (picked.length < 2 && picked.indexOf(x) < 0) picked.push(x); });
     });
     return shuffle(picked.concat([correct]), r);
+  };
+  // Vì sao câu vừa chọn chưa hợp. Câu nhiễu lấy từ hội thoại khác thì cho biết nghĩa của nó.
+  TL.whyWrongReply = function (d, turnIndex, text) {
+    var known = ((TL.WRONG_REPLIES || {})[d.turns[turnIndex].en] || []).filter(function (x) { return x[0] === text; })[0];
+    if (known) return known[1];
+    var vi = '';
+    TL.db.dialogs.forEach(function (x) { x.turns.forEach(function (t) { if (t.en === text) vi = t.vi; }); });
+    return (vi ? 'Câu này nghĩa là "' + vi + '" ' : '') + (turnIndex ? 'Nó không trả lời điều người bán vừa nói.' : 'Nó không hợp để mở đầu tình huống này.');
   };
 
   // ---------- Bài tập ----------

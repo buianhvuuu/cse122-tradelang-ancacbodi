@@ -44,6 +44,7 @@ css/responsive.css  phần responsive (tablet, mobile), nạp cuối cùng
 fonts/              phông Be Vietnam Pro (giấy phép OFL), để sẵn nên không cần mạng
 js/data.js     dữ liệu mẫu ban đầu
 js/guides.js   nội dung các bài học 5 bước
+js/replies.js  câu trả lời sai trong trang Hội thoại và lý do sai
 js/grade.js    chấm câu tự viết trong bài 5 bước: dò ý, bắt lỗi chính tả
 js/store.js    đọc/ghi localStorage + các hàm tính (mở level, điểm, tiến độ)
 js/report.js   tính số liệu cả lớp cho trang Tổng quan và Phân tích lớp của giảng viên
@@ -57,6 +58,7 @@ js/pages/*.js  mỗi trang một file, tên khớp tên trang
 - `Ctrl + K` (Mac: `Cmd + K`) mở ô tìm nhanh ở mọi trang sau đăng nhập. Gõ không dấu cũng ra. Sinh viên chỉ thấy nội dung ở level đã mở.
 - Bộ lọc ở Thuật ngữ, Glossary và Người dùng nằm trên địa chỉ trang (vd `terms.html?topic=quote&known=0`), nên tải lại hay bấm Quay lại vẫn giữ.
 - Kiểm tra từ vựng: phím 1-4 để chọn, Enter để kiểm tra và sang câu. Hội thoại: phím 1-3 và Enter.
+- Bài 5 bước cho nghe cả cuộc nói chuyện trước, trả lời xong ý chính mới hiện chữ. Trên máy không đọc được thì hiện chữ luôn.
 - Nút loa đọc từ bằng giọng có sẵn của trình duyệt. Máy không có giọng tiếng Anh thì hiện thông báo.
 
 ## Thêm biểu tượng, chuyển động

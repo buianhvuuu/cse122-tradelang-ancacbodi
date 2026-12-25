@@ -3,6 +3,7 @@
 (function () {
   var guide, lesson, onFinish;
   var step, reached;           // bước đang mở, bước xa nhất đã tới (0..4)
+  var heard, played, stopTalk; // bước 2: đã qua phần nghe chưa, đã nghe trọn chưa, hàm dừng khi đang đọc
   var lines, line, wrong;      // bước 2: các câu, câu đang đọc, đáp án đã chọn sai
   var queue, picked, result;   // bước 4: câu còn phải làm, từ đã xếp, kết quả câu này ('' | 'ok' | 'bad')
   var typo;                    // bước 4: gõ gần đúng thì ghi sai chỗ nào, rỗng nếu không phải lỗi chính tả
@@ -31,6 +32,7 @@
 
   // ---------- Chuyển bước ----------
   function open(n, keepFocus) {
+    quiet(); // rời bước 2 giữa chừng thì ngừng đọc
     step = n;
     reached = Math.max(reached, n);
     document.querySelectorAll('#g-steps button').forEach(function (b, i) {
@@ -41,8 +43,13 @@
     document.querySelectorAll('[data-step]').forEach(function (s) { s.hidden = Number(s.dataset.step) !== n; });
     [drawFirst, drawTalk, drawPatterns, drawRecall, drawTurn][n]();
     if (keepFocus) return;
-    document.querySelector('[data-step="' + n + '"] h2').focus({ preventScroll: true });
+    focusTitle(document.querySelector('[data-step="' + n + '"]'));
     window.scrollTo(0, 0);
+  }
+
+  // Con trỏ về tiêu đề đang hiện để trình đọc màn hình biết đã sang phần mới
+  function focusTitle(box) {
+    Array.prototype.filter.call(box.querySelectorAll('h2'), function (h) { return h.offsetParent; })[0].focus({ preventScroll: true });
   }
 
   // ---------- Bước 1: vào việc ----------
@@ -58,7 +65,47 @@
     show('g-first-next', !!o.ok);
   }
 
-  // ---------- Bước 2: nghe hiểu, đoán nghĩa ----------
+  // ---------- Bước 2a: nghe cả cuộc nói chuyện, chưa có chữ ----------
+  function drawListen() {
+    show('g-listen', !heard);
+    show('g-read', heard);
+    if (heard) return;
+    $('g-play-text').textContent = stopTalk ? 'Dừng' : played ? 'Nghe lại' : 'Nghe cuộc nói chuyện';
+    if (!stopTalk) $('g-now').textContent = '';
+    if ($('g-main').children.length) return; // giữ câu đã chọn khi nghe lại
+    $('g-main-ask').textContent = guide.listen.ask;
+    TL.fillList($('g-main'), guide.listen.options.map(function (o) { return option(o.text); }));
+  }
+  function quiet() { if (stopTalk) stopTalk(); }
+  function play() {
+    if (stopTalk) { quiet(); return; }
+    function over() { stopTalk = null; drawListen(); }
+    stopTalk = TL.speakTalk(lines, {
+      line: function (i) { $('g-now').textContent = lines[i].who + ' đang nói (câu ' + (i + 1) + '/' + lines.length + ')'; },
+      end: function () { played = true; over(); },
+      stop: over,
+      fail: function () { over(); readNow(); TL.toast('Máy này chưa đọc được tiếng Anh, nên hiện chữ luôn', 'bad'); }
+    });
+    if (heard) stopTalk = null; // máy không đọc được nên đã chuyển sang phần chữ
+    else { $('g-now').textContent = 'Đang chuẩn bị giọng đọc...'; drawListen(); }
+  }
+  function pickMain(btn, i) {
+    var o = guide.listen.options[i];
+    $('g-main').querySelectorAll('.opt').forEach(function (b) { b.classList.remove('ok', 'bad'); });
+    btn.classList.add(o.ok ? 'ok' : 'bad');
+    feedback('g-main-fb', o.ok, o.ok ? 'Đúng rồi.' : 'Chưa phải.', o.why);
+    show('g-main-next', !!o.ok);
+    show('g-no-sound', !o.ok);
+  }
+  function readNow() {
+    quiet();
+    heard = true;
+    drawTalk();
+    focusTitle($('g-read'));
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- Bước 2b: đọc từng câu, đoán nghĩa ----------
   // Văn bản mẫu mỗi dòng một câu "Tên: lời nói"
   function readLines() {
     return lesson.text.split('\n').filter(function (s) { return s.trim(); }).map(function (s) {
@@ -67,6 +114,8 @@
     });
   }
   function drawTalk() {
+    drawListen();
+    if (!heard) return;
     var done = line >= lines.length, now = done ? null : lines[line], asking = !!now && !!now.word;
     TL.fillList($('g-talk'), lines.slice(0, line + 1).map(function (l, i) {
       var li = bubble(l.who, l.en, l.who === guide.me);
@@ -256,10 +305,11 @@
   }
 
   function restart() {
-    reached = 0; line = 0; wrong = []; picked = []; result = ''; missed = [];
+    reached = 0; heard = !guide.listen; played = false; line = 0; wrong = []; picked = []; result = ''; missed = [];
     queue = guide.recall.map(function (q, i) { return i; });
     turn = 0; said = []; checked = false;
-    $('g-first').replaceChildren();
+    $('g-first').replaceChildren(); $('g-main').replaceChildren();
+    show('g-main-fb', false); show('g-main-next', false); show('g-no-sound', true);
     show('g-first-fb', false); show('g-first-next', false); show('g-hint-text', false);
     $('g-typed').value = ''; $('g-said').value = '';
   }
@@ -278,6 +328,10 @@
       b.addEventListener('click', function () { open(step + 1); });
     });
     $('g-first').addEventListener('click', function (e) { var i = index(e, '.opt'); if (i >= 0) pickFirst(e.currentTarget.children[i], i); });
+    $('g-play').addEventListener('click', play);
+    $('g-main').addEventListener('click', function (e) { var i = index(e, '.opt'); if (i >= 0) pickMain(e.currentTarget.children[i], i); });
+    $('g-main-next').addEventListener('click', readNow);
+    $('g-no-sound').addEventListener('click', readNow);
     $('g-line-btn').addEventListener('click', nextLine);
     $('g-means').addEventListener('click', function (e) { var i = index(e, '.opt'); if (i >= 0) pickMeaning(i); });
     $('g-me').addEventListener('input', drawPatterns);

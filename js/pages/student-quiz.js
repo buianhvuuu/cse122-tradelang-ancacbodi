@@ -75,19 +75,29 @@
   }
 
   // ---------- d) Kết quả ----------
-  // Xem lại câu sai: câu trả lời của bạn, đáp án đúng, và bài học có dạy từ đó
+  // Vì sao sai: đáp án đã chọn là nghĩa (hoặc tên tiếng Anh) của một từ khác, chỉ ra từ đó
+  function whyWrong(text, right) {
+    var same = TL.db.terms.filter(function (t) { return t.id !== right.id && (t.vi === text || t.en === text); });
+    var t = same.filter(function (x) { return x.topic === right.topic; })[0] || same[0];
+    if (!t) return '';
+    return t.vi === text ? '"' + t.vi + '" là nghĩa của "' + t.en + '", không phải "' + right.en + '".'
+      : '"' + t.en + '" nghĩa là "' + t.vi + '", không phải "' + right.vi + '".';
+  }
+  // Xem lại câu sai: câu trả lời của bạn, đáp án đúng, vì sao sai, câu ví dụ và bài học có dạy từ đó
   function drawWrong() {
     var wrong = [];
     qs.forEach(function (x, i) { if (ans[i] !== x.answer) wrong.push({ q: x, mine: ans[i] }); });
     document.getElementById('review').hidden = !wrong.length;
     setText('review-count', wrong.length);
     TL.fillList(document.getElementById('review-list'), wrong.map(function (w) {
+      var term = TL.term(w.q.term), mine = w.mine < 0 ? '' : w.q.options[w.mine];
       var li = TL.fromTemplate('tpl-wrong', {
-        text: w.q.text, mine: w.mine < 0 ? '(bỏ trống)' : w.q.options[w.mine], right: w.q.options[w.q.answer]
+        text: w.q.text, mine: mine || '(bỏ trống)', right: w.q.options[w.q.answer], why: mine && whyWrong(mine, term), ex: 'Ví dụ: ' + term.ex
       });
+      li.querySelector('[data-say]').dataset.say = term.ex;
       var lesson = TL.lessonsOf(topic).filter(function (l) { return l.termIds.indexOf(w.q.term) >= 0; })[0];
       var a = li.querySelector('a');
-      a.href = lesson ? 'lesson.html?id=' + encodeURIComponent(lesson.id) : 'terms.html?q=' + encodeURIComponent(TL.term(w.q.term).en);
+      a.href = lesson ? 'lesson.html?id=' + encodeURIComponent(lesson.id) : 'terms.html?q=' + encodeURIComponent(term.en);
       a.textContent = lesson ? 'Ôn lại bài "' + lesson.title + '"' : 'Xem trong Thuật ngữ';
       return li;
     }));

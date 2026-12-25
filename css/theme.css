@@ -178,6 +178,7 @@ dialog.finder::backdrop { background: rgba(15, 23, 42, .45); }
 .g-step h2 + p { margin-top: 4px; }
 .g-step .chat, #g-patterns { margin-top: 16px; }
 .g-scene { display: block; width: 100%; height: auto; margin-bottom: 16px; border-radius: 10px; }
+.g-player { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .g-means { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .g-word { padding: 1px 3px; border-radius: 4px; background: #fde68a; color: inherit; }
 .g-pattern { padding: 12px 0; border-top: 1px solid var(--color-border); }

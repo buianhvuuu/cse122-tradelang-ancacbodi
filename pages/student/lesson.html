@@ -120,20 +120,37 @@
               <div class="row mt" id="g-first-next" hidden><button type="button" class="btn primary" data-next>Nghe cả cuộc nói chuyện</button></div>
             </section>
 
-            <!-- Bước 2: đọc từng câu, đoán nghĩa từ câu xung quanh -->
+            <!-- Bước 2: nghe cả cuộc nói chuyện khi chưa có chữ, rồi đọc từng câu và đoán nghĩa -->
             <section class="card g-step" data-step="1" hidden>
-              <h2 tabindex="-1">Đọc từng câu và đoán nghĩa</h2>
-              <p class="muted">Chưa có nghĩa sẵn. Nhìn câu xung quanh mà đoán từ được tô vàng.</p>
-              <ol class="chat plain-list mt" id="g-talk"></ol>
-              <div class="mt" id="g-ask">
-                <h3>Ở đây "<span id="g-ask-word"></span>" là gì?</h3>
-                <div class="opts g-means mt-s" id="g-means"></div>
-                <p class="notice mt-s" id="g-means-fb" role="status" hidden><strong></strong> <span></span></p>
+              <div id="g-listen">
+                <h2 tabindex="-1">Nghe trước, chưa có chữ</h2>
+                <p class="muted">Không cần hiểu hết từng từ. Nghe xem hai người đang làm gì, nghe lại bao nhiêu lần cũng được.</p>
+                <div class="g-player mt">
+                  <button type="button" class="btn primary" id="g-play"><span class="ico i-sound" aria-hidden="true"></span><span id="g-play-text"></span></button>
+                  <span class="muted" id="g-now"></span>
+                </div>
+                <h3 class="mt" id="g-main-ask"></h3>
+                <div class="opts mt-s" id="g-main"></div>
+                <p class="notice mt-s" id="g-main-fb" role="status" hidden><strong></strong> <span></span></p>
+                <div class="row mt">
+                  <button type="button" class="btn primary" id="g-main-next" hidden>Xem họ đã nói gì</button>
+                  <button type="button" class="btn" id="g-no-sound">Không nghe được, cho xem chữ</button>
+                </div>
               </div>
-              <div class="row mt" id="g-line"><button type="button" class="btn primary" id="g-line-btn">Câu tiếp theo</button></div>
-              <div class="mt" id="g-talk-done" hidden>
-                <p class="notice ok">Bạn vừa tự đoán ra nghĩa của các từ trong bài.</p>
-                <button type="button" class="btn primary" id="g-talk-next" data-next>Lấy mẫu câu để dùng</button>
+              <div id="g-read" hidden>
+                <h2 tabindex="-1">Đọc lại từng câu và đoán nghĩa</h2>
+                <p class="muted">Chưa có nghĩa sẵn. Nhìn câu xung quanh mà đoán từ được tô vàng.</p>
+                <ol class="chat plain-list mt" id="g-talk"></ol>
+                <div class="mt" id="g-ask">
+                  <h3>Ở đây "<span id="g-ask-word"></span>" là gì?</h3>
+                  <div class="opts g-means mt-s" id="g-means"></div>
+                  <p class="notice mt-s" id="g-means-fb" role="status" hidden><strong></strong> <span></span></p>
+                </div>
+                <div class="row mt" id="g-line"><button type="button" class="btn primary" id="g-line-btn">Câu tiếp theo</button></div>
+                <div class="mt" id="g-talk-done" hidden>
+                  <p class="notice ok">Bạn vừa tự đoán ra nghĩa của các từ trong bài.</p>
+                  <button type="button" class="btn primary" id="g-talk-next" data-next>Lấy mẫu câu để dùng</button>
+                </div>
               </div>
             </section>
 
