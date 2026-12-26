@@ -42,7 +42,6 @@
     isEmpty: function () { return TL.db.topics.length === 0; },
     render: function (user) {
       var st = TL.studentStats(user.id);
-      document.getElementById('hello-name').textContent = user.name.split(' ').slice(-2).join(' ');
       document.getElementById('st-topics').textContent = st.topicsDone + ' / ' + TL.db.topics.length;
       document.getElementById('st-avg').textContent = st.avg === null ? '—' : st.avg + '%';
       document.getElementById('st-submitted').textContent = st.submitted;

@@ -52,6 +52,7 @@ js/store.js    đọc/ghi localStorage + các hàm tính (mở level, điểm, t
 js/report.js   tính số liệu cả lớp cho trang Tổng quan và Phân tích lớp của giảng viên
 js/ui.js       hàm dùng chung (hộp xác nhận, thông báo, phân trang, phiên âm)
 js/page.js     kiểm tra đăng nhập, menu, 4 trạng thái (mọi trang đều dùng)
+js/account.js  menu tài khoản: hồ sơ, hướng dẫn, đăng xuất (mọi trang có tên người dùng)
 js/search.js   ô tìm nhanh Ctrl + K (các trang cần đăng nhập)
 js/pages/*.js  mỗi trang một file, tên khớp tên trang
 ```

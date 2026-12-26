@@ -91,12 +91,16 @@
   var save = TL.save;
   TL.save = function () { save(); drawBadges(); };
 
+  // Điền tên người đăng nhập vào mọi chỗ có hiện tên (gọi lại khi đổi tên ở Hồ sơ cá nhân)
+  TL.showUser = function (user) {
+    document.querySelectorAll('[data-user-name]').forEach(function (el) { el.textContent = user.name; });
+    document.querySelectorAll('[data-user-short]').forEach(function (el) { el.textContent = user.name.split(' ').slice(-2).join(' '); });
+    document.querySelectorAll('[data-user-initials]').forEach(function (el) { el.textContent = TL.initials(user); });
+    document.querySelectorAll('[data-user-role]').forEach(function (el) { el.textContent = TL.roleLabel(user.role); });
+  };
+
   function bindLayout(user, root) {
-    if (user.name) {
-      document.querySelectorAll('[data-user-name]').forEach(function (el) { el.textContent = user.name; });
-      document.querySelectorAll('[data-user-initials]').forEach(function (el) { el.textContent = TL.initials(user); });
-      document.querySelectorAll('[data-user-role]').forEach(function (el) { el.textContent = TL.roleLabel(user.role); });
-    }
+    if (user.name) TL.showUser(user);
     // Trang Khách: đã đăng nhập thì ẩn nút Đăng nhập/Đăng ký, hiện tên + nút Đăng xuất
     document.querySelectorAll('[data-guest-only]').forEach(function (el) { el.hidden = !!user.name; });
     document.querySelectorAll('[data-user-only]').forEach(function (el) { el.hidden = !user.name; });
