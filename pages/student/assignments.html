@@ -18,10 +18,10 @@
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
     <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
-      <div class="who">
-        <div class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></div>
+      <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false">
+        <span class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></span>
         <span class="avatar" aria-hidden="true" data-user-initials></span>
-      </div>
+      </button>
     </div>
   </header>
 
@@ -89,7 +89,7 @@
         <tr>
           <td data-label="Bài tập"><strong data-f="title"></strong><br><span class="small muted" data-f="level"></span></td>
           <td data-label="Hạn nộp"><time data-f="due"></time> <span class="badge bad" data-late hidden>Quá hạn</span></td>
-          <td data-label="Trạng thái"><span class="badge" data-f="status"></span> <span class="badge" data-locked hidden>Level khóa</span></td>
+          <td data-label="Trạng thái"><span class="badge" data-f="status"></span></td>
           <td data-label="Điểm"><strong data-f="score"></strong></td>
           <td data-label="Thao tác">
             <a class="btn sm" data-open href="assignment.html"></a>
@@ -101,9 +101,11 @@
   </div>
 
   <script src="../../js/data.js"></script>
+  <script src="../../js/api.js"></script>
   <script src="../../js/store.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
+  <script src="../../js/account.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/pages/student-assignments.js"></script>
   <template id="page-end"></template>

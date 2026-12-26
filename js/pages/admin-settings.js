@@ -68,10 +68,12 @@
     s.allowRegister = f.allowRegister.checked;
     s.teacherNeedsApproval = f.teacherNeedsApproval.checked;
     if (done.length) TL.log(me, 'đổi cấu hình', '', done.join(', '));
-    TL.save();
-    document.querySelectorAll('.brand-name').forEach(function (el) { el.textContent = s.name; });
-    fill();
-    TL.toast('Đã lưu cấu hình', 'ok');
+    TL.commit(form).then(function (ok) {
+      if (!ok) return;
+      document.querySelectorAll('.brand-name').forEach(function (el) { el.textContent = s.name; });
+      fill();
+      TL.toast('Đã lưu cấu hình', 'ok');
+    });
   }
 
   // Nút ở trạng thái Rỗng: tạo cấu hình mặc định rồi mở form

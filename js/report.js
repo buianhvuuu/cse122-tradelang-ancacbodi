@@ -31,7 +31,7 @@
     var db = TL.db, students = TL.students(), pass = TL.passScore();
     var info = {}, byTopic = {}, terms = {}, talks = {}, assigns = {}, autoQs = {}, recent = [], before = [];
     db.topics.forEach(function (t) { byTopic[t.id] = []; });
-    students.forEach(function (u) { info[u.id] = { user: u, quiz: [], first: [], tries: 0, quit: 0, most: 0, marks: [], work: {}, topicWork: {}, last: '' }; });
+    students.forEach(function (u) { info[u.id] = { user: u, quiz: [], byTopic: {}, first: [], tries: 0, quit: 0, most: 0, marks: [], work: {}, topicWork: {}, last: '' }; });
     db.assignments.forEach(function (a) {
       assigns[a.id] = a;
       autoQs[a.id] = a.questions.filter(function (q) { return q.kind !== 'manual' && termOf(q); });
@@ -49,6 +49,7 @@
       Object.keys(p.quiz).forEach(function (k) {
         var topic = k.slice(0, k.lastIndexOf('-'));
         me.quiz.push(p.quiz[k]);
+        (me.byTopic[topic] = me.byTopic[topic] || []).push(p.quiz[k]);
         if (!p.tries || !p.tries[k]) me.tries++; // dữ liệu cũ không ghi số lượt: tính là 1
         if (byTopic[topic]) byTopic[topic].push(p.quiz[k]);
       });
@@ -93,6 +94,7 @@
       var missing = given.filter(function (a) { return !me.work[a.id] && a.due >= u.created; }); // hạn trước ngày đăng ký thì không tính
       var x = {
         user: u, quizAvg: avg(me.quiz), workAvg: avg(me.marks), avg: avg(me.quiz.concat(me.marks)), firstAvg: avg(me.first),
+        topicQuiz: db.topics.map(function (t) { return avg(me.byTopic[t.id] || []); }), // null: chưa làm bài kiểm tra nào của chủ đề
         work: me.work, last: me.last, missing: missing.length, tries: me.tries, quit: me.quit,
         learned: db.progress[u.id] ? db.progress[u.id].learned.length : 0,
         overdue: missing.filter(function (a) { return a.due < today; }).length

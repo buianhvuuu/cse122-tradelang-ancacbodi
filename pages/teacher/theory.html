@@ -18,10 +18,10 @@
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
     <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
-      <div class="who">
-        <div class="who-text"><strong data-user-name>Giảng viên</strong><span>Giảng viên</span></div>
+      <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false">
+        <span class="who-text"><strong data-user-name>Giảng viên</strong><span>Giảng viên</span></span>
         <span class="avatar" aria-hidden="true" data-user-initials>GV</span>
-      </div>
+      </button>
     </div>
   </header>
 
@@ -112,6 +112,15 @@
             <p class="muted" id="notes-empty" hidden>Chưa có chú thích nào.</p>
           </section>
 
+          <section class="mt" aria-labelledby="h-practice">
+            <div class="card-head">
+              <h3 id="h-practice">Phần luyện tập của sinh viên</h3>
+              <button type="button" class="btn sm" id="btn-practice">Soạn phần luyện tập</button>
+            </div>
+            <p class="notice warn" id="practice-off" hidden>Văn bản cần có ít nhất 2 thuật ngữ trong glossary thì bài mới có phần luyện tập. Hiện sinh viên chỉ đọc văn bản.</p>
+            <ol class="plain-list pr-steps" id="practice"></ol>
+          </section>
+
           <footer class="row between mt">
             <span class="badge" id="lesson-status">Bản nháp</span>
             <div class="row">
@@ -125,7 +134,7 @@
 
   <!-- ===== Hộp thoại (thẻ <dialog> có sẵn của HTML5, mở bằng showModal()) ===== -->
 
-  <dialog class="modal wide" id="dlg-edit-lesson" aria-labelledby="h-dlg-edit">
+  <dialog class="modal wide" id="dlg-edit-lesson" data-keep aria-labelledby="h-dlg-edit">
     <form id="form-edit-lesson" novalidate>
       <h2 id="h-dlg-edit">Sửa bài học</h2>
       <div class="field">
@@ -141,6 +150,70 @@
       <div class="modal-actions">
         <button type="button" class="btn" data-close>Hủy</button>
         <button type="submit" class="btn primary">Lưu thay đổi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Soạn phần luyện tập: mỗi nhóm hoặc để trống cả nhóm, hoặc điền đủ -->
+  <dialog class="modal wide" id="dlg-practice" data-keep aria-labelledby="h-dlg-practice">
+    <form id="form-practice" novalidate>
+      <h2 id="h-dlg-practice">Soạn phần luyện tập</h2>
+      <p class="muted m0">Nhóm nào để trống thì bài dùng phần có sẵn. Vị trí câu đúng được máy tự xáo.</p>
+      <div class="field">
+        <label for="pr-goal">Học xong, sinh viên làm được gì?</label>
+        <input id="pr-goal" type="text" maxlength="140" placeholder="Viết được một email hỏi giá ngắn">
+      </div>
+
+      <fieldset class="plain-fieldset pr-group">
+        <legend><h3>Vào việc: đặt sinh viên vào tình huống</h3></legend>
+        <div class="field"><label for="pf-ask">Tình huống và câu hỏi</label><input id="pf-ask" type="text" maxlength="200" placeholder="Khách gọi tới hỏi giá. Bạn nói gì?"></div>
+        <div class="form-grid pr-pair">
+          <div class="field"><label for="pf-t0">Câu đúng</label><input id="pf-t0" type="text" maxlength="160" placeholder="Good morning. How can I help you?"></div>
+          <div class="field"><label for="pf-w0">Vì sao</label><input id="pf-w0" type="text" maxlength="200" placeholder="Chào rồi đề nghị giúp thì khách dễ nói tiếp."></div>
+        </div>
+        <div class="form-grid pr-pair">
+          <div class="field"><label for="pf-t1">Câu sai 1</label><input id="pf-t1" type="text" maxlength="160" placeholder="What do you want?"></div>
+          <div class="field"><label for="pf-w1">Vì sao</label><input id="pf-w1" type="text" maxlength="200" placeholder="Nghe cộc, khách khó chịu."></div>
+        </div>
+        <div class="form-grid pr-pair">
+          <div class="field"><label for="pf-t2">Câu sai 2</label><input id="pf-t2" type="text" maxlength="160" placeholder="Please pay now."></div>
+          <div class="field"><label for="pf-w2">Vì sao</label><input id="pf-w2" type="text" maxlength="200" placeholder="Khách chưa mua gì."></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="plain-fieldset pr-group">
+        <legend><h3>Hiểu bài: hỏi ý chính của văn bản</h3></legend>
+        <div class="field"><label for="pm-ask">Câu hỏi</label><input id="pm-ask" type="text" maxlength="200" placeholder="Bức thư này để làm gì?"></div>
+        <div class="form-grid pr-pair">
+          <div class="field"><label for="pm-t0">Đáp án đúng</label><input id="pm-t0" type="text" maxlength="160" placeholder="Hỏi giá 500 thùng cà phê"></div>
+          <div class="field"><label for="pm-w0">Vì sao</label><input id="pm-w0" type="text" maxlength="200" placeholder="Câu 2 có &quot;a quotation for 500 cartons&quot;."></div>
+        </div>
+        <div class="form-grid pr-pair">
+          <div class="field"><label for="pm-t1">Đáp án sai 1</label><input id="pm-t1" type="text" maxlength="160" placeholder="Đòi tiền"></div>
+          <div class="field"><label for="pm-w1">Vì sao</label><input id="pm-w1" type="text" maxlength="200" placeholder="Không có chữ nào nói về nợ hay hạn trả."></div>
+        </div>
+        <div class="form-grid pr-pair">
+          <div class="field"><label for="pm-t2">Đáp án sai 2</label><input id="pm-t2" type="text" maxlength="160" placeholder="Mời họp"></div>
+          <div class="field"><label for="pm-w2">Vì sao</label><input id="pm-w2" type="text" maxlength="200" placeholder="Thư không có ngày giờ gặp."></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="plain-fieldset pr-group">
+        <legend><h3>Tự nói: sinh viên tự trả lời</h3></legend>
+        <div class="form-grid">
+          <div class="field"><label for="ps-who">Ai nói với sinh viên</label><input id="ps-who" type="text" maxlength="40" placeholder="Tom"></div>
+          <div class="field"><label for="ps-en">Người đó nói gì (tiếng Anh)</label><input id="ps-en" type="text" maxlength="200" placeholder="How many cartons do you need?"></div>
+        </div>
+        <div class="field"><label for="ps-job">Sinh viên phải làm gì</label><input id="ps-job" type="text" maxlength="200" placeholder="Nói số lượng và hỏi ngày giao."></div>
+        <div class="field"><label for="ps-model">Một câu trả lời mẫu</label><textarea id="ps-model" rows="2" maxlength="300" placeholder="We need 500 cartons. When can you deliver?"></textarea></div>
+        <div class="field"><label for="ps-keys">Ý bắt buộc</label><input id="ps-keys" type="text" maxlength="200" placeholder="cartons / units, deliver / delivery">
+          <span class="hint">Dấu phẩy ngăn các ý, dấu / ngăn các cách nói của cùng một ý. Câu của sinh viên có đủ các ý là đạt, không cần giống câu mẫu.</span></div>
+      </fieldset>
+
+      <p class="err" role="alert" data-err></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Hủy</button>
+        <button type="submit" class="btn primary">Lưu phần luyện tập</button>
       </div>
     </form>
   </dialog>
@@ -235,6 +308,10 @@
     <button type="button" class="tree-del">Xóa chủ đề trống này</button>
   </template>
 
+  <template id="tpl-step">
+    <li class="pr-step"><strong data-f="name"></strong><span data-f="what"></span><span class="badge" data-f="src"></span></li>
+  </template>
+
   <template id="tpl-note">
     <li class="note-row">
       <span>
@@ -251,9 +328,17 @@
   </template>
 
   <script src="../../js/data.js"></script>
+  <script src="../../js/guides.js"></script>
+  <script src="../../js/guides/greet.js"></script>
+  <script src="../../js/guides/quote.js"></script>
+  <script src="../../js/guides/nego.js"></script>
+  <script src="../../js/guides/pay.js"></script>
+  <script src="../../js/api.js"></script>
   <script src="../../js/store.js"></script>
+  <script src="../../js/grade.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
+  <script src="../../js/account.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/pages/teacher-theory.js"></script>
   <template id="page-end"></template>

@@ -18,10 +18,10 @@
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
     <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
-      <div class="who">
-        <div class="who-text"><strong data-user-name>Giảng viên</strong><span>Giảng viên</span></div>
+      <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false">
+        <span class="who-text"><strong data-user-name>Giảng viên</strong><span>Giảng viên</span></span>
         <span class="avatar" aria-hidden="true" data-user-initials>GV</span>
-      </div>
+      </button>
     </div>
   </header>
 
@@ -48,6 +48,7 @@
           <p class="muted">Tạo đề từ vựng hoặc hội thoại, chấm điểm và gửi phản hồi cho sinh viên.</p>
         </div>
         <div class="page-actions">
+          <select data-class-pick aria-label="Chọn lớp"></select>
           <button type="button" class="btn primary" id="btn-new">+ Tạo bài tập mới</button>
         </div>
       </header>
@@ -283,14 +284,17 @@
     <li class="cell-user"><strong data-f="name"></strong><small data-f="email"></small><span class="badge bad" hidden>Bị khóa</span></li>
   </template>
 
+  <template id="tpl-copy"><p class="notice warn mt-s"><span data-f="text"></span></p></template>
   <template id="tpl-answer">
     <p class="small m0"><strong data-f="label"></strong> <span data-f="value"></span></p>
   </template>
 
   <script src="../../js/data.js"></script>
+  <script src="../../js/api.js"></script>
   <script src="../../js/store.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
+  <script src="../../js/account.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/pages/teacher-assignments.js"></script>
   <template id="page-end"></template>

@@ -1,6 +1,6 @@
 /* ============================================================
    replies.js - Câu trả lời sai trong trang Hội thoại, kèm lý do sai.
-   Khóa là câu đúng (tiếng Anh) của người mua, giá trị là 2 câu sai: [câu sai, vì sao chưa hợp].
+   Khóa là câu đúng (tiếng Anh) của vai người học đang đóng (người mua ở trên, người bán ở dưới), giá trị là 2 câu sai: [câu sai, vì sao chưa hợp].
    Mỗi câu sai là một lỗi người học hay mắc: nghe nhầm câu hỏi, lộn vai mua bán, sai thì, nói cộc.
    Hội thoại nào không có ở đây thì TL.dialogChoices (js/store.js) tự lấy câu nhiễu từ hội thoại khác.
    ============================================================ */
@@ -141,6 +141,131 @@
       ['By bank transfer.', 'Câu này nói cách trả. "How much" hỏi số tiền.']],
     'Please send us a receipt after that.': [
       ['Please send us the money after that.', 'Tiền là bạn đã chuyển cho họ. Thứ bạn cần nhận lại là "receipt" (biên lai).'],
-      ['Thank you for confirming.', 'Họ chưa xác nhận, ngày mai mới làm ("will ... confirm tomorrow").']]
+      ['Thank you for confirming.', 'Họ chưa xác nhận, ngày mai mới làm ("will ... confirm tomorrow").']],
+
+    // ========== Khi đóng vai NGƯỜI BÁN ==========
+    // Hỏi giá lần đầu
+    'Good morning. How can I help you?': [
+      ['What do you want?', 'Nghe cộc. Người bán mở đầu bằng lời đề nghị giúp thì khách mới muốn nói tiếp.'],
+      ['Good morning. I need a quotation.', 'Đó là lời của người mua. Bạn là người bán, bạn hỏi khách cần gì.']],
+    'Certainly. When do you need the delivery?': [
+      ['Certainly. When did you need the delivery?', '"Did" hỏi chuyện đã qua. Khách đang đặt cho sắp tới nên dùng "do".'],
+      ['No. 500 units is too many.', 'Khách vừa hỏi mua nhiều mà từ chối ngay. Hỏi thêm ngày giao rồi hãy tính.']],
+    'Understood. Our price is USD 12 per unit.': [
+      ['Understood. Our price is USD 12 for everything.', '500 chiếc mà chỉ 12 đô thì lỗ nặng. Giá mỗi chiếc phải nói "per unit".'],
+      ['Understood. December is cold.', 'Khách đang chờ nghe giá. Câu này không giúp họ quyết định.']],
+    'Of course. I will send it today.': [
+      ['Of course. You will send it today.', 'Báo giá do bạn gửi, nên phải nói "I will send it".'],
+      ['Of course. I sent the goods yesterday.', 'Khách xin báo giá ("quotation"), hai bên chưa chốt đơn nên chưa có hàng nào để gửi.']],
+    // Gửi báo giá cho khách
+    'Hello, this is Lan from ABC Trading.': [
+      ['Hello, who are you?', 'Bạn là người gọi, nên tự giới thiệu trước.'],
+      ['Hello, here is Lan from ABC Trading.', 'Trên điện thoại, xưng tên thì nói "This is Lan", không nói "Here is".']],
+    'Yes. I am sending you our quotation now.': [
+      ['Yes. Please send us your quotation now.', 'Báo giá là của người bán, tức là của bạn. Bạn gửi cho khách.'],
+      ['Yes. I am sending you our invoice now.', '"Invoice" là hóa đơn đòi tiền. Khách mới hỏi giá nên gửi "quotation".']],
+    'Yes, the quotation is valid until 30 December.': [
+      ['Yes, the quotation is ready on 30 December.', 'Khách hỏi giá giữ tới bao giờ, không hỏi bao giờ có báo giá.'],
+      ['Yes, you must pay in thirty days.', '"Valid" nói về hiệu lực của giá, chưa nói chuyện trả tiền.']],
+    // Thương lượng giá, số lượng
+    'We can offer 5% off for 500 units.': [
+      ['We can offer 5% more for 500 units.', '"5% more" là đắt thêm. Khách xin giảm nên dùng "5% off".'],
+      ['No, never.', 'Từ chối cụt thì hết chuyện để nói. Đưa ra một mức mà bạn chịu được.']],
+    'We can do 6%, but payment must be within 30 days.': [
+      ['We can do 9%, no problem.', 'Khách chỉ xin 7%. Cho hẳn 9% là tự mất tiền.'],
+      ['We can do 6%, but you never pay.', 'Nghe như trách khách quỵt tiền. Muốn đưa điều kiện thì nói "payment must be within 30 days".']],
+    'Understood. You will have it this afternoon.': [
+      ['Understood. You had it this afternoon.', '"Had" là đã nhận rồi. Việc sắp tới dùng "will have".'],
+      ['Understood. I am waiting for your counteroffer.', 'Khách nhờ bạn gửi, không phải họ gửi cho bạn.']],
+    // Chốt điều kiện giao hàng
+    'What delivery terms do you prefer?': [
+      ['What delivery terms do I prefer?', 'Bạn đang hỏi ý khách, nên phải là "do you prefer".'],
+      ['When will you pay?', 'Đang bàn giao hàng. Hỏi tiền lúc này dễ làm khách khó chịu.']],
+    'That is fine. The delivery date is 20 December.': [
+      ['That is fine. The delivery date is Hai Phong.', 'Hải Phòng là nơi giao. "Date" thì phải là một ngày.'],
+      ['That is fine. We delivered on 20 December.', '"Delivered" là đã giao. Đơn này còn chưa chốt.']],
+    'We can ship on 15 December if you confirm today.': [
+      ['We can ship on 25 December if you confirm today.', 'Khách xin sớm hơn ngày 20, mà ngày 25 lại muộn hơn.'],
+      ['Yes, the ship is very big.', '"Shipment" là lô hàng. Khách hỏi hàng tới sớm được không.']],
+    // Xác nhận đơn đặt hàng
+    'Yes, we received purchase order number 25.': [
+      ['Yes, we sent purchase order number 25.', 'Đơn đặt hàng do khách gửi. Bạn là bên nhận: "received".'],
+      ['Yes, we received 25 orders.', '25 là số của đơn. Nói vậy khách tưởng bạn nhận 25 đơn.']],
+    'Correct. We will start production tomorrow.': [
+      ['Correct. We will stop production tomorrow.', '"Stop" là dừng. Nghe xong khách hoảng ngay.'],
+      ['Maybe. I am not sure.', 'Khách gọi để xác nhận. Chưa chắc thì mở đơn ra kiểm tra rồi mới trả lời.']],
+    'We will email it this afternoon.': [
+      ['You will email it this afternoon.', 'Hóa đơn do bạn gửi, nên là "We will".'],
+      ['We will email him this afternoon.', 'Hóa đơn là đồ vật nên dùng "it". "Him" chỉ người.']],
+    // Thanh toán bằng L/C
+    'How would you like to pay?': [
+      ['How much would you like to pay?', 'Số tiền đã có trong hợp đồng. Bạn cần hỏi cách trả: "How".'],
+      ['Why would you like to pay?', '"Why" là vì sao. Hỏi khách vì sao muốn trả tiền thì lạ quá.']],
+    'An irrevocable L/C at sight is acceptable.': [
+      ['A credit card at sight is acceptable.', '"Letter of credit" (thư tín dụng) khác "credit card" (thẻ tín dụng).'],
+      ['An L/C that you can cancel is acceptable.', 'L/C hủy được thì bạn giao hàng xong vẫn có thể mất tiền. Phải là "irrevocable".']],
+    'We need the invoice and the bill of lading.': [
+      ['We need the invoice and the business card.', 'Danh thiếp không chứng minh được hàng đã lên tàu. Vận đơn mới làm được.'],
+      ['We need the documents by Friday.', 'Khách hỏi "Which", tức là những giấy tờ nào, không hỏi bao giờ.']],
+    // Nhắc thanh toán hóa đơn
+    'Hello, I am calling about invoice number 108.': [
+      ['Hello, you owe us money.', 'Đúng nhưng nghe như đòi nợ. Nêu số hóa đơn là khách tự hiểu.'],
+      ['Hello, I am calling invoice number 108.', 'Thiếu "about". Câu này nghĩa là bạn gọi điện cho tờ hóa đơn.']],
+    'The due date was last Friday. It is now overdue.': [
+      ['The due date is next Friday. It is now overdue.', 'Còn tới thứ Sáu sau thì chưa quá hạn. Hai câu ngược nhau.'],
+      ['Nothing is wrong.', 'Gọi để nhắc nợ mà nói không có gì thì khách quên luôn.']],
+    'Thank you. Please send us the receipt.': [
+      ['Thank you. We will send you the money.', 'Khách mới là người chuyển tiền cho bạn.'],
+      ['Finally!', 'Khách đã xin lỗi rồi. Câu này làm họ mất mặt.']],
+    // Giới thiệu công ty
+    'Welcome to our company. Please have a seat.': [
+      ['Welcome to our company. Please take the seat home.', '"Take a seat" là mời ngồi. Thêm "home" thành mời khách mang ghế về nhà.'],
+      ['Sit down!', 'Nghe như ra lệnh. Mời khách thì nói "Please have a seat".']],
+    'Let me introduce our company. We export coffee.': [
+      ['Let me introduce our company. We import coffee.', '"Import" là nhập về. Công ty bạn bán cà phê ra nước ngoài thì là "export".'],
+      ['My name is very long.', 'Khách vừa chào lịch sự. Đây là lúc giới thiệu công ty.']],
+    'About two hundred employees.': [
+      ['About two hundred dollars.', 'Khách hỏi bao nhiêu người, không hỏi tiền.'],
+      ['About twenty years.', 'Câu này trả lời cho "How long", còn khách hỏi "How many people".']],
+    // Trao đổi danh thiếp
+    'Thank you. Here is mine.': [
+      ['Thank you. Here is your.', 'Sau "your" phải có danh từ. Với lại bạn đang đưa danh thiếp của mình: "mine".'],
+      ['No, thank you.', 'Từ chối danh thiếp là rất bất lịch sự. Nhận rồi đưa lại của mình.']],
+    'Yes, I am. Please call me anytime.': [
+      ['Yes, I do. Please call me anytime.', 'Câu hỏi bắt đầu bằng "Are you" nên đáp "I am", không phải "I do".'],
+      ['Yes, I am. Do not call me.', 'Vừa đưa danh thiếp xong mà bảo đừng gọi thì khách không hiểu bạn muốn gì.']],
+    'I look forward to it.': [
+      ['I look for it.', '"Look for" là đi tìm. Mong chờ là "look forward to".'],
+      ['Why?', 'Khách hứa liên hệ lại là tin tốt. Hỏi "Why?" nghe như không muốn.']],
+    // Hẹn lịch gặp khách
+    'Can we meet next Tuesday?': [
+      ['Can we meet last Tuesday?', '"Last" là tuần trước, đã qua rồi. Hẹn sắp tới thì dùng "next".'],
+      ['You must come on Tuesday.', 'Hẹn khách thì phải hỏi ý họ: "Can we...?".']],
+    'Wednesday at ten works for me.': [
+      ['I work on Wednesday.', 'Câu này nói thứ Tư bạn đi làm. "Works for me" mới là hợp với tôi.'],
+      ['Tuesday at ten works for me.', 'Khách vừa nói thứ Ba khó. Họ đề nghị thứ Tư.']],
+    'Please book the meeting room at reception.': [
+      ['Please read a book at reception.', '"Book the room" là đặt phòng, không phải đọc sách.'],
+      ['Please send me the invoice before the meeting.', 'Đang hẹn gặp, chưa mua bán gì nên chưa có hóa đơn.']],
+    // Hỏi giá qua điện thoại
+    'Hello, ABC Trading. How can I help?': [
+      ['Hello. Yes?', 'Khách không biết mình gọi đúng công ty chưa. Xưng tên công ty trước.'],
+      ['Hello, ABC Trading. Can you help me?', 'Bạn là người giúp khách, không phải nhờ khách giúp.']],
+    'Which product are you interested in?': [
+      ['Which product are you interesting in?', '"Interesting" là thú vị. Quan tâm tới thứ gì thì là "interested in".'],
+      ['We have no time now.', 'Khách đang muốn mua. Hỏi xem họ cần sản phẩm nào.']],
+    'It is twelve dollars per unit.': [
+      ['It is twelve units per dollar.', 'Nói ngược: thành một đô mua được 12 chiếc.'],
+      ['It is a very good product.', 'Khách hỏi giá. Khen hàng mà né giá thì họ mất tin tưởng.']],
+    // Xác nhận chuyển khoản
+    'Have you made the payment?': [
+      ['Have you made the product?', 'Khách là người mua, họ không làm ra sản phẩm. Bạn hỏi về "payment".'],
+      ['Pay us now, please.', 'Có khi họ trả rồi. Hỏi trước đã.']],
+    'How much did you transfer?': [
+      ['How many did you transfer?', 'Tiền không đếm từng chiếc nên dùng "How much".'],
+      ['When did you transfer?', 'Họ vừa nói rồi: "this morning". Bạn cần biết số tiền.']],
+    'We will check and confirm tomorrow.': [
+      ['We checked and confirmed tomorrow.', '"Tomorrow" chưa tới nên không dùng thì quá khứ. Dùng "will check".'],
+      ['OK, we received everything.', 'Bạn chưa kiểm tra tài khoản. Nói đã nhận đủ là tự nhận rủi ro.']]
   };
 })();

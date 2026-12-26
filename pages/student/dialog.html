@@ -18,10 +18,10 @@
     <a class="brand" href="overview.html"><span class="logo" aria-hidden="true"></span><span class="brand-name">TradeLang</span></a>
     <button type="button" class="find-btn" data-act="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><span class="ico i-search" aria-hidden="true"></span><span class="find-text">Tìm nhanh</span><kbd>Ctrl K</kbd></button>
     <div class="topbar-right">
-      <div class="who">
-        <div class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></div>
+      <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false">
+        <span class="who-text"><strong data-user-name>Sinh viên</strong><span>Sinh viên</span></span>
         <span class="avatar" aria-hidden="true" data-user-initials></span>
-      </div>
+      </button>
     </div>
   </header>
 
@@ -79,6 +79,11 @@
       <!-- Trạng thái 4: Thành công -->
       <div class="split" data-state="success" hidden>
         <section class="card" aria-label="Cuộc hội thoại">
+          <div class="row role-pick" id="roles" role="group" aria-label="Chọn vai của bạn">
+            <span class="muted">Bạn đóng vai</span>
+            <button type="button" class="btn sm" data-role="B" aria-pressed="true">Người mua</button>
+            <button type="button" class="btn sm" data-role="S" aria-pressed="false">Người bán</button>
+          </div>
           <ol class="chat plain-list" id="chat" aria-live="polite"></ol>
 
           <!-- Đang luyện: chọn 1 trong 3 câu -->
@@ -99,7 +104,7 @@
           <!-- Đã xong cả hội thoại -->
           <div id="finished" hidden>
             <p class="notice ok mt">Bạn đã hoàn thành hội thoại này.</p>
-            <div class="row mt"><button type="button" class="btn primary" id="again">Luyện lại</button></div>
+            <div class="row mt"><button type="button" class="btn primary" id="swap"></button><button type="button" class="btn" id="again">Luyện lại vai này</button></div>
           </div>
         </section>
 
@@ -120,7 +125,7 @@
         </aside>
       </div>
 
-      <!-- Mẫu 1 câu thoại. Câu của bạn (người mua) thêm class "me" -->
+      <!-- Mẫu 1 câu thoại. Câu của bạn thêm class "me" -->
       <template id="tpl-turn">
         <li class="bubble-row">
           <span class="who-l"><span data-f="who"></span> <button type="button" class="say" data-say aria-label="Nghe câu này"><span class="ico i-sound" aria-hidden="true"></span></button></span>
@@ -137,9 +142,11 @@
 
   <script src="../../js/data.js"></script>
   <script src="../../js/replies.js"></script>
+  <script src="../../js/api.js"></script>
   <script src="../../js/store.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/page.js"></script>
+  <script src="../../js/account.js"></script>
   <script src="../../js/search.js"></script>
   <script src="../../js/pages/student-dialog.js"></script>
   <template id="page-end"></template>

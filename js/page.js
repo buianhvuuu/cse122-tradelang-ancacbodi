@@ -5,7 +5,7 @@
    Trong thẻ <body> khai báo: data-area="teacher" (vai trò của trang)
    và data-root="../" (đường dẫn về thư mục pages/).
    File này chỉ:
-     1. Kiểm tra đăng nhập (sai vai trò thì chuyển trang; chưa đăng nhập thì dùng tài khoản mẫu)
+     1. Kiểm tra đăng nhập (sai vai trò thì chuyển trang; chưa đăng nhập thì về trang Đăng nhập)
      2. Điền tên giảng viên lên thanh trên, gắn nút mở menu và Đăng xuất
      3. Chạy 4 trạng thái: Đang tải / Rỗng / Lỗi / Thành công
    Xem riêng từng trạng thái bằng tham số trên địa chỉ trang:
@@ -14,7 +14,7 @@
 (function () {
   var TL = (window.TL = window.TL || {});
   var RETRY_WAIT = 400; // bấm Thử lại: hiện khung đang tải một nhịp để biết máy đang đọc lại (mili giây)
-  TL.DEMO_VIEW = true; // true: chưa đăng nhập vẫn xem được màn bằng tài khoản mẫu
+  TL.DEMO_VIEW = false; // true: chưa đăng nhập vẫn xem được màn bằng tài khoản mẫu
 
   // Tài khoản mẫu của một vai trò: ưu tiên 3 tài khoản ở trang Đăng nhập (có sẵn tiến độ),
   // bị khóa thì lấy tài khoản đầu tiên còn hoạt động
@@ -55,9 +55,8 @@
       location.replace(root + TL.home(user.role)); // đăng nhập vai trò khác: về trang của vai trò đó
       return null;
     }
-    // Chưa đăng nhập: Mốc 2 chỉ chấm giao diện, nên mở thẳng link nào cũng phải xem được.
-    // Dùng tạm tài khoản mẫu của đúng vai trò (không lưu phiên đăng nhập).
-    // Mốc 3 có đăng nhập thật thì đặt TL.DEMO_VIEW = false để quay lại chuyển về login.html.
+    // Chưa đăng nhập: về trang Đăng nhập, đăng nhập xong thì quay lại đúng trang này (?next=).
+    // Cần cho xem giao diện mà không đăng nhập thì đặt TL.DEMO_VIEW = true ở đầu file.
     var demo = TL.DEMO_VIEW ? demoUser(area) : null;
     if (demo) return demo;
     var file = location.pathname.split('/').pop();
@@ -89,14 +88,49 @@
   }
   // Lưu dữ liệu xong (chấm bài, duyệt người...) thì số trên menu đổi theo ngay
   var save = TL.save;
-  TL.save = function () { save(); drawBadges(); };
+  var waiting = false; // true: TL.commit đang gọi, nó tự báo lỗi
+  TL.save = function () {
+    var quiet = waiting, done = save();
+    drawBadges();
+    done.then(function (ok) { if (!ok && !quiet) TL.toast('Chưa lưu được. Web sẽ thử lại ở lần lưu sau.', 'bad'); });
+    return done;
+  };
+
+  // Lưu một biểu mẫu: khóa các nút trong lúc chờ. Lưu hỏng thì trả dữ liệu về như cũ, báo lỗi ngay trong biểu mẫu
+  // và giữ nguyên chữ đang nhập để bấm lại. box: thẻ form hoặc dialog, không có thì báo bằng thông báo nhỏ.
+  // Trả về Promise<true|false>. Cách dùng: TL.commit(form).then(function (ok) { if (ok) đóng hộp thoại; });
+  TL.commit = function (box) {
+    var from = document.activeElement, err = box && box.querySelector('[data-err], .err');
+    if (err) err.textContent = '';
+    var btns = box ? Array.from(box.querySelectorAll('button:not(:disabled)')) : [];
+    waiting = true;
+    var done = TL.save();
+    waiting = false;
+    btns.forEach(function (b) { b.disabled = true; });
+    if (box) box.setAttribute('aria-busy', 'true');
+    return done.then(function (ok) {
+      btns.forEach(function (b) { b.disabled = false; });
+      if (box) box.removeAttribute('aria-busy');
+      if (ok) return true;
+      TL.undo();
+      drawBadges();
+      var msg = 'Chưa lưu được, máy chủ không trả lời. Những gì bạn nhập vẫn còn, bấm lưu lại nhé.';
+      if (err) err.textContent = msg; else TL.toast('Chưa lưu được. Bạn thử lại nhé.', 'bad');
+      if (from && from.focus) from.focus();
+      return false;
+    });
+  };
+
+  // Điền tên người đăng nhập vào mọi chỗ có hiện tên (gọi lại khi đổi tên ở Hồ sơ cá nhân)
+  TL.showUser = function (user) {
+    document.querySelectorAll('[data-user-name]').forEach(function (el) { el.textContent = user.name; });
+    document.querySelectorAll('[data-user-short]').forEach(function (el) { el.textContent = user.name.split(' ').slice(-2).join(' '); });
+    document.querySelectorAll('[data-user-initials]').forEach(function (el) { el.textContent = TL.initials(user); });
+    document.querySelectorAll('[data-user-role]').forEach(function (el) { el.textContent = TL.roleLabel(user.role); });
+  };
 
   function bindLayout(user, root) {
-    if (user.name) {
-      document.querySelectorAll('[data-user-name]').forEach(function (el) { el.textContent = user.name; });
-      document.querySelectorAll('[data-user-initials]').forEach(function (el) { el.textContent = TL.initials(user); });
-      document.querySelectorAll('[data-user-role]').forEach(function (el) { el.textContent = TL.roleLabel(user.role); });
-    }
+    if (user.name) TL.showUser(user);
     // Trang Khách: đã đăng nhập thì ẩn nút Đăng nhập/Đăng ký, hiện tên + nút Đăng xuất
     document.querySelectorAll('[data-guest-only]').forEach(function (el) { el.hidden = !!user.name; });
     document.querySelectorAll('[data-user-only]').forEach(function (el) { el.hidden = !user.name; });
@@ -104,6 +138,15 @@
     if (TL.db.settings) {
       document.querySelectorAll('.brand-name').forEach(function (el) { el.textContent = TL.db.settings.name; });
       document.querySelectorAll('[data-pass]').forEach(function (el) { el.textContent = TL.passScore(); });
+    }
+    // Ô chọn lớp ở đầu các trang của giảng viên. Đổi lớp thì mở lại trang để mọi số liệu tính lại theo lớp đó
+    var pick = document.querySelector('[data-class-pick]');
+    if (pick) {
+      [['', 'Tất cả lớp']].concat(TL.classNames().map(function (c) { return [c, c]; }), TL.noClass() ? [['-', 'Chưa xếp lớp']] : []).forEach(function (o) {
+        pick.add(new Option(o[1], o[0]));
+      });
+      pick.value = TL.classPicked();
+      pick.addEventListener('change', function () { TL.pickClass(pick.value); location.href = location.pathname; });
     }
     var warn = document.getElementById('persist-warn');
     if (warn && !TL.persist) warn.hidden = false;
@@ -157,8 +200,11 @@
     bindLayout(user, root);
     drawBadges();
 
-    // Dữ liệu nằm sẵn trong trình duyệt nên đổ ra ngay, không bắt chờ giả.
-    // Khi có API thật (Mốc 3): hiện 'loading' trước, đọc xong mới gọi show().
+    // Trang mở ra ở trạng thái Đang tải (viết sẵn trong HTML). Mock API trả lời xong mới gọi show().
+    // Bình thường nó trả lời ngay nên không thấy khung chờ; thêm ?slow=1 để xem.
+    function open() {
+      return TL.api.load().then(show, function () { TL.showState('error'); });
+    }
     function show() {
       var forced = TL.forcedState();
       if (forced === 'loading') { TL.showState('loading'); return; } // giữ màn đang tải để xem
@@ -174,10 +220,10 @@
         if (TL.forcedState()) history.replaceState(null, '', location.pathname);
         TL.load();
         TL.showState('loading');
-        setTimeout(show, RETRY_WAIT);
+        setTimeout(open, RETRY_WAIT);
       });
     });
-    Promise.resolve().then(show); // chạy ngay khi file js của trang đọc xong, trước lần vẽ đầu tiên
+    Promise.resolve().then(open); // chạy ngay khi file js của trang đọc xong, trước lần vẽ đầu tiên
   };
 
   // ---------- Hàm nhỏ dùng chung ----------
@@ -253,8 +299,12 @@
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-close]');
     if (btn && btn.closest('dialog')) { btn.closest('dialog').close(); return; }
-    if (e.target.tagName === 'DIALOG') e.target.close();
+    if (e.target.tagName === 'DIALOG' && !e.target.hasAttribute('data-keep')) e.target.close();
   });
+  // Hộp thoại soạn dài gắn data-keep: lỡ bấm ra ngoài hay bấm Esc thì không mất chữ đang gõ, muốn thoát thì bấm Hủy
+  document.addEventListener('cancel', function (e) {
+    if (e.target.tagName === 'DIALOG' && e.target.hasAttribute('data-keep')) e.preventDefault();
+  }, true);
 
   // Đổi chữ và màu của một nhãn <span class="badge">
   TL.setBadge = function (el, text, kind) {

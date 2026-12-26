@@ -77,12 +77,15 @@
       var f = registerForm; // dùng f.elements.name vì f.name là thuộc tính tên của chính form
       var r = TL.register({ name: f.elements.name.value, email: f.elements.email.value, pass: f.elements.pass.value, role: f.elements.role.value });
       if (!r.ok) { showError(f, r.error); return; }
-      if (r.pending) {
-        TL.showState('none'); // ẩn cả 4 khối
-        document.getElementById('register-done').hidden = false;
-      } else {
-        location.href = TL.home(r.user.role);
-      }
+      TL.commit(f).then(function (ok) {
+        if (!ok) return;
+        if (r.pending) {
+          TL.showState('none'); // ẩn cả 4 khối
+          document.getElementById('register-done').hidden = false;
+        } else {
+          location.href = TL.home(r.user.role);
+        }
+      });
     });
   }
 })();
