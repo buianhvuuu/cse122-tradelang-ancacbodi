@@ -1,78 +1,109 @@
 /* Trang chủ cho khách. Khung trang viết sẵn trong pages/index.html.
-   Người xem đóng vai Lan (ABC Trading), bán cà phê cho Tom qua 4 lượt. Đây là một câu chuyện viết sẵn,
-   số lượt không phụ thuộc số chủ đề trong hệ thống.
-   Trả lời đúng: cần cẩu chất một khoang hàng lên tàu. Trả lời sai: Tom phản ứng y như ngoài đời, rồi chọn lại. */
+   Học thử: người xem đóng vai Lan (ABC Trading), bán cà phê cho Tom qua 3 câu, mỗi câu chỉ được chọn một lần.
+   Nói hớ thì tiền đơn hàng giảm ngay; cuối cùng chỉ ra câu nào hớ và bài học nào dạy câu đó.
+   Đây là một câu chuyện viết sẵn, không phụ thuộc số chủ đề trong hệ thống. */
 (function () {
-  // Mỗi câu trả lời: en = câu nói; câu sai có thêm tom (Tom đáp lại), vi (nghĩa câu Tom), why (vì sao chưa ổn)
+  /* Mỗi câu trả lời: en = câu nói, tom + vi = Tom đáp lại và nghĩa, why = vì sao được hoặc hớ,
+     set = điều thay đổi trong đơn hàng, ok = câu nên nói. lesson = bài trong web dạy đúng chuyện này. */
   var TURNS = [
-    {
-      en: "Hi, I'm Tom from Pacific Foods. Nice to meet you.",
-      vi: 'Chào bạn, tôi là Tom ở Pacific Foods. Rất vui được gặp.',
-      answers: [
-        { en: "I'm fine, thank you. And you?", tom: 'Um, good. And you are...?', vi: 'Ừm, tôi khỏe. Còn bạn là...?', why: 'Tom không hỏi thăm sức khỏe. Anh ấy đang chờ bạn nói tên và công ty.' },
-        { en: "Nice to meet you too. I'm Lan from ABC Trading.", ok: true },
-        { en: 'What do you want?', tom: 'Oh. Sorry to bother you.', vi: 'Ồ. Xin lỗi đã làm phiền.', why: 'Đúng ngữ pháp, nhưng nghe như đuổi khách.' }
-      ]
-    },
     {
       en: 'How much is your coffee? I need 500 bags.',
       vi: 'Cà phê bên bạn giá bao nhiêu? Tôi cần 500 bao.',
+      lesson: 'l-8',
       answers: [
-        { en: "It's 12 dollars for 500 bags.", tom: "12 dollars for everything? I'll take it!", vi: '12 đô cho tất cả à? Tôi mua luôn!', why: 'Bạn vừa bán 500 bao với giá 12 đô. Thiếu "per bag" (mỗi bao).' },
-        { en: "It's very cheap!", tom: 'How cheap? I need a number.', vi: 'Rẻ là bao nhiêu? Tôi cần con số.', why: 'Người mua cần giá cụ thể. "Cheap" còn dễ bị hiểu là hàng kém.' },
-        { en: "It's 12 dollars per bag.", ok: true }
+        { en: "It's 12 dollars for 500 bags.", set: { price: 11 }, tom: "12 dollars for everything? I'll take it!", vi: '12 đô cho tất cả à? Tôi mua luôn!', why: 'Thiếu "per bag" (mỗi bao) nên thành bán cả 500 bao với giá 12 đô. Bạn phải xin lỗi, báo lại và bớt cho Tom 1 đô mỗi bao.' },
+        { en: "It's very cheap, my friend!", set: { price: 10 }, tom: 'Cheap? Then 10 dollars a bag.', vi: 'Rẻ à? Vậy 10 đô một bao nhé.', why: 'Tom hỏi giá mà bạn không nói con số, nên Tom tự đặt giá. "Cheap" còn dễ bị hiểu là hàng kém.' },
+        { en: "It's 12 dollars per bag.", ok: true, set: { price: 12 }, tom: 'OK, 12 dollars a bag.', vi: 'Được, 12 đô một bao.', why: 'Con số rõ và có "per bag" (mỗi bao), Tom không thể hiểu nhầm.' }
       ]
     },
     {
-      en: "That's a bit high. Can you do 10?",
-      vi: 'Hơi cao. Bạn để 10 đô được không?',
+      en: 'Hmm. Can you give me a better price?',
+      vi: 'Hừm. Bạn bớt cho tôi được không?',
+      lesson: 'l-14',
       answers: [
-        { en: 'We can do 11 if you order 1,000 bags.', ok: true },
-        { en: 'OK, 10 dollars.', tom: 'That was easy. How about 9?', vi: 'Dễ thế. Vậy 9 đô nhé?', why: 'Giảm ngay mà không đòi lại gì thì khách sẽ ép tiếp.' },
-        { en: 'No. 12 dollars.', tom: "OK. I'll ask another supplier.", vi: 'Được. Tôi hỏi nhà cung cấp khác vậy.', why: 'Từ chối cụt thì hết chuyện để nói. Hãy đưa ra một điều kiện.' }
+        { en: 'OK, two dollars off.', cut: 2, tom: 'That was easy. Thank you!', vi: 'Dễ thế. Cảm ơn nhé!', why: 'Bạn bớt ngay mà không đòi lại gì. Người mua nào cũng thích điều đó.' },
+        { en: 'Yes, if you order 1,000 bags.', ok: true, cut: 1, set: { bags: 1000 }, tom: '1,000 bags? OK, deal.', vi: '1.000 bao à? Được, chốt.', why: 'Bớt 1 đô nhưng đổi lại Tom mua gấp đôi. "Yes, if..." là câu mặc cả nên thuộc.' },
+        { en: 'No, the price is the price.', set: { bags: 300 }, tom: "Then I'll only take 300 bags.", vi: 'Vậy tôi chỉ lấy 300 bao thôi.', why: 'Từ chối cụt làm Tom mất hứng. Hãy đưa ra một điều kiện để hai bên còn chuyện để nói.' }
       ]
     },
     {
-      en: 'Deal! 1,000 bags. How should I pay?',
-      vi: 'Chốt! 1.000 bao. Tôi thanh toán thế nào?',
+      en: 'Good. How should I pay?',
+      vi: 'Tốt. Tôi thanh toán thế nào?',
+      lesson: 'l-21',
       answers: [
-        { en: 'Pay when you like.', tom: "Great. Maybe next year, then.", vi: 'Tuyệt. Vậy chắc sang năm.', why: 'Không có hạn thanh toán thì bạn không đòi được tiền.' },
-        { en: '30% deposit now, and the balance before shipment.', ok: true },
-        { en: 'Pay everything now.', tom: "Everything? I haven't seen the coffee yet.", vi: 'Trả hết á? Tôi còn chưa thấy cà phê.', why: 'Lần đầu mua hàng, ít ai chịu trả hết trước. Thường là đặt cọc một phần.' }
+        { en: '30% now, the balance before shipment.', ok: true, tom: 'Sounds fair. See you at the port!', vi: 'Hợp lý. Hẹn gặp ở cảng!', why: 'Có tiền cọc (30%), có hạn trả phần còn lại (balance) trước khi giao hàng (shipment).' },
+        { en: 'Pay when you like, no problem.', set: { paid: false }, tom: 'Great. Maybe next year, then.', vi: 'Tuyệt. Vậy chắc sang năm.', why: 'Không có hạn trả tiền thì bạn không đòi được. Hàng đi rồi mà chưa thu được đồng nào.' },
+        { en: 'Pay everything now, please.', set: { bags: 100 }, tom: "We just met. I'll try 100 bags first.", vi: 'Mình mới gặp. Tôi lấy thử 100 bao trước đã.', why: 'Lần đầu mua hàng, ít ai chịu trả hết trước. Thường là đặt cọc một phần.' }
       ]
     }
   ];
-  var DONE = { en: 'Perfect. See you at the port!', vi: 'Hoàn hảo. Hẹn gặp ở cảng!' };
-  var WAIT = 1500; // chờ hàng hạ xuống tàu rồi mới hỏi câu kế (mili giây)
+  var BOXES = 6; // số thùng một khoang; câu hớ thì chỉ chất được 2 thùng
 
-  var turn = 0, timer;
+  var turn, order, picked;
   function $(id) { return document.getElementById(id); }
+  function num(n) { return n.toLocaleString('vi-VN'); }
 
-  // Khoang đã chốt thì đầy hàng, khoang đang nói tới có một thùng treo chờ, còn lại trống
+  // ---------- Đơn hàng: { price: giá một bao, bags: số bao, paid: có hẹn trả tiền không } ----------
+  function newOrder() { return { price: 0, bags: 500, paid: true }; }
+  function apply(o, a) {
+    var after = Object.assign({}, o, a.set);
+    after.price -= a.cut || 0;
+    return after;
+  }
+  function money(o) { return o.paid ? o.price * o.bags : 0; }
+  function best() { // số tiền nếu câu nào cũng nói đúng
+    return money(TURNS.reduce(function (o, t) { return apply(o, t.answers.find(function (a) { return a.ok; })); }, newOrder()));
+  }
+  function showOrder() {
+    $('deal-sum').textContent = order.price ? num(money(order)) + ' đô' : 'chưa có giá';
+    $('deal-calc').textContent = num(order.bags) + ' bao' + (order.price ? ' × ' + order.price + ' đô' : '') + (order.paid ? '' : ', chưa hẹn ngày trả');
+  }
+
+  // ---------- Hình con tàu: mỗi câu xong thì cần cẩu chất một khoang ----------
   function drawDeck(landing) {
     TL.drawShip($('ship'), TURNS.map(function (x, i) {
-      var boxes = [0, 1, 2, 3, 4, 5].map(function (k) { return { state: i < turn ? 'on' : i === turn && k === 4 ? 'next' : 'off' }; });
-      return { boxes: boxes, landing: landing && i === turn - 1 };
+      var full = picked[i] ? (picked[i].ok ? BOXES : 2) : 0, boxes = [];
+      for (var k = 0; k < BOXES; k++) boxes.push({ state: k < full ? 'on' : i === turn && !picked[i] && k === 4 ? 'next' : 'off' });
+      return { boxes: boxes, landing: landing && i === turn };
     }));
   }
 
-  // Tom nói một câu. Gỡ rồi gắn lại class "turn" để hiệu ứng chạy lại từ đầu
-  function tomSays(line, why) {
+  function tomSays(line) {
     $('deal-en').textContent = line.en;
     $('deal-vi').textContent = line.vi;
-    $('deal-why').textContent = why || '';
-    $('deal-why').hidden = !why;
   }
-  function replay() {
+  function replay() { // gỡ rồi gắn lại class "turn" để hiệu ứng chạy lại từ đầu
     $('deal').classList.remove('turn');
     void $('deal').offsetWidth;
     $('deal').classList.add('turn');
   }
+  function show(part) { // mỗi lúc chỉ hiện một phần: mở đầu, đang bán, kết quả
+    ['deal-intro', 'deal-play', 'deal-end'].forEach(function (id) { $(id).hidden = id !== part; });
+  }
+
+  // ---------- Diễn biến ----------
+  function reset() {
+    turn = 0;
+    order = newOrder();
+    picked = [];
+    $('ship').classList.remove('leaving');
+    $('ship').classList.add('sail');
+    drawDeck(false);
+  }
+  function start() {
+    reset();
+    show('deal-play');
+    ask();
+    $('deal-opts').querySelector('button').focus({ preventScroll: true }); // nút vừa bấm đã ẩn, đưa con trỏ vào câu trả lời
+  }
 
   function ask() {
     var t = TURNS[turn];
+    $('deal-line').after($('deal-opts'));
     tomSays(t);
-    $('deal-end').hidden = true;
+    showOrder();
+    $('deal-step').textContent = 'Câu ' + (turn + 1) + ' trên ' + TURNS.length;
+    $('deal-react').hidden = true;
     TL.fillList($('deal-opts'), t.answers.map(function (a) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -86,43 +117,61 @@
   }
 
   function answer(a, btn) {
-    if (!a.ok) { // Tom phản ứng; câu này bị gạch, còn lại vẫn chọn được
-      tomSays({ en: a.tom, vi: a.vi }, a.why);
-      btn.disabled = true;
-      btn.classList.add('wrong');
-      return;
-    }
-    $('deal-opts').querySelectorAll('.opt').forEach(function (b) { b.disabled = true; });
+    order = apply(order, a);
+    picked.push(a);
+    $('deal-opts').querySelectorAll('.opt').forEach(function (b) { if (b !== btn) b.remove(); });
+    btn.disabled = true;
     btn.classList.add('chosen');
-    $('deal-why').hidden = true;
-    turn += 1;
+    $('deal-line').before($('deal-opts')); // câu bạn vừa nói nằm trên, Tom đáp lại ở dưới, đúng thứ tự trò chuyện
+    tomSays({ en: a.tom, vi: a.vi });
+    showOrder();
+    $('deal-why').textContent = a.why;
+    $('deal-verdict').textContent = a.ok ? 'Nói chuẩn.' : 'Hớ rồi.';
+    $('deal-verdict').className = a.ok ? 'good' : 'bad';
+    $('deal-next').textContent = turn < TURNS.length - 1 ? 'Câu tiếp theo' : 'Xem kết quả';
+    $('deal-react').hidden = false;
+    $('deal-next').focus({ preventScroll: true });
     $('ship').classList.remove('sail');
     drawDeck(true);
-    timer = setTimeout(turn < TURNS.length ? ask : finish, WAIT);
-  }
-
-  function finish() {
-    tomSays(DONE, 'Bạn vừa bán 1.000 bao cà phê, thu về 11.000 đô.');
-    TL.fillList($('deal-opts'), []);
-    $('deal-end').hidden = false;
-    $('ship').classList.add('leaving'); // đủ hàng, tàu rời cảng
     replay();
   }
 
-  function start() {
-    clearTimeout(timer);
-    turn = 0;
-    $('ship').classList.remove('leaving');
-    $('ship').classList.add('sail');
+  function next() {
+    turn += 1;
+    if (turn === TURNS.length) { finish(); return; }
     drawDeck(false);
     ask();
+    $('deal-opts').querySelector('button').focus({ preventScroll: true });
+  }
+
+  function finish() {
+    var got = money(order), top = best();
+    $('deal-got').textContent = got ? 'Bạn chốt được ' + num(got) + ' đô' : 'Bạn chưa thu được đồng nào';
+    $('deal-compare').textContent = got === top
+      ? 'Cao nhất có thể. Ngoài đời còn hợp đồng, giao hàng, khiếu nại: các bài học bên trong dạy tiếp những việc đó.'
+      : 'Nói chuẩn cả ' + TURNS.length + ' câu thì được ' + num(top) + ' đô. Đây là chỗ bạn bị hớ:';
+    var missed = TURNS.filter(function (t, i) { return !picked[i].ok; });
+    $('deal-missed').hidden = !missed.length;
+    TL.fillList($('deal-missed'), missed.map(function (t) {
+      var lesson = TL.lesson(t.lesson); // giảng viên có thể đã xóa hoặc chưa xuất bản bài này
+      return TL.fromTemplate('tpl-missed', {
+        said: picked[TURNS.indexOf(t)].en,
+        better: t.answers.find(function (a) { return a.ok; }).en,
+        lesson: lesson && lesson.published ? 'Có dạy trong bài "' + lesson.title + '"' : ''
+      });
+    }));
+    $('deal-cta').textContent = missed.length ? 'Đăng ký để học các câu này' : 'Đăng ký miễn phí';
+    show('deal-end');
+    $('deal-got').focus({ preventScroll: true });
+    $('ship').classList.add('leaving'); // xong đơn, tàu rời cảng
   }
 
   TL.page({
     isEmpty: function () { return TL.db.topics.length === 0; },
     render: function (user) {
-      start();
-      $('deal').classList.remove('turn'); // lần đầu đã có hiệu ứng của cả khối
+      reset();
+      $('deal-start').addEventListener('click', start);
+      $('deal-next').addEventListener('click', next);
       $('deal-again').addEventListener('click', start);
 
       $('topic-count').textContent = TL.db.topics.length;

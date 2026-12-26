@@ -17,7 +17,7 @@
     return TL.db.users.filter(function (u) {
       return (!S.role || u.role === S.role) &&
              (!S.status || u.status === S.status) &&
-             (!q || TL.matches(u.name + ' ' + u.email, q));
+             (!q || TL.matches(u.name + ' ' + u.email + ' ' + (u.group || ''), q));
     }).sort(compare);
   }
   // S.sort = 'name' hoặc 'created', có dấu trừ phía trước là giảm dần
@@ -32,7 +32,7 @@
   // ---------- Một dòng bảng từ <template id="tpl-user"> ----------
   function makeRow(u) {
     var row = TL.fromTemplate('tpl-user', {
-      name: u.name, email: u.email, role: TL.roleLabel(u.role), created: TL.fmtDate(u.created)
+      name: u.name, email: u.email, role: TL.roleLabel(u.role), group: u.role !== 'student' ? '' : u.group || 'Chưa xếp lớp', created: TL.fmtDate(u.created)
     });
     row.dataset.id = u.id;
     row.querySelector('time').dateTime = u.created;
@@ -88,13 +88,14 @@
 
   // ---------- Chọn nhiều người ----------
   function pickedUsers() { return Object.keys(picked).map(TL.user).filter(Boolean); }
+  function isStudent(u) { return u.role === 'student'; }
   function drawBulk() {
     var list = pickedUsers(), boxes = Array.from(document.querySelectorAll('#user-body [data-pick]:not(:disabled)'));
     function n(status) { return list.filter(function (u) { return u.status === status; }).length; }
     document.getElementById('bulk').hidden = !list.length;
     document.getElementById('bulk-n').textContent = list.length;
     // Chỉ hiện nút dùng được, kèm số người sẽ bị tác động
-    [['approve', 'Duyệt', n('pending')], ['lock', 'Khóa', n('active') + n('pending')], ['unlock', 'Mở khóa', n('locked')]].forEach(function (b) {
+    [['approve', 'Duyệt', n('pending')], ['lock', 'Khóa', n('active') + n('pending')], ['unlock', 'Mở khóa', n('locked')], ['class', 'Xếp lớp', list.filter(isStudent).length]].forEach(function (b) {
       var btn = document.querySelector('[data-bulk="' + b[0] + '"]');
       btn.hidden = !b[2];
       btn.textContent = b[1] + ' (' + b[2] + ')';
@@ -115,6 +116,7 @@
 
   // ---------- Vẽ lại bảng theo bộ lọc ----------
   function render() {
+    TL.fillList(document.getElementById('class-list'), TL.classNames().map(function (c) { return new Option(c, c); }));
     var list = filtered(), total = list.length;
     drawLogs();
     TL.setQuery({ q: S.q.trim(), role: S.role, status: S.status, sort: S.sort === '-created' ? '' : S.sort, page: S.page > 1 ? S.page : '' });
@@ -149,12 +151,16 @@
     form.elements.email.value = u ? u.email : '';
     form.elements.role.value = u ? u.role : 'student';
     form.elements.status.value = u ? u.status : 'active';
+    form.elements.group.value = (u && u.group) || '';
+    showGroup();
     form.elements.pass.value = isNew ? '123456' : '';
     document.getElementById('u-pass-label').textContent = isNew ? 'Mật khẩu ban đầu' : 'Đặt lại mật khẩu';
     document.getElementById('u-pass-hint').textContent = 'Ít nhất 6 ký tự.' + (isNew ? '' : ' Để trống nếu không đổi.');
     form.elements.role.disabled = form.elements.status.disabled = !!self;   // không tự đổi vai trò của mình
     TL.openDialog('dlg-user');
   }
+  function showGroup() { document.getElementById('u-group-field').hidden = form.elements.role.value !== 'student'; } // chỉ sinh viên mới có lớp
+  form.elements.role.addEventListener('change', showGroup);
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var dlg = document.getElementById('dlg-user'), f = form.elements;
@@ -177,16 +183,18 @@
   var LAST_ADMIN = 'Đây là quản trị viên cuối cùng đang hoạt động. Cấp quyền quản trị viên cho người khác trước.';
   function saveUser(name, email) {
     var f = form.elements, u = editing, role = f.role.value, status = f.status.value, done = [];
+    var group = role === 'student' ? className(f.group.value) : '';
     if (u && u.role === 'admin' && u.status === 'active' && (role !== 'admin' || status !== 'active') && !TL.adminLeftWithout([u])) {
       return TL.dialogError(document.getElementById('dlg-user'), LAST_ADMIN);
     }
     if (!u) {
-      u = { id: TL.nextId('u-'), name: name, email: email, role: role, status: status, created: TL.today(), pass: f.pass.value };
+      u = { id: TL.nextId('u-'), name: name, email: email, role: role, status: status, created: TL.today(), pass: f.pass.value, group: group };
       TL.db.users.unshift(u);
       TL.log(me, 'thêm tài khoản', name, TL.roleLabel(role));
     } else {
       if (u.name !== name || u.email !== email) done.push('sửa tên hoặc email');
-      u.name = name; u.email = email;
+      if ((u.group || '') !== group) done.push('lớp: ' + (group || 'chưa xếp'));
+      u.name = name; u.email = email; u.group = group;
       if (f.pass.value) { u.pass = f.pass.value; done.push('đặt lại mật khẩu'); }
       if (u.id !== me.id) {
         if (u.role !== role) done.push('vai trò: ' + TL.roleLabel(u.role) + ' → ' + TL.roleLabel(role));
@@ -196,11 +204,36 @@
       }
       if (done.length) TL.log(me, 'sửa tài khoản', name, done.join(', '));
     }
-    TL.save();
-    document.getElementById('dlg-user').close();
-    TL.toast(editing ? 'Đã lưu thay đổi' : 'Đã thêm người dùng', 'ok');
-    render();
+    var dlg = document.getElementById('dlg-user');
+    if (!dlg.open) dlg.showModal(); // vừa hỏi xong việc cấp quyền quản trị viên
+    TL.commit(dlg).then(function (ok) {
+      if (!ok) return;
+      dlg.close();
+      TL.toast(editing ? 'Đã lưu thay đổi' : 'Đã thêm người dùng', 'ok');
+      render();
+    });
   }
+
+  // ---------- Xếp lớp ----------
+  // Gõ "lớp 01" khi đã có "Lớp 01" thì dùng tên đang có, tránh sinh ra hai lớp gần giống nhau
+  function className(text) {
+    text = text.trim().replace(/\s+/g, ' ');
+    return TL.classNames().filter(function (c) { return TL.fold(c) === TL.fold(text); })[0] || text;
+  }
+  document.getElementById('form-class').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var dlg = document.getElementById('dlg-class'), group = className(document.getElementById('class-name').value), users = pickedUsers().filter(isStudent);
+    if (!group) return TL.dialogError(dlg, 'Nhập tên lớp.');
+    users.forEach(function (u) { u.group = group; });
+    TL.log(me, 'xếp vào ' + group, users.length === 1 ? users[0].name : users.length + ' sinh viên');
+    TL.commit(dlg).then(function (ok) {
+      if (!ok) return;
+      dlg.close();
+      TL.toast('Đã xếp ' + users.length + ' sinh viên vào ' + group, 'ok');
+      picked = {};
+      render();
+    });
+  });
 
   // ---------- Khóa / mở khóa / duyệt, dùng chung cho 1 người và nhiều người ----------
   var ACTIONS = {
@@ -208,17 +241,20 @@
     unlock: { from: ['locked'], to: 'active', log: 'mở khóa tài khoản', msg: 'Đã mở khóa' },
     lock: { from: ['active', 'pending'], to: 'locked', log: 'khóa tài khoản', msg: 'Đã khóa' }
   };
-  function apply(users, name, reason) {
+  function apply(users, name, reason, dlg) {
     var act = ACTIONS[name];
     users.forEach(function (u) {
       u.status = act.to;
       if (name === 'lock' && reason) u.lockReason = reason; else delete u.lockReason;
       TL.log(me, act.log, u.name, name === 'lock' ? reason : '');
     });
-    TL.save();
-    TL.toast(act.msg + ' ' + (users.length === 1 ? users[0].name : users.length + ' tài khoản'), 'ok');
-    picked = {};
-    render();
+    TL.commit(dlg).then(function (ok) {
+      if (!ok) { if (!dlg) render(); return; }
+      if (dlg) dlg.close();
+      TL.toast(act.msg + ' ' + (users.length === 1 ? users[0].name : users.length + ' tài khoản'), 'ok');
+      picked = {};
+      render();
+    });
   }
   function run(name, users) {
     users = users.filter(function (u) { return u.id !== me.id && ACTIONS[name].from.indexOf(u.status) >= 0; });
@@ -234,8 +270,7 @@
     var dlg = document.getElementById('dlg-lock'), reason = document.getElementById('lock-reason').value.trim().replace(/\.+$/, '');
     if (!reason) return TL.dialogError(dlg, 'Nhập lý do để người bị khóa biết vì sao.');
     if (!TL.adminLeftWithout(locking)) return TL.dialogError(dlg, LAST_ADMIN); // khóa hết thì không ai mở lại được
-    dlg.close();
-    apply(locking, 'lock', reason);
+    apply(locking, 'lock', reason, dlg);
   });
 
   // ---------- Bộ lọc ----------
@@ -281,7 +316,9 @@
   document.getElementById('bulk').addEventListener('click', function (e) {
     var b = e.target.closest('[data-bulk]');
     if (!b) return;
-    if (b.dataset.bulk === 'none') { picked = {}; render(); } else run(b.dataset.bulk, pickedUsers());
+    if (b.dataset.bulk === 'none') { picked = {}; render(); }
+    else if (b.dataset.bulk === 'class') { document.getElementById('form-class').reset(); TL.openDialog('dlg-class'); }
+    else run(b.dataset.bulk, pickedUsers());
   });
 
   // ---------- Nút trong bảng và phân trang (ủy quyền sự kiện) ----------

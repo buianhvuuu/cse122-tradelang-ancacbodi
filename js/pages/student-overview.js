@@ -38,11 +38,24 @@
     return node;
   }
 
+  // Lời khen chưa xem, mỗi lần hiện một lời
+  function showPraise(user) {
+    var k = TL.kudosOf(user.id).filter(function (x) { return !x.seen; })[0];
+    document.getElementById('praise').hidden = !k;
+    if (!k) return;
+    document.getElementById('praise-title').textContent = 'Giảng viên ' + k.by + ' khen bạn: ' + k.badge;
+    document.getElementById('praise-note').textContent = k.note;
+    document.getElementById('praise-ok').onclick = function () {
+      k.seen = true;
+      TL.save();
+      showPraise(user);
+    };
+  }
+
   TL.page({
     isEmpty: function () { return TL.db.topics.length === 0; },
     render: function (user) {
       var st = TL.studentStats(user.id);
-      document.getElementById('hello-name').textContent = user.name.split(' ').slice(-2).join(' ');
       document.getElementById('st-topics').textContent = st.topicsDone + ' / ' + TL.db.topics.length;
       document.getElementById('st-avg').textContent = st.avg === null ? '—' : st.avg + '%';
       document.getElementById('st-submitted').textContent = st.submitted;
@@ -51,8 +64,10 @@
       // Người mới chưa làm gì thì chỉ đường, không chào như người cũ
       var p = TL.progress(user.id);
       if (!p.seen && !p.learned.length) {
-        document.getElementById('hello-sub').textContent = 'Bắt đầu từ bài đầu tiên bên dưới. Mỗi bài có 3 từ mới; học hết bài của một level thì làm bài kiểm tra để mở level sau.';
+        document.getElementById('hello-sub').textContent = 'Bắt đầu từ bài đầu tiên bên dưới. Học hết bài của một level thì làm bài kiểm tra để mở level sau.';
       }
+
+      showPraise(user);
 
       // Tàu chạy vào một lần mỗi phiên, các lần mở sau thì đậu sẵn
       var ship = document.getElementById('ship');

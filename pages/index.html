@@ -21,10 +21,10 @@
       <!-- Chưa đăng nhập: hiện 2 nút. Đã đăng nhập: page.js ẩn 2 nút, hiện tên -->
       <a class="btn" href="login.html" data-guest-only>Đăng nhập</a>
       <a class="btn primary" href="register.html" data-guest-only>Đăng ký</a>
-      <div class="who" data-user-only hidden>
-        <div class="who-text"><strong data-user-name></strong><span data-user-role></span></div>
+      <button type="button" class="who" data-act="account" aria-label="Tài khoản" aria-expanded="false" data-user-only hidden>
+        <span class="who-text"><strong data-user-name></strong><span data-user-role></span></span>
         <span class="avatar" aria-hidden="true" data-user-initials></span>
-      </div>
+      </button>
     </div>
   </header>
 
@@ -67,28 +67,46 @@
 
       <!-- Trạng thái 4: Thành công -->
       <div data-state="success" hidden>
-        <!-- Cảng: người xem trả lời khách, mỗi câu đúng thì cần cẩu chất một khoang hàng lên tàu -->
+        <!-- Cảng: người xem bán hàng cho Tom, mỗi câu xong thì cần cẩu chất hàng lên tàu -->
         <section class="port home-port" aria-labelledby="hero-title">
           <div class="pitch">
             <h1 id="hero-title">Chốt một đơn hàng bằng tiếng Anh</h1>
 
-            <!-- Tình huống 4 lượt: nội dung ở đầu js/pages/guest-home.js -->
+            <!-- Học thử: 3 câu bán hàng, nội dung ở đầu js/pages/guest-home.js -->
             <div class="deal" id="deal">
-              <div class="deal-line">
-                <svg class="deal-face" viewBox="274 60 52 52" role="img" aria-label="Tom, người mua hàng"><path fill="#fff" d="M274 60h52v52h-52z"/><path d="M270 118q30-22 60 0v10h-60z" fill="#475569"/><circle cx="300" cy="86" r="20" fill="#f1c7a5"/><path d="M279 86q-2-26 22-25 22 0 20 23-9-9-25-9-10 2-17 11z" fill="#7c4a21"/><circle cx="294" cy="88" r="2" fill="#15191c"/><circle cx="308" cy="88" r="2" fill="#15191c"/><path d="M295 97q6 4 11 0" stroke="#15191c" stroke-width="2" fill="none"/></svg>
-                <div class="deal-says" aria-live="polite">
-                  <p lang="en" id="deal-en"></p>
-                  <p class="deal-vi" id="deal-vi"></p>
+              <div id="deal-intro">
+                <p class="pitch-lead">Học thử một phút<span data-guest-only>, chưa cần đăng ký</span>. Tom muốn mua 500 bao cà phê của bạn. Nói khéo thì được giá, nói hớ thì mất tiền.</p>
+                <button type="button" class="btn primary big" id="deal-start">Bắt đầu bán</button>
+              </div>
+
+              <div id="deal-play" hidden>
+                <p class="deal-order" role="status"><span>Đơn hàng: <strong id="deal-sum"></strong></span><span id="deal-calc"></span></p>
+                <div class="deal-line" id="deal-line">
+                  <svg class="deal-face" viewBox="274 60 52 52" role="img" aria-label="Tom, người mua hàng"><path fill="#fff" d="M274 60h52v52h-52z"/><path d="M270 118q30-22 60 0v10h-60z" fill="#475569"/><circle cx="300" cy="86" r="20" fill="#f1c7a5"/><path d="M279 86q-2-26 22-25 22 0 20 23-9-9-25-9-10 2-17 11z" fill="#7c4a21"/><circle cx="294" cy="88" r="2" fill="#15191c"/><circle cx="308" cy="88" r="2" fill="#15191c"/><path d="M295 97q6 4 11 0" stroke="#15191c" stroke-width="2" fill="none"/></svg>
+                  <div class="deal-says" aria-live="polite">
+                    <p lang="en" id="deal-en"></p>
+                    <p class="deal-vi" id="deal-vi"></p>
+                  </div>
+                </div>
+                <div class="opts" id="deal-opts" role="group" aria-label="Chọn câu trả lời của bạn"></div>
+                <div class="deal-react" id="deal-react" hidden>
+                  <p role="status"><strong id="deal-verdict"></strong> <span id="deal-why"></span></p>
+                  <button type="button" class="btn primary" id="deal-next">Câu tiếp theo</button>
+                </div>
+                <p class="deal-step" id="deal-step"></p>
+              </div>
+
+              <div class="deal-result" id="deal-end" hidden>
+                <h2 id="deal-got" tabindex="-1"></h2>
+                <p id="deal-compare"></p>
+                <ul class="missed" id="deal-missed"></ul>
+                <div class="row">
+                  <a class="btn primary" href="register.html" id="deal-cta" data-guest-only>Đăng ký miễn phí</a>
+                  <button type="button" class="btn" id="deal-again">Bán lại lần nữa</button>
                 </div>
               </div>
-              <p class="deal-why" id="deal-why" role="status" hidden></p>
-              <div class="opts" id="deal-opts" role="group" aria-label="Chọn câu trả lời của bạn"></div>
-              <div class="row" id="deal-end" hidden>
-                <a class="btn primary" href="register.html" data-guest-only>Đăng ký để học tiếp</a>
-                <button type="button" class="btn" id="deal-again">Chơi lại</button>
-              </div>
             </div>
-            <a class="btn primary" href="login.html" id="go-home" data-user-only hidden>Vào trang của bạn</a>
+            <a class="btn" href="login.html" id="go-home" data-user-only hidden>Vào trang của bạn</a>
           </div>
           <svg class="port-far" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="currentColor" d="M0 200v-34h90v-22h120v30h70V60h-92v-9h92l34-37h8v37h140v9H330v114h96v-26h150v26h64v-14h130v14h50V84h-76v-8h76l28-30h7v30h116v8H868v90h110v-20h170v20h60V52h-98v-9h98l36-39h8v39h150v9h-140v122h178v26z"/></svg>
           <div class="sea" aria-hidden="true"></div>
@@ -109,6 +127,9 @@
         </section>
       </div>
 
+      <template id="tpl-missed">
+        <li><p>Bạn nói: <span lang="en" data-f="said"></span></p><p>Nên nói: <strong lang="en" data-f="better"></strong></p><p class="muted" data-f="lesson"></p></li>
+      </template>
       <template id="tpl-route">
         <li><strong data-f="name"></strong><p data-f="lessons"></p></li>
       </template>
@@ -116,9 +137,11 @@
   </div>
 
   <script src="../js/data.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/store.js"></script>
   <script src="../js/ui.js"></script>
   <script src="../js/page.js"></script>
+  <script src="../js/account.js"></script>
   <script src="../js/scene.js"></script>
   <script src="../js/pages/guest-home.js"></script>
   <template id="page-end"></template>

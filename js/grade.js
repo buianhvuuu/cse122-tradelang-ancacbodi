@@ -5,7 +5,7 @@
      2. Sửa tạm các từ đó rồi dò từng ý. Mỗi ý có nhiều cách nói, trúng một cách là đủ
      3. Câu đủ ý nhưng dùng từ chưa tự nhiên thì góp ý thêm, vẫn tính là đạt
    Giới hạn: đây là luật viết tay, chạy ngay trong trình duyệt. Không chấm được ngữ pháp,
-   và cách nói quá lạ thì có thể chưa nhận ra. Gặp trường hợp đó thì thêm mẫu vào js/guides.js.
+   và cách nói quá lạ thì có thể chưa nhận ra. Gặp trường hợp đó thì thêm mẫu vào js/guides/.
    ============================================================ */
 (function () {
   var TL = (window.TL = window.TL || {});
@@ -69,6 +69,30 @@
     return out.join(', ');
   };
 
+  // Từ có thật khác hay bị nhầm là gõ sai từ khóa của các bài còn lại (sorry/worry, price/prize)
+  ('worry worries prize pride prime prince power tower older border chance chances nearly likely while quite quiet right light night ' +
+    'sight might eight weight height great treat thing think thank these those three where whole whose other another around ground ' +
+    'found sound round about above along alone sooner sell seller sold send sent spend spent pay pays paid buy bought cheap ' +
+    'cheaper large larger later letter better best worse less more most very much many still again already never always often ' +
+    'please want wants need would could should shall must first last next then until till since because before after during within')
+    .split(' ').forEach(function (w) { REAL[w] = 1; });
+  // Mọi từ đã xuất hiện trong bài học, thuật ngữ, hội thoại của web cũng là từ có thật
+  var seen = null;
+  function inSite(word) {
+    if (!seen) {
+      seen = {};
+      TL.db.lessons.map(function (l) { return l.text; }).concat(TL.db.terms.map(function (t) { return t.en + ' ' + t.ex; }),
+        TL.db.dialogs.map(function (d) { return d.turns.map(function (t) { return t.en; }).join(' '); })
+      ).join(' ').toLowerCase().split(/[^a-z]+/).forEach(function (w) { seen[w] = 1; });
+    }
+    return seen[word];
+  }
+  // order / orders / ordered / ordering là cùng một từ, không phải gõ sai
+  function sameWord(word, key) {
+    var a = word.length < key.length ? word : key, b = a === word ? key : word, stem = a.replace(/[ey]$/, '');
+    return b.indexOf(stem) === 0 && /^(e|y|s|es|d|ed|ing|r|er|ly|ies|ied)?$/.test(b.slice(stem.length)) && (b.indexOf(a) === 0 || stem !== a);
+  }
+
   function allowed(key) { return key.length < 7 ? 1 : 2; } // từ dài được phép sai nhiều hơn
   function nearest(word, keys) {
     var best = null, min = 9;
@@ -91,7 +115,7 @@
     names.join(' ').toLowerCase().split(/[^a-z]+/).forEach(function (w) { skip[w] = 1; });
     var fixed = text.replace(/[A-Za-z]+/g, function (word, at) {
       var low = word.toLowerCase(), start = /(^|[.!?]\s*)$/.test(text.slice(0, at));
-      if (low.length < 3 || keys.indexOf(low) >= 0 || REAL[low] || skip[low]) return word;
+      if (low.length < 3 || keys.indexOf(low) >= 0 || REAL[low] || skip[low] || inSite(low) || keys.some(function (k) { return sameWord(low, k); })) return word;
       if (text[at - 1] === "'" || text[at + word.length] === "'") return word; // don't, I'm
       if (/^[A-Z]/.test(word) && !start && low.length < 7) return word;        // viết hoa giữa câu: tên riêng
       var right = nearest(low, keys);

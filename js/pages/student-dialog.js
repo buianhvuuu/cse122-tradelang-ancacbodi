@@ -1,7 +1,9 @@
-/* Sinh viên: luyện hội thoại (đóng vai người mua, chọn câu trả lời đúng).
-   Khung trang ở pages/student/dialog.html, ?id= chọn hội thoại. */
+/* Sinh viên: luyện hội thoại, đóng vai người mua hoặc người bán, chọn câu trả lời đúng.
+   Khung trang ở pages/student/dialog.html, ?id= chọn hội thoại, ?role=S đóng vai người bán. */
 (function () {
   var user, d, p, usable = [];
+  var me = TL.query('role') === 'S' ? 'S' : 'B'; // vai của người học
+  var ROLE = { S: 'Người bán', B: 'Người mua' };
   var seed = 0; // đổi mỗi lần luyện để câu nhiễu và thứ tự không lặp lại
   var fresh = 0; // số câu đã hiện ở lần vẽ trước
   var step, shown, chosen; // step: lượt đang chờ trả lời; shown: các lượt đã hiện
@@ -25,11 +27,15 @@
     }), d.id);
   }
 
-  // Tự phát các lượt của người bán cho tới lượt người mua (hoặc hết hội thoại)
+  // Tự phát các lượt của đối tác cho tới lượt mình (hoặc hết hội thoại)
   function advance() {
-    while (step < d.turns.length && d.turns[step].r === 'S') { shown.push(step); step++; }
+    while (step < d.turns.length && d.turns[step].r !== me) { shown.push(step); step++; }
   }
   function start() {
+    if (!d.turns.some(function (t) { return t.r === me; })) me = me === 'B' ? 'S' : 'B'; // hội thoại này thiếu lời của vai đó
+    document.querySelectorAll('[data-role]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.role === me); });
+    // Tình huống giảng viên viết cho người mua, nên vai người bán có câu riêng
+    document.getElementById('situation').textContent = me === 'B' ? d.situation : 'Bạn là người bán trong tình huống "' + d.name + '". Đối tác là khách mua, hãy trả lời để giữ được khách.';
     step = 0; fresh = 0; shown = []; tried = []; chosen = -1; seed = TL.newSeed();
     advance();
     document.getElementById('msg').hidden = true;
@@ -40,9 +46,9 @@
   function draw() {
     var done = step >= d.turns.length;
     TL.fillList(document.getElementById('chat'), shown.map(function (i) {
-      var t = d.turns[i], me = t.r === 'B';
-      var li = TL.fromTemplate('tpl-turn', { who: me ? 'Người mua (bạn)' : 'Người bán', en: t.en, vi: t.vi });
-      if (me) li.classList.add('me');
+      var t = d.turns[i], mine = t.r === me;
+      var li = TL.fromTemplate('tpl-turn', { who: ROLE[t.r] + (mine ? ' (bạn)' : ''), en: t.en, vi: t.vi });
+      if (mine) li.classList.add('me');
       if (i >= fresh) li.classList.add('new'); // câu vừa hiện thì trượt nhẹ vào
       li.querySelector('[data-say]').dataset.say = t.en;
       return li;
@@ -50,6 +56,7 @@
     fresh = shown.length;
     document.getElementById('answer').hidden = done;
     document.getElementById('finished').hidden = !done;
+    document.getElementById('swap').textContent = 'Đổi sang vai ' + ROLE[me === 'B' ? 'S' : 'B'].toLowerCase();
     if (!done) {
       TL.fillList(document.getElementById('opts'), TL.dialogChoices(d, step, seed).map(function (text, i) {
         var b = TL.fromTemplate('tpl-opt', { key: 'ABC'[i], text: text });
@@ -69,7 +76,6 @@
     render: function (u) {
       user = u; d = pickDialog(); p = TL.progress(user.id);
       document.getElementById('dlg-sub').textContent = 'Chủ đề: ' + TL.topic(d.topic).name + ' · Level ' + d.level + ' – ' + TL.levelName(d.level) + '. Chọn câu trả lời đúng để tiếp tục cuộc trò chuyện.';
-      document.getElementById('situation').textContent = d.situation;
       drawPick();
 
       // Từ cần nhớ: thuật ngữ trong hội thoại, thiếu thì lấy thêm cùng chủ đề (tối đa 6)
@@ -90,7 +96,7 @@
 
   // ---------- Sự kiện ----------
   document.getElementById('pick').addEventListener('change', function (e) {
-    location.search = '?id=' + encodeURIComponent(e.target.value);
+    location.search = '?id=' + encodeURIComponent(e.target.value) + (me === 'S' ? '&role=S' : '');
   });
   document.getElementById('opts').addEventListener('click', function (e) {
     var o = e.target.closest('.opt');
@@ -140,4 +146,14 @@
     TL.save();
   });
   document.getElementById('again').addEventListener('click', start);
+  function play(role) {
+    me = role;
+    TL.setQuery({ id: d.id, role: me === 'S' ? 'S' : '' });
+    start();
+  }
+  document.getElementById('swap').addEventListener('click', function () { play(me === 'B' ? 'S' : 'B'); });
+  document.getElementById('roles').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-role]');
+    if (b && b.dataset.role !== me) play(b.dataset.role);
+  });
 })();
